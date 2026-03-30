@@ -1,0 +1,133 @@
+import { Router } from 'preact-router';
+import AsyncRoute from 'preact-async-route';
+import Header from './header';
+// import Footer from './footer';
+// import LoadingScreen from './loadingScreen';
+import { AuthProvider } from '../routes/context/AuthContext';
+import CreateItinerary from '../routes/create';
+import ForgetPassword from '../routes/forgetPassword';
+import ViewSite from '../routes/site/v';
+import ViewItinerary from '../routes/itinerary/v';
+import Dashboard from '../routes/dashboard';
+import Register from '../routes/register';
+import Login from '../routes/login';
+import Sites from '../routes/site';
+import Itinerary from '../routes/itinerary';
+import Home from '../routes/home';
+import { ItineraryProvider } from '../routes/itinerary/context/ItineraryContext';
+import Admin from '../routes/admin';
+import Footer from './footer';
+
+
+// const store = createStore(model);
+function App() {
+
+
+	return (
+
+		<AuthProvider>
+			<ItineraryProvider>
+				<div id="app">
+					<Header />
+					<Router >
+
+						{/* <AsyncRoute
+						path="/site"
+						getComponent={() => import('../routes/site').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+						<Sites exact path="/site" />
+
+						{/* <AsyncRoute
+						path="/login"
+						loading={() => <LoadingScreen />}
+						getComponent={() => import('../routes/login').then(module => module.default)}
+					/> */}
+						<Login exact path="/login" />
+
+						{/* <AsyncRoute
+						path="/register"
+						getComponent={() => import('../routes/register').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+						<Register exact path="/register" />
+
+						{/* <AsyncRoute
+						path="/dashboard"
+						getComponent={() => import('../routes/dashboard').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+						<Dashboard exact path="/dashboard" />
+
+						{/* <AsyncRoute
+						path="/account"
+						getComponent={() => import('../routes/dashboard').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+						<Dashboard exact path="/account" />
+
+						{/* <AsyncRoute
+						path="/saved"
+						getComponent={() => import('../routes/dashboard').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+						<Dashboard exact path="/saved" />
+
+						{/* <AsyncRoute
+						path="/notification"
+						getComponent={() => import('../routes/dashboard').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+						<Dashboard exact path="/notification" />
+
+						{/* <AsyncRoute
+						path="/itinerary/v/:id"
+						getComponent={() => import('../routes/itinerary/v').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+
+						<ViewItinerary exact path="/itinerary/v/:id" />
+
+						{/* <AsyncRoute
+						path="/itinerary"
+						getComponent={() => import('../routes/itinerary').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+						<Itinerary exact path="/itinerary" />
+
+						{/* <AsyncRoute
+						path="/site/v/:id"
+						getComponent={() => import('../routes/site/v').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+						<ViewSite exact path="/site/v/:id" />
+
+						{/* <AsyncRoute
+						path="/forgetpassword"
+						getComponent={() => import('../routes/forgetPassword').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+						<ForgetPassword exact path="/forgetpassword" />
+
+						{/* <AsyncRoute
+						path="/create"
+						getComponent={() => import('../routes/create/index').then(module => module.default)}
+						loading={() => <LoadingScreen />}
+					/> */}
+						<CreateItinerary exact path='/create' />
+
+
+						<Home default path="/" />
+						{/* <Search path="/search/:query/:advanced?" /> */}
+						{/* <Admin exact path="/admin" /> */}
+						<Admin exact path="/admin" />
+
+					</Router>
+					<Footer />
+				</div>
+			</ItineraryProvider>
+		</AuthProvider>
+	);
+}
+
+export default App;

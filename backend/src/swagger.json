@@ -1,0 +1,758 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "version": "1.0.0.",
+    "title": "CITE API Documentation",
+    "description": "",
+    "license": {
+      "name": "CITE",
+      "url": "https://opensource.org/license/NIT"
+    }
+  },
+
+  "servers": [
+    {
+      "url": "http://localhost:2021/"
+    },
+    {
+      "url": "https://cite-backend.herokuapp.com/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "CITE",
+      "description": "Documentation of of CITE APIs"
+    }
+  ],
+  "schemes": ["http", "https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "paths": {
+    "/": {
+      "get": {
+        "tags": ["Dumy"],
+        "summary": "Default message on server",
+        "operationId": "",
+        "requestBody": {
+          "description": "default router should return message",
+          "content": {
+            "application/json": {
+              "schema": {}
+            },
+            "application/xml": {
+              "schema": {}
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "description": "Message of successful request",
+            "content": {}
+          }
+        },
+        "x-codegen-request-body-name": "body"
+      }
+    },
+        "/api/v1/user/signup": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "user signup",
+        "description": "",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "$ref": "#/definitions/Users"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "User created successfully"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Email is already in use"
+          }
+        }
+      }
+    },
+
+    "/api/v1/user/email-verification/{emailVerificationToken}": {
+      "put": {
+        "tags": ["Users"],
+        "summary": "Verify user ",
+        "description": "",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "emailVerificationToken",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User confirmed Successfully!"
+          },
+          "401": {
+            "description": "Invalid token"
+          },
+          "404": {
+            "description": "user  account doesn't exist"
+          }
+        }
+      }
+    },
+    "/api/v1/user/login": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "Logs user into the system",
+        "operationId": "loginUser",
+        "parameters": [
+          {
+            "name": "username/email",
+            "in": "body",
+            "description": "The user credentials for login",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string",
+                  "example": "cite@image.rw"
+                },
+                "password": {
+                  "type": "string",
+                  "example": "admin123"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "successful Created",
+            "headers": {
+              "X-Rate-Limit": {
+                "description": "calls per hour allowed by the user",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Expires-After": {
+                "description": "date in UTC when token expires",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid username/password supplied",
+            "content": {}
+          }
+        }
+      }
+    },
+    "/api/v1/user/logout": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Logout user from the Cite System",
+        "operationId": "logoutUser",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "logged in user can logout from Cite System",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties":{
+                "token":{
+                  "type":"string"
+                } 
+             }
+           }
+         }
+        ],
+        "responses": {
+          "200": {
+            "description": "You Logged out sucessfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api/v1/user/forgetPassword": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "Forgot Password",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/users"
+            }
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "400": {
+            "description": "failed to send email."
+          }
+        }
+      }
+    },
+    "/api/v1/user/resetPassword/{token}": {
+      "put": {
+        "tags": ["Users"],
+        "summary": "reset Password",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description":" token provided in link"
+          },
+          {
+            "name": "User",
+            "in": "body",
+            "required": true,
+            "schema":{
+             "type": "object",
+             "properties":{
+                "password":{
+                  "type": "string",
+                  "example": "*********"
+                },
+                "confirmPassword":{
+                  "type": "string",
+                  "example": "*********"
+                }
+              }
+            }
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "Email send successfully"
+          },
+          "400": {
+            "description": "failed to change password."
+          },
+          "404": {
+            "description": "Unauthorised user."
+          }
+        }
+      }
+    },
+
+    "/api/v1/itineraries": {
+      "post": {
+        "tags": ["Itineraries"],
+        "summary": "Post itinerary",
+        "description": "users can post itinerary",
+        "operationId": "createItinerary",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "type": "string",
+            "description": "From Log In Endpoint"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "$ref": "#/definitions/itinerary"
+            }
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "201": {
+            "description": "itinerary request saved"
+          },
+          "401": {
+            "description": "invalid token"
+          },
+          "400": {
+            "description": "bad request"
+          },
+          "404": {
+            "description": "Not Found!"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Itineraries"],
+        "summary": "getting all itineraries",
+        "description": "users can get itinerary requests",
+        "operationId": "getItineraries",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "type": "string",
+            "description": "From Log In Endpoint"
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "itinerary request retrieved"
+          },
+          "401": {
+            "description": "invalid token"
+          },
+          "400": {
+            "description": "bad request"
+          }
+        }
+      }
+    },
+    "/api/v1/getItinerariesByAnyUser": {
+      "get": {
+        "tags": ["Itineraries"],
+        "summary": "getting all Public itineraries By any user",
+        "description": "users can get itinerary requests",
+        "operationId": "getItinerariesByAnyUser",
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "itinerary request retrieved"
+          },
+          "401": {
+            "description": "invalid token"
+          },
+          "400": {
+            "description": "bad request"
+          }
+        }
+      }
+    },
+    "/api/v1/itineraries/{itineraryId}": {
+      "delete": {
+        "tags": ["Itineraries"],
+        "summary": "delete a itinerary",
+        "description": "delete a itinerary",
+        "operationId": "deleteItinerary",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "type": "string",
+            "description": "from log in endpoint"
+          },
+          {
+            "in": "path",
+            "name": "itineraryId",
+            "required": true,
+            "description": "from itinerary table"
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "Itinerary deleted successfully"
+          },
+          "401": {
+            "description": "invalid token"
+          },
+          "400": {
+            "description": "bad request"
+          },
+          "404": {
+            "description": "Not Found!"
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Itineraries"],
+        "summary": "Update a Itinerary",
+        "description": "Update a Itinerary",
+        "operationId": "updateItinerary",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "type": "string",
+            "description": "from log in endpoint"
+          },
+          {
+            "in": "path",
+            "name": "itineraryId",
+            "required": true,
+            "description": "from Itinerary table"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/itinerary"
+            }
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "Itinerary Updated successfully"
+          },
+          "401": {
+            "description": "invalid token"
+          },
+          "400": {
+            "description": "bad request"
+          },
+          "404": {
+            "description": "Not Found!"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Itineraries"],
+        "summary": "Get One Itinerary",
+        "description": "Get One Itinerary",
+        "operationId": "getOneItinerary",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "type": "string",
+            "description": "from Log in endpoint"
+          },
+          {
+            "in": "path",
+            "name": "itineraryId",
+            "required": true,
+            "description": "from Itinerary table"
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "401": {
+            "description": "invalid token"
+          },
+          "404": {
+            "description": "Not Found!"
+          }
+        }
+      }
+    },
+       "/api/v1/itinerary/{itineraryId}/event": {
+      "post": {
+        "tags": ["Events"],
+        "summary": "posting daily event on itinerary",
+        "description": "Itinerary event",
+        "operationId": "createEvent",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "type": "string",
+            "description": "from Log in endpoint"
+          },
+          {
+            "in": "path",
+            "name": "itineraryId",
+            "required": true,
+            "description": "from itinerary table"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "$ref": "#/definitions/createEvent"
+            }
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "201": {
+            "description": "You Successfully created daily event on itinerary ${itineraryId}"
+          },
+          "401": {
+            "description": "invalid token"
+          },
+          "400": {
+            "description": "Please check well, the Itinerary Id : ${itineraryId} does not belong to you!!!"
+          },
+          "404": {
+            "description": "Itinerary ID: ${itineraryId} does not Exist !"
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "tags": ["Events"],
+        "summary": "List of Events",
+        "description": "Getting All events when you are Creator!",
+        "operationId": "getAllEvents",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "type": "string",
+            "description": "from Log in endpoint"
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "401": {
+            "description": "invalid token"
+          },
+          "404": {
+            "description": " Not Found!"
+          }
+        }
+      }
+    },
+    "/api/v1/events/{eventId}": {
+      "delete": {
+        "tags": ["Events"],
+        "summary": "delete a event",
+        "description": "delete a event",
+        "operationId": "deleteEvent",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "type": "string",
+            "description": "from log in endpoint"
+          },
+          {
+            "in": "path",
+            "name": "eventId",
+            "required": true,
+            "description": "from Events table"
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "Event deleted successfully"
+          },
+          "401": {
+            "description": "invalid token"
+          },
+          "400": {
+            "description": "bad request"
+          },
+          "404": {
+            "description": "Not Found!"
+          }
+        }
+      }
+    },
+    "/api/v1/event/{eventId}": {
+      "patch": {
+        "tags": ["Events"],
+        "summary": "Update a event",
+        "description": "Update a event",
+        "operationId": "updateEvent",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "type": "string",
+            "description": "from log in endpoint"
+          },
+          {
+            "in": "path",
+            "name": "eventId",
+            "required": true,
+            "description": "from event table"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/createEvent"
+            }
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "Event Updated successfully"
+          },
+          "401": {
+            "description": "invalid token"
+          },
+          "400": {
+            "description": "bad request"
+          },
+          "404": {
+            "description": "Not Found!"
+          }
+        }
+      }
+    }
+
+    
+  },
+
+  "definitions": {
+    "id": {
+      "properties": {
+        "uuid": {
+          "type": "string"
+        }
+      }
+    },
+
+    "user": {
+      "type": "object",
+      "properties": {
+        "password": {
+          "type": "string"
+        }
+      }
+    },
+    "users": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        }
+      }
+    },
+    "Users": {
+      "type": "object",
+      "properties": {
+        "first_name": {
+          "type": "string"
+        },
+        "last_name": {
+          "type": "string"
+        },
+        "user_name": {
+          "type":"string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "confirm_password": {
+          "type": "string"
+        },
+        "telephone": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "city": {
+          "type":"string"
+        },
+        "birthdate": {
+          "type": "string"
+        },
+        "marital_status": {
+          "type": "string"
+        },
+        "gender": {
+          "type": "string"
+        }
+      }
+    },
+    "createEvent": {
+      "properties": {
+        "site": {
+          "type": "string"
+        },
+        "day": {
+          "type": "string"
+        },
+        "activities": {
+          "type": "string"
+        }
+      }
+    },
+    "itinerary": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "max_people": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "start_date": {
+          "type": "string"
+        },
+        "end_date": {
+          "type": "string"
+        }
+      }
+    },
+
+    "emailVerification": {
+      "properties": {
+        "isConfirmed": { "type": "Boolean" }
+      }
+    }
+  }
+}

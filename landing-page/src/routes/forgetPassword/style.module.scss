@@ -1,0 +1,100 @@
+.login {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: 500px;
+	width: 100%;
+	// background-color: red;
+	margin-top: 60px !important;
+
+	.loginContainer {
+		border: 1px solid #afafaf;
+		padding: 20px;
+		border-radius: 10px;
+		min-height: 400px;
+		box-shadow: 0px 13px 26px rgba(0, 0, 0, 0.16);
+
+		.forgetMessage {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+
+			p {
+				text-align: center;
+				position: relative;
+				width: 400px;
+				word-break: break-all;
+				line-height: 25px;
+			}
+		}
+
+		form {
+			position: relative;
+			width: inherit;
+			width: 400px;
+			max-width: 500px;
+			min-width: 300px;
+			margin-bottom: 20px;
+			.textField {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				border: 1px solid #afafaf;
+				border-radius: 4px;
+				padding: 2px;
+				margin: 20px 0px;
+				width: inherit;
+				label {
+					font-size: 14px;
+					padding-left: 5px;
+				}
+				input {
+					position: relative;
+					height: 30px;
+					width: inherit;
+					border: none;
+					outline: none;
+					text-indent: 5px;
+					background-color: inherit;
+					font-family: inherit;
+					padding: 10px 0px;
+					:focus {
+						border: none;
+					}
+				}
+			}
+			.buttonHolder {
+				position: relative;
+				width: inherit;
+				button {
+					width: inherit;
+					height: 40px;
+					border-radius: 4px;
+					border: none;
+					font-family: inherit;
+					background-color: var(--primary-green-color);
+					color: var(--primary-white-color);
+					font-weight: 700;
+					cursor: pointer;
+				}
+			}
+		}
+		.otherLinks {
+			display: flex;
+			flex-direction: column;
+			margin-top: 30px;
+			a {
+				// text-decoration: none;
+				color: var(--primary-green-color);
+				font-weight: 500;
+			}
+			div {
+				margin-top: 20px;
+			}
+		}
+	}
+}

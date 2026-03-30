@@ -1,0 +1,13 @@
+.loadingPage {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: inherit;
+	min-height: 60vh;
+	min-width: 100%;
+	top: 60px;
+	font-size: medium;
+	font-weight: 600;
+}

@@ -1,0 +1,163 @@
+.accountPage {
+	position: relative;
+	width: inherit;
+	display: flex;
+	flex-direction: column;
+	align-self: center;
+	justify-content: left;
+	h1 {
+		font-weight: bold;
+		font-size: 40px;
+		// line-height: 60px;
+		text-align: left;
+		color: #000;
+		letter-spacing: -0.06em;
+	}
+	.accountDetails {
+		display: flex;
+		flex-direction: column;
+		.detailInfoHolder {
+			display: flex;
+			.detailHolder {
+				position: relative;
+				display: flex;
+				max-width: 600px;
+				justify-content: space-between;
+				align-items: center;
+				flex-direction: row;
+				margin-bottom: 10px;
+				border-bottom: 1px solid #dde4e9;
+
+				.detailDescription {
+					position: relative;
+					padding-left: 8px;
+					width: inherit;
+					h3 {
+						word-wrap: break-word !important;
+						font-size: 16px !important;
+						font-weight: 600 !important;
+						line-height: 1.375em !important;
+						color: #484848 !important;
+						margin: 0px 0px 8px 0px !important;
+					}
+					p {
+						position: relative;
+						margin: 0px !important;
+						word-wrap: break-word !important;
+						font-size: 14px !important;
+						font-weight: 400 !important;
+						line-height: 1.375em !important;
+						color: #484848 !important;
+						// margin-top: 8px 0px;
+					}
+				}
+				.detailHolderLeft {
+					position: relative;
+					width: 80%;
+					.detailTop {
+						font-weight: 500;
+						font-size: 14px;
+						// line-height: 109px;
+						color: #acacac;
+					}
+					.detailName {
+						font-weight: bold;
+						font-size: 14px;
+						text-align: left;
+						color: rgb(38, 38, 38);
+					}
+				}
+				.editUsername {
+					display: flex;
+					flex-direction: column;
+					margin: 10px;
+					.formData {
+						position: relative;
+						display: flex;
+						flex-direction: row;
+						margin-bottom: 8px;
+						.oneField {
+							position: relative;
+							width: 50%;
+							padding-left: 8px !important;
+							padding-right: 8px !important;
+							min-height: 1px !important;
+							position: relative !important;
+							label {
+								margin-bottom: 8px;
+								font-size: 16px;
+							}
+							.inputHolder {
+								display: flex;
+								align-items: center;
+								justify-content: center;
+								border: 1px solid #ebebeb;
+								border-radius: 4px;
+								height: 50px;
+							}
+							input {
+								border: 0px !important;
+								width: 100% !important;
+								margin: 0px !important;
+								font-family: inherit;
+								text-indent: 4px;
+								outline: none;
+								line-height: 40px;
+								font-size: 16px;
+							}
+						}
+					}
+					.saveButton {
+						margin-left: 8px;
+						margin-bottom: 8px;
+						button {
+							display: inline-block !important;
+							margin: 0px !important;
+							position: relative !important;
+							text-align: center !important;
+							text-decoration: none !important;
+							transition-duration: 0.2s !important;
+							transition-timing-function: ease-out !important;
+							width: 20% !important;
+							cursor: pointer !important;
+							border-radius: 4px !important;
+							font-size: 16px !important;
+							line-height: 24px !important;
+							letter-spacing: normal !important;
+							padding: 10px 22px !important;
+							font-weight: 800 !important;
+							border-width: 2px !important;
+							border-style: solid !important;
+							min-width: 71.1935px !important;
+							box-shadow: none !important;
+							background: rgb(0, 132, 137) !important;
+							border-color: transparent !important;
+							color: rgb(255, 255, 255) !important;
+						}
+					}
+				}
+				.detailHolderRight {
+					position: relative;
+					width: auto;
+					font-weight: bold;
+					font-size: 14px;
+					color: #12a6a6;
+					button {
+						background: transparent !important;
+						appearance: none !important;
+						background: transparent !important;
+						border: 0px !important;
+						color: #12a6a6;
+						font-weight: bold;
+						font-size: 14px;
+						cursor: pointer !important;
+						margin: 0px !important;
+						padding: 0px !important;
+						user-select: auto !important;
+						text-align: left !important;
+					}
+				}
+			}
+		}
+	}
+}

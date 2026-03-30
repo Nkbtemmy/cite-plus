@@ -1,0 +1,116 @@
+.createItineraryPage {
+	position: relative;
+	display: flex;
+	flex-direction: row;
+	padding: 60px;
+	width: 100%;
+	max-width: 900px;
+}
+.createItineraryWrapper {
+	position: relative;
+	min-height: 500px;
+	margin-bottom: 60px;
+	// background-color: red;
+}
+.labelClass {
+	font-size: 12px;
+	font-weight: bolder;
+	position: relative;
+	padding: 5px;
+}
+.subtitleClass {
+	font-size: 10px;
+	font-weight: 300;
+	position: relative;
+	padding: 5px;
+	word-break: keep-all;
+	white-space: nowrap;
+}
+.contentClass {
+	position: relative;
+	width: 100%;
+	display: flex;
+	margin-top: 40px;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 400px;
+}
+// Steps
+.stepHolder {
+	position: relative;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	// background-color: red;
+	.inputContainer {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		label {
+			font-weight: 500;
+			font-size: 14px;
+			text-align: left;
+			color: #acacac;
+		}
+		input {
+			position: relative;
+			width: 60%;
+			min-width: 200px;
+			max-width: 600px;
+			height: 40px;
+			border-radius: 4px;
+			background: #fff;
+			border: 2px solid #dde4e9;
+			text-indent: 10px;
+			line-height: 48px;
+			font-family: inherit;
+			margin: 15px 0px;
+			outline: 0px;
+		}
+		textarea {
+			position: relative;
+			width: 60%;
+			min-width: 200px;
+			max-width: 600px;
+			border-radius: 4px;
+			text-indent: 4px;
+			outline: 0px;
+			padding: 10px;
+			font-family: inherit;
+			background: #fff;
+			border: 2px solid #dde4e9;
+			margin: 15px 0px;
+		}
+	}
+}
+.buttonContainer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+// ItineraryAdd Card
+.dayItineraryCard {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	border: 1px solid grey;
+	margin: 10px;
+	padding: 20px;
+	border-radius: 5px;
+}
+.addItineraryButton {
+	display: flex;
+	align-items: center;
+	width: max-content;
+	border: thin solid rgb(206, 206, 206);
+	background-color: rgb(243, 243, 243);
+	padding: 8px 12px;
+	border-radius: 5px;
+	color: rgb(34, 34, 34);
+	cursor: pointer;
+	span {
+		margin-left: 4px;
+		font-size: 10px;
+		font-weight: 500;
+	}
+}

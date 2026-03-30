@@ -1,0 +1,16 @@
+.dashboardPage {
+	position: relative;
+	width: inherit;
+	display: flex;
+	flex-direction: column;
+	align-self: center;
+	justify-content: left;
+	h1 {
+		font-weight: bold;
+		font-size: 40px;
+		// line-height: 60px;
+		text-align: left;
+		color: #000;
+		letter-spacing: -0.06em;
+	}
+}

@@ -1,0 +1,46 @@
+.sitePage {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 56px 20px;
+	min-height: 100%;
+	width: 100%;
+	.pageContainer {
+		position: relative;
+		width: 100%;
+		max-width: 1280px;
+		padding: 0px 20px;
+		h1 {
+			font-family: Montserrat;
+			font-weight: bold;
+			font-size: 60px;
+			line-height: 40px;
+			span {
+				color: #f08700;
+			}
+		}
+		.exploreContainer {
+			position: relative;
+			width: inherit;
+			display: flex;
+			flex-direction: row;
+			justify-content: space-evenly;
+
+			a {
+				position: relative;
+				width: content;
+				height: content;
+			}
+		}
+		section {
+			display: flex;
+			flex-direction: column;
+			margin-bottom: 60px;
+			width: inherit;
+			.attractionContainer {
+				position: relative;
+				width: inherit;
+			}
+		}
+	}
+}

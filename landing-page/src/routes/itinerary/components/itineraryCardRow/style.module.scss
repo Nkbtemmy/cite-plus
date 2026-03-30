@@ -1,0 +1,369 @@
+a {
+	text-decoration: none;
+	color: inherit;
+	.itineraryCard {
+		position: relative;
+		width: 298px;
+		height: fit-content;
+		min-height: max-content;
+		border-radius: 8px;
+		background: #fff;
+		margin-right: 10px;
+		border: 1px solid #dedede;
+		// box-shadow: 0px 13px 26px rgba(147, 147, 147, 0.31);
+		overflow-wrap: normal;
+		padding-bottom: 5px;
+
+		.cardHeader {
+			position: relative;
+			display: flex;
+			margin: 0px;
+			width: inherit;
+			min-height: 214px;
+			border-radius: 8px 8px 0px 8px;
+			overflow: hidden;
+			background-image: url("https://via.placeholder.com/300/006660/FFFFFF/?text=citeplus.com");
+			background-position: center;
+			background-size: cover;
+			background-repeat: no-repeat;
+			margin: -1px;
+			.overlay {
+				position: relative;
+				width: inherit;
+				height: inherit;
+				background: linear-gradient(rgba(0, 0, 0, 0) 0%, #0000004a 100%);
+				// box-shadow: 0px 5px 6px rgba(147, 147, 147, 0.31);
+				.header {
+					position: relative;
+					display: flex;
+					justify-content: space-between;
+					height: 45px;
+					align-items: center;
+					padding: 10px;
+					.creatorInfo {
+						position: relative;
+						display: flex;
+						flex-direction: row;
+						// background-color: red;
+						align-items: center;
+						cursor: pointer;
+						margin-top: 10px;
+						.imgHolder {
+							position: relative;
+							display: flex;
+							align-items: center;
+							justify-content: center;
+							width: 30px;
+							height: 30px;
+							border-radius: 100%;
+							// background-color: rgb(50, 50, 50);
+							background-position: center;
+							background-size: cover;
+							background-repeat: no-repeat;
+							overflow: hidden;
+
+							img {
+								position: relative;
+								width: auto;
+								height: 100%;
+							}
+						}
+						.creatorName {
+							display: flex;
+							align-items: center;
+							p {
+								color: #fff;
+								font-weight: 700;
+								font-size: 12px;
+								margin-left: 10px;
+								text-shadow: 1px 1px 2px #838383;
+							}
+						}
+					}
+					.likeButton {
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						width: 40px;
+						height: 40px;
+						// background-color: red;
+						border-radius: 100%;
+						cursor: pointer;
+						svg {
+							width: 30px;
+							height: 30px;
+							fill: #dedede;
+							border: #dedede;
+							background: #dedede;
+						}
+					}
+				}
+				.navigationButtons {
+					position: relative;
+					display: flex;
+					margin-top: 50px;
+					width: inherit;
+					justify-content: space-between;
+					padding: 10px;
+					.leftButton,
+					.rightButton {
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						background-color: aliceblue;
+						width: 30px;
+						height: 30px;
+						border-radius: 100%;
+					}
+				}
+				.bottom {
+					position: relative;
+					// bottom: -18px;
+					padding-bottom: 10px;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					justify-content: center;
+					// background-color: red;
+					.reviews {
+						p {
+							color: #fff;
+							font-size: 10px;
+							font-weight: 600;
+						}
+					}
+					.navigationIndicator {
+						display: flex;
+						flex-direction: column;
+						.indicators {
+							// background-color: red;
+							display: flex;
+							flex-direction: row;
+							align-items: center;
+							justify-content: center;
+							margin-top: -8px;
+							.indicator {
+								position: relative;
+								content: "";
+								display: flex;
+								align-items: center;
+								justify-content: center;
+								width: 8px;
+								height: 8px;
+								background-color: gray;
+								border-radius: 8px !important;
+								margin: 2px;
+							}
+						}
+					}
+				}
+			}
+		}
+		// Card Content
+		.cardContent {
+			padding: 0px 10px;
+			.itineraryButtons {
+				display: flex;
+				flex: 2;
+				flex-direction: row;
+				overflow: hidden;
+				position: relative;
+				width: 100%;
+				align-items: center;
+				justify-content: space-between;
+				margin-top: 10px;
+				// background-color: red;
+				.bookButtonRow {
+					position: relative;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					padding: 5px;
+					flex: 1;
+
+					button {
+						position: relative;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						width: 100%;
+						padding: 10px 20px;
+						background: #58c570;
+						border: none;
+						border-radius: 4px;
+						color: #fff;
+						font-weight: 600;
+						font-size: 12px;
+						cursor: pointer;
+						&.viewDetailBtn {
+							background: #f08700;
+							a {
+								text-decoration: none;
+								color: inherit;
+								white-space: nowrap;
+							}
+						}
+					}
+				}
+			}
+			.titleStatus {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				position: relative;
+				height: auto;
+				min-height: 80px;
+				.itineraryTitle {
+					position: relative;
+					display: flex;
+					flex-direction: column;
+					width: auto;
+					height: auto;
+					p {
+						position: relative;
+						width: 100%;
+						font-family: inherit;
+						font-size: 18px;
+						font-weight: 500;
+						word-break: break-word;
+						overflow: hidden;
+						text-overflow: ellipsis;
+						display: -webkit-box;
+						color: #262626;
+						// line-height: 20px; /* fallback */
+						// max-height: 80px; /* fallback */
+						-webkit-line-clamp: 2; /* number of lines to show */
+						-webkit-box-orient: vertical;
+						margin: auto;
+
+						min-height: 40px;
+					}
+					small {
+						font-size: 13px;
+						margin-top: 5px;
+
+						word-break: break-word;
+						overflow: hidden;
+						text-overflow: ellipsis;
+						display: -webkit-box;
+						color: #262626;
+						// line-height: 20px; /* fallback */
+						// max-height: 80px; /* fallback */
+						-webkit-line-clamp: 2; /* number of lines to show */
+						-webkit-box-orient: vertical;
+						// margin: auto;
+						line-height: 1rem;
+						letter-spacing: 0.02em;
+					}
+				}
+			}
+			.itineraryStatus {
+				display: flex;
+				align-items: center;
+				justify-content: flex-start;
+				// width: 68px;
+				// height: 25px;
+				padding: 6px 0px;
+				border-radius: 20px;
+				color: #12a6a6;
+				font-weight: 800;
+				small {
+					margin-top: 10px;
+					font-size: 10px;
+					// font-weight: 800;
+					letter-spacing: 1px;
+				}
+			}
+		}
+		.priceDays {
+			position: relative;
+			display: flex;
+			flex-direction: row;
+			// background-color: red;
+			align-items: center;
+			margin-top: 0px;
+			justify-content: space-between;
+			width: 100%;
+			.daysLeft {
+				position: relative;
+				width: 100%;
+				margin-top: 20px;
+
+				small {
+					font-size: 12px;
+					color: #f50057;
+					font-weight: 500;
+				}
+				p {
+					font-family: inherit;
+					font-weight: 500;
+					letter-spacing: 0.04em;
+					// line-height: 33px;
+					text-align: left;
+					color: #262626;
+				}
+			}
+			.priceTag {
+				display: flex;
+				position: relative;
+				width: 100%;
+				font-family: Poppins;
+				font-weight: bold;
+				font-size: 18px;
+				letter-spacing: 0em;
+				line-height: 20px;
+				text-align: left;
+				color: #393939;
+				p {
+					display: flex;
+					justify-content: flex-end;
+					position: relative;
+					width: inherit;
+					font-size: 30px;
+					font-weight: 700;
+					color: #58c570;
+					letter-spacing: -2px;
+				}
+			}
+		}
+		.peopleInfo {
+			display: flex;
+			flex-direction: row;
+			justify-content: flex-start;
+			align-items: center;
+			.peopleList {
+				display: flex;
+				position: relative;
+				padding-left: 10px;
+				.peopleHolder {
+					position: relative;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					width: 30px;
+					height: 30px;
+					border-radius: 100%;
+					padding: 5px;
+					overflow: hidden;
+					border: 2px solid rgb(255, 255, 255);
+					margin-left: -10px;
+					img {
+						position: relative;
+						width: inherit;
+						height: inherit;
+					}
+				}
+			}
+
+			.peopleCount {
+				p {
+					position: relative;
+					margin-left: 5px;
+					font-weight: 500;
+					font-size: 10px;
+					color: #393939;
+				}
+			}
+		}
+	}
+}

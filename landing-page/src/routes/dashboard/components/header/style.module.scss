@@ -1,0 +1,140 @@
+.dashboardHeader {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	max-width: 100%;
+	width: 100%;
+	height: 392px;
+	min-height: 392px;
+	background: #0b4e4e;
+	color: white;
+	// align-items: baseline;
+	justify-content: space-between;
+
+	.userInfo {
+		position: relative;
+		max-width: 1280px;
+		width: 100%;
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		padding: 10px;
+		align-items: flex-start;
+		.userInfoLeftSection {
+			position: relative;
+			width: 50%;
+			.userWelcomeText {
+				h1 {
+					font-family: inherit;
+					font-weight: 500;
+					font-size: 44px;
+					line-height: 50px;
+					color: #fff;
+				}
+			}
+			.userAccountInfo {
+				display: flex;
+				flex-direction: row;
+				h3 {
+					color: #098888;
+					font-weight: bold;
+					font-size: 20px;
+					letter-spacing: -0.02em;
+					color: #098888;
+					padding: 0px;
+					margin: 0px;
+				}
+				p {
+					font-family: Montserrat;
+					font-weight: bold;
+					font-size: 16px;
+					letter-spacing: -0.01em;
+					color: #ededed;
+				}
+				.userAddressHolder {
+					margin-left: 80px;
+				}
+			}
+		}
+		.userInfoRightSection {
+			position: relative;
+			display: flex;
+			align-items: flex-end;
+			width: 50%;
+			height: 250px;
+
+			.userInfoProfileImg {
+				position: absolute;
+				width: 200px;
+				height: 200px;
+				overflow: hidden;
+				border-radius: 100%;
+				img {
+					position: relative;
+					width: inherit;
+					height: inherit;
+				}
+			}
+			.editPictureHolder {
+				display: flex;
+				position: relative;
+				margin-top: 150px;
+				align-items: flex-end;
+				button {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					border: none;
+					width: 50px;
+					height: 50px;
+					border-radius: 100%;
+					overflow: hidden;
+					img {
+						position: relative;
+						width: inherit;
+						height: auto;
+						padding: 12px;
+					}
+				}
+			}
+		}
+	}
+	.dashNavBar {
+		width: inherit;
+		max-width: 1280px;
+		height: 50px;
+		display: flex;
+		flex-direction: row;
+		// margin-bottom: -80px;
+		nav {
+			display: flex;
+			align-items: center;
+			position: relative;
+			height: inherit;
+			a {
+				text-decoration: none;
+				position: relative;
+				display: flex;
+				align-items: center;
+				margin-right: 40px;
+				height: inherit;
+				padding: 10px 12px;
+				font-weight: bold;
+				font-size: 16px;
+				letter-spacing: -0.01em;
+				color: #397e7e;
+				border-bottom: 8px solid rgba(255, 255, 255, 0);
+				white-space: nowrap;
+				&:active {
+					border-bottom: 4x solid white;
+				}
+			}
+			.active {
+				border-bottom: 8px solid white;
+				color: #ffffff;
+			}
+		}
+	}
+}

@@ -1,0 +1,24 @@
+.dashboard {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	align-items: center;
+	// justify-content: center;
+	margin-top: 55px;
+	div {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		// align-items: center;
+		width: 100%;
+		.componentsHolder {
+			position: relative;
+			display: flex;
+			align-self: center;
+			width: 100%;
+			max-width: 1280px;
+			padding: 20px;
+		}
+	}
+}

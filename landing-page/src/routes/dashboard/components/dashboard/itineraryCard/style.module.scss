@@ -1,0 +1,98 @@
+.itineraryCard {
+	position: relative;
+	width: 700px;
+	height: 200px;
+	max-width: 700px;
+	border-radius: 4px;
+	background: #fff;
+	border: 1px solid #dce0e0;
+	display: flex;
+	flex-direction: row !important;
+	// overflow: hidden;
+	margin-bottom: 10px;
+	.itineraryImage {
+		position: relative;
+		display: flex;
+		width: 30%;
+		height: inherit;
+		img {
+			position: relative;
+			width: auto;
+			height: inherit;
+		}
+	}
+	.itineraryInfo {
+		position: relative;
+		width: 50%;
+		display: flex;
+		justify-content: center;
+		padding: 10px;
+		h3 {
+			position: relative;
+			font-weight: bold;
+			font-size: 16px;
+			letter-spacing: -0.02em;
+			line-height: 22px;
+			text-align: left;
+			color: #4a4a4a;
+			margin: 0px;
+			width: 100%;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			word-break: normal;
+			height: fit-content;
+			white-space: nowrap;
+		}
+		p {
+			font-weight: 500;
+			font-size: 12px;
+			letter-spacing: -0.01em;
+			text-align: left;
+			color: #9a9a9a;
+			// overflow: hidden;
+			// text-overflow: ellipsis;
+			// word-break: normal;
+			// height: inherit;
+			// white-space: normal;
+			display: -webkit-box;
+			-webkit-line-clamp: 4;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+	}
+	.itineraryDetails {
+		position: relative;
+		width: auto;
+		padding: 5px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		.itineraryPrice {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			h2 {
+				font-weight: bold;
+				font-size: 18px;
+				letter-spacing: -0.02em;
+				text-align: left;
+				color: #4a4a4a;
+			}
+		}
+		.viewDetails {
+			button {
+				width: 118px;
+				height: 35px;
+				background: #f08700;
+				border: none;
+				color: #dce0e0;
+				font-weight: bold;
+				font-size: 12px;
+				color: #fff;
+				border-radius: 2px;
+				cursor: pointer;
+			}
+		}
+	}
+}

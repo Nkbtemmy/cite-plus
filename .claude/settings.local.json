@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -r \"import\\\\|require\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus/backend/src --include=*.js)",
+      "Bash(wc:*)",
+      "Bash(node -c src/index.js)",
+      "Bash(node -c src/main.jsx)",
+      "Bash(grep -r \"from.*landing\\\\|import.*landing\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus --include=*.js --include=*.jsx)",
+      "Bash(du:*)",
+      "Bash(find /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus -not -path */node_modules/* -type d)",
+      "Bash(python3 -m json.tool)",
+      "Bash(while read:*)",
+      "Bash(do mv:*)",
+      "Bash(done)",
+      "Bash(LC_ALL=C find . -name \"*.js\" -exec sed -i '' \"s|from ''./style\\\\.scss''|from ''./style.module.scss''|g\" {} +)",
+      "Bash(LC_ALL=C sed -i '' \"s|from ''./style\\\\.css''|from ''./style.module.css''|g\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus/landing-page/src/routes/profile/index.js)",
+      "Bash(LC_ALL=C sed -i '' \"s|from ''../../style\\\\.scss''|from ''../../style.module.scss''|g\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus/landing-page/src/routes/create/components/linearStepper/index.js)",
+      "Bash(grep -rn \"from ''''.*style\\\\.scss''''\\\\|from ''''.*style\\\\.css''''\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus/landing-page/src/)",
+      "Bash(grep -r \"image\\\\|upload\\\\|img\\\\|src=\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus/landing-page/src/routes/home --include=*.js)"
+    ]
+  }
+}
