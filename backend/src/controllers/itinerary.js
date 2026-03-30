@@ -1,218 +1,296 @@
-import { collections } from '../database/index.js';
+import prisma from '../database/prisma.js';
+import logger from '../utils/logger.js';
 
 class ItineraryController {
-  /**
-   * @swagger
-   * /api/v1/itineraries:
-   *   post:
-   *     tags: [Itineraries]
-   *     summary: Create a new itinerary
-   *     security:
-   *       - bearerAuth: []
-   *     requestBody:
-   *       required: true
-   *       content:
-   *         application/json:
-   *           schema:
-   *             $ref: '#/components/schemas/CreateItinerary'
-   *     responses:
-   *       201:
-   *         description: Itinerary created successfully
-   */
   static async create(req, res) {
     try {
-      const itinerariesRef = collections.itineraries();
-      const newRef = itinerariesRef.doc();
+      const {
+        title, description, shortDescription, location, latitude, longitude,
+        duration, startDate, endDate, maxParticipants, price, currency,
+        highlights, activities, inclusions, exclusions, requirements, thingsToBring,
+        imageUrl, imageUrls, videoUrl, difficulty, season, accessibility,
+        dailyItinerary, mealsIncluded, transportationMode,
+      } = req.body;
 
-      await newRef.set({
-        ...req.body,
-        userId: req.userId,
-        creatorName: `${req.user.first_name} ${req.user.last_name}`,
-        stage: 'Pending',
-        subscriberCount: 0,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+      if (!title || !description || !location || !startDate || !endDate || !price) {
+        return res.status(400).json({ error: 'title, description, location, startDate, endDate, and price are required.' });
+      }
+
+      const itinerary = await prisma.itinerary.create({
+        data: {
+          title,
+          description,
+          shortDescription: shortDescription || null,
+          location,
+          latitude: latitude ? parseFloat(latitude) : null,
+          longitude: longitude ? parseFloat(longitude) : null,
+          duration: parseInt(duration) || 1,
+          startDate: new Date(startDate),
+          endDate: new Date(endDate),
+          maxParticipants: parseInt(maxParticipants) || 10,
+          price: parseFloat(price),
+          currency: currency || 'USD',
+          highlights: Array.isArray(highlights) ? highlights : [],
+          activities: Array.isArray(activities) ? activities : [],
+          inclusions: Array.isArray(inclusions) ? inclusions : [],
+          exclusions: Array.isArray(exclusions) ? exclusions : [],
+          requirements: Array.isArray(requirements) ? requirements : [],
+          thingsToBring: Array.isArray(thingsToBring) ? thingsToBring : [],
+          imageUrl: imageUrl || null,
+          imageUrls: Array.isArray(imageUrls) ? imageUrls : [],
+          videoUrl: videoUrl || null,
+          difficulty: difficulty || 'MODERATE',
+          season: season || null,
+          accessibility: accessibility || null,
+          dailyItinerary: dailyItinerary || null,
+          mealsIncluded: Array.isArray(mealsIncluded) ? mealsIncluded : [],
+          transportationMode: Array.isArray(transportationMode) ? transportationMode : [],
+          status: 'DRAFT',
+          plannerId: req.userId,
+        },
+        include: {
+          planner: { select: { id: true, firstName: true, lastName: true, email: true } },
+        },
       });
 
       return res.status(201).json({
         status: 201,
         message: 'Itinerary created successfully.',
-        data: { id: newRef.id, ...req.body }
+        data: itinerary,
       });
     } catch (error) {
-      console.error('Create itinerary error:', error);
+      logger.error('Create itinerary error', { message: error.message });
       return res.status(500).json({ error: 'Internal server error.' });
     }
   }
 
-  /**
-   * @swagger
-   * /api/v1/itineraries:
-   *   get:
-   *     tags: [Itineraries]
-   *     summary: Get all itineraries (authenticated)
-   *     security:
-   *       - bearerAuth: []
-   *     parameters:
-   *       - in: query
-   *         name: page
-   *         schema:
-   *           type: integer
-   *           default: 1
-   *       - in: query
-   *         name: limit
-   *         schema:
-   *           type: integer
-   *           default: 10
-   *       - in: query
-   *         name: status
-   *         schema:
-   *           type: string
-   *           enum: [Public, Private, Draft]
-   *     responses:
-   *       200:
-   *         description: List of itineraries
-   */
   static async getAll(req, res) {
     try {
-      const itinerariesRef = collections.itineraries();
-      const { status } = req.query;
+      const { status, page = 1, limit = 20 } = req.query;
+      const skip = (parseInt(page) - 1) * parseInt(limit);
 
-      let query = itinerariesRef.orderBy('createdAt', 'desc');
-      if (status) {
-        query = query.where('status', '==', status);
+      const where = {};
+      if (status) where.status = status;
+
+      // Non-admin planners only see their own itineraries
+      if (req.user?.role === 'PLANNER') {
+        where.plannerId = req.userId;
       }
 
-      const snapshot = await query.get();
-      const itineraries = [];
-      snapshot.forEach(doc => {
-        itineraries.push({ id: doc.id, ...doc.data() });
-      });
+      const [itineraries, total] = await Promise.all([
+        prisma.itinerary.findMany({
+          where,
+          skip,
+          take: parseInt(limit),
+          orderBy: { createdAt: 'desc' },
+          include: {
+            planner: { select: { id: true, firstName: true, lastName: true } },
+            _count: { select: { bookings: true, reviews: true } },
+          },
+        }),
+        prisma.itinerary.count({ where }),
+      ]);
 
-      return res.status(200).json({ data: itineraries, total: itineraries.length });
+      return res.status(200).json({ data: itineraries, total, page: parseInt(page) });
     } catch (error) {
-      console.error('Get itineraries error:', error);
+      logger.error('Get itineraries error', { message: error.message });
       return res.status(500).json({ error: 'Internal server error.' });
     }
   }
 
-  /**
-   * @swagger
-   * /api/v1/itineraries/public:
-   *   get:
-   *     tags: [Itineraries]
-   *     summary: Get all public itineraries (no auth required)
-   *     responses:
-   *       200:
-   *         description: List of public itineraries
-   */
   static async getPublic(req, res) {
     try {
-      const itinerariesRef = collections.itineraries();
-      const snapshot = await itinerariesRef.where('status', '==', 'Public').orderBy('createdAt', 'desc').get();
+      const { page = 1, limit = 20, location, difficulty } = req.query;
+      const skip = (parseInt(page) - 1) * parseInt(limit);
 
-      const itineraries = [];
-      snapshot.forEach(doc => {
-        const data = doc.data();
-        const { userId, ...safeData } = data;
-        itineraries.push({ id: doc.id, ...safeData });
-      });
+      const where = { status: 'PUBLISHED' };
+      if (location) {
+        where.location = { contains: location, mode: 'insensitive' };
+      }
+      if (difficulty) {
+        where.difficulty = difficulty.toUpperCase();
+      }
 
-      return res.status(200).json({ data: itineraries, total: itineraries.length });
+      const [itineraries, total] = await Promise.all([
+        prisma.itinerary.findMany({
+          where,
+          skip,
+          take: parseInt(limit),
+          orderBy: [{ rating: 'desc' }, { createdAt: 'desc' }],
+          include: {
+            planner: { select: { id: true, firstName: true, lastName: true } },
+            _count: { select: { bookings: true, reviews: true } },
+          },
+        }),
+        prisma.itinerary.count({ where }),
+      ]);
+
+      return res.status(200).json({ data: itineraries, total, page: parseInt(page) });
     } catch (error) {
-      console.error('Get public itineraries error:', error);
+      logger.error('Get public itineraries error', { message: error.message });
       return res.status(500).json({ error: 'Internal server error.' });
     }
   }
 
-  /**
-   * @swagger
-   * /api/v1/itineraries/{itineraryId}:
-   *   get:
-   *     tags: [Itineraries]
-   *     summary: Get a single itinerary
-   *     security:
-   *       - bearerAuth: []
-   *     parameters:
-   *       - in: path
-   *         name: itineraryId
-   *         required: true
-   *         schema:
-   *           type: string
-   *     responses:
-   *       200:
-   *         description: Itinerary details
-   */
   static async getOne(req, res) {
     try {
-      return res.status(200).json({ data: req.itinerary });
+      const { itineraryId } = req.params;
+
+      const itinerary = await prisma.itinerary.findUnique({
+        where: { id: itineraryId },
+        include: {
+          planner: {
+            select: { id: true, firstName: true, lastName: true, email: true, bio: true, profileImage: true },
+          },
+          reviews: {
+            include: { user: { select: { id: true, firstName: true, lastName: true } } },
+            orderBy: { createdAt: 'desc' },
+            take: 10,
+          },
+          _count: { select: { bookings: true, reviews: true } },
+        },
+      });
+
+      if (!itinerary) {
+        return res.status(404).json({ error: 'Itinerary not found.' });
+      }
+
+      // Increment view count asynchronously
+      prisma.itinerary.update({
+        where: { id: itineraryId },
+        data: { viewCount: { increment: 1 } },
+      }).catch(() => {});
+
+      return res.status(200).json({ data: itinerary });
     } catch (error) {
       return res.status(500).json({ error: 'Internal server error.' });
     }
   }
 
-  /**
-   * @swagger
-   * /api/v1/itineraries/{itineraryId}:
-   *   patch:
-   *     tags: [Itineraries]
-   *     summary: Update an itinerary
-   *     security:
-   *       - bearerAuth: []
-   *     parameters:
-   *       - in: path
-   *         name: itineraryId
-   *         required: true
-   *         schema:
-   *           type: string
-   *     responses:
-   *       200:
-   *         description: Itinerary updated
-   */
+  static async getOnePublic(req, res) {
+    try {
+      const { itineraryId } = req.params;
+
+      const itinerary = await prisma.itinerary.findFirst({
+        where: { id: itineraryId, status: 'PUBLISHED' },
+        include: {
+          planner: {
+            select: { id: true, firstName: true, lastName: true, bio: true, profileImage: true },
+          },
+          reviews: {
+            include: { user: { select: { id: true, firstName: true, lastName: true } } },
+            orderBy: { createdAt: 'desc' },
+            take: 10,
+          },
+          _count: { select: { bookings: true, reviews: true } },
+        },
+      });
+
+      if (!itinerary) {
+        return res.status(404).json({ error: 'Itinerary not found.' });
+      }
+
+      prisma.itinerary.update({
+        where: { id: itineraryId },
+        data: { viewCount: { increment: 1 } },
+      }).catch(() => {});
+
+      return res.status(200).json({ data: itinerary });
+    } catch (error) {
+      return res.status(500).json({ error: 'Internal server error.' });
+    }
+  }
+
   static async update(req, res) {
     try {
       const { itineraryId } = req.params;
-      const itinerariesRef = collections.itineraries();
 
-      await itinerariesRef.doc(itineraryId).update({
-        ...req.body,
-        updatedAt: new Date().toISOString()
+      // Sanitize update fields
+      const allowedFields = [
+        'title', 'description', 'shortDescription', 'location', 'latitude', 'longitude',
+        'duration', 'startDate', 'endDate', 'maxParticipants', 'price', 'currency',
+        'highlights', 'activities', 'inclusions', 'exclusions', 'requirements', 'thingsToBring',
+        'imageUrl', 'imageUrls', 'videoUrl', 'difficulty', 'season', 'accessibility',
+        'dailyItinerary', 'mealsIncluded', 'transportationMode', 'status',
+      ];
+
+      const updates = {};
+      for (const field of allowedFields) {
+        if (req.body[field] !== undefined) {
+          updates[field] = req.body[field];
+        }
+      }
+
+      if (updates.startDate) updates.startDate = new Date(updates.startDate);
+      if (updates.endDate) updates.endDate = new Date(updates.endDate);
+      if (updates.price) updates.price = parseFloat(updates.price);
+      if (updates.status === 'PUBLISHED' && !req.body.publishedAt) {
+        updates.publishedAt = new Date();
+      }
+
+      const itinerary = await prisma.itinerary.update({
+        where: { id: itineraryId },
+        data: updates,
+        include: {
+          planner: { select: { id: true, firstName: true, lastName: true } },
+        },
       });
 
       return res.status(200).json({
         status: 200,
-        message: `Itinerary updated successfully.`
+        message: 'Itinerary updated successfully.',
+        data: itinerary,
       });
+    } catch (error) {
+      logger.error('Update itinerary error', { message: error.message });
+      return res.status(500).json({ error: 'Internal server error.' });
+    }
+  }
+
+  static async delete(req, res) {
+    try {
+      const { itineraryId } = req.params;
+      await prisma.itinerary.delete({ where: { id: itineraryId } });
+      return res.status(200).json({ message: 'Itinerary deleted successfully.' });
     } catch (error) {
       return res.status(500).json({ error: 'Internal server error.' });
     }
   }
 
-  /**
-   * @swagger
-   * /api/v1/itineraries/{itineraryId}:
-   *   delete:
-   *     tags: [Itineraries]
-   *     summary: Delete an itinerary
-   *     security:
-   *       - bearerAuth: []
-   *     parameters:
-   *       - in: path
-   *         name: itineraryId
-   *         required: true
-   *         schema:
-   *           type: string
-   *     responses:
-   *       200:
-   *         description: Itinerary deleted
-   */
-  static async delete(req, res) {
+  static async addReview(req, res) {
     try {
       const { itineraryId } = req.params;
-      const itinerariesRef = collections.itineraries();
-      await itinerariesRef.doc(itineraryId).delete();
+      const { rating, title, comment } = req.body;
 
-      return res.status(200).json({ message: 'Itinerary deleted successfully.' });
+      if (!rating || rating < 1 || rating > 5) {
+        return res.status(400).json({ error: 'Rating must be between 1 and 5.' });
+      }
+
+      const existing = await prisma.review.findUnique({
+        where: { userId_itineraryId: { userId: req.userId, itineraryId } },
+      });
+      if (existing) {
+        return res.status(400).json({ error: 'You have already reviewed this itinerary.' });
+      }
+
+      const review = await prisma.review.create({
+        data: { userId: req.userId, itineraryId, rating: parseInt(rating), title, comment },
+        include: { user: { select: { firstName: true, lastName: true } } },
+      });
+
+      // Update itinerary aggregate rating
+      const { _avg, _count } = await prisma.review.aggregate({
+        where: { itineraryId },
+        _avg: { rating: true },
+        _count: { rating: true },
+      });
+
+      await prisma.itinerary.update({
+        where: { id: itineraryId },
+        data: { rating: _avg.rating, reviewCount: _count.rating },
+      });
+
+      return res.status(201).json({ message: 'Review added successfully.', data: review });
     } catch (error) {
       return res.status(500).json({ error: 'Internal server error.' });
     }

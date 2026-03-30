@@ -104,3 +104,4 @@ dist
 .tern-port
  .DB_Store
  
+/src/generated/prisma

@@ -1,55 +1,92 @@
 import axios from 'axios';
 
+const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
+
 const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: API_BASE,
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 15000,
 });
 
-// Request interceptor for API calls
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('dashboard_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
   (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('dashboard_token');
+      localStorage.removeItem('dashboard_user');
+      window.location.href = '/login';
+    }
     return Promise.reject(error);
   }
 );
 
-export const activityService = {
-  getAll: async (params) => {
-    const response = await api.get('/activities', { params });
-    return response.data;
+export const authService = {
+  login: async (email, password) => {
+    const res = await api.post('/user/login', { email, password });
+    const { token, user } = res.data;
+    if (token) {
+      localStorage.setItem('dashboard_token', token);
+      localStorage.setItem('dashboard_user', JSON.stringify(user));
+    }
+    return res.data;
   },
-  getOne: async (id) => {
-    const response = await api.get(`/activities/${id}`);
-    return response.data;
+  logout: () => {
+    localStorage.removeItem('dashboard_token');
+    localStorage.removeItem('dashboard_user');
   },
-  create: async (data) => {
-    const response = await api.post('/activities', data);
-    return response.data;
+  getCurrentUser: () => {
+    try {
+      const u = localStorage.getItem('dashboard_user');
+      return u ? JSON.parse(u) : null;
+    } catch (_) { return null; }
   },
-  update: async (id, data) => {
-    const response = await api.patch(`/activities/${id}`, data);
-    return response.data;
+  isAuthenticated: () => !!localStorage.getItem('dashboard_token'),
+  isAdmin: () => {
+    try {
+      const u = JSON.parse(localStorage.getItem('dashboard_user') || '{}');
+      return u.role === 'ADMIN';
+    } catch (_) { return false; }
   },
-  delete: async (id) => {
-    const response = await api.delete(`/activities/${id}`);
-    return response.data;
+  isPlanner: () => {
+    try {
+      const u = JSON.parse(localStorage.getItem('dashboard_user') || '{}');
+      return u.role === 'PLANNER' || u.role === 'ADMIN';
+    } catch (_) { return false; }
   },
-  getSubscribers: async (id) => {
-    const response = await api.get(`/activities/${id}/subscribers`);
-    return response.data;
-  },
-  getTypes: async () => {
-    const response = await api.get('/activities/types');
-    return response.data;
-  },
+};
+
+export const adminService = {
+  getStats: () => api.get('/admin/stats'),
+  getUsers: (params) => api.get('/admin/users', { params }),
+  updateUserRole: (userId, role) => api.patch(`/admin/users/${userId}/role`, { role }),
+  deleteUser: (userId) => api.delete(`/admin/users/${userId}`),
+  getAllBookings: (params) => api.get('/admin/bookings', { params }),
+  updateBookingStatus: (bookingId, status) => api.patch(`/admin/bookings/${bookingId}/status`, { status }),
+  getAllItineraries: (params) => api.get('/admin/itineraries', { params }),
+  publishItinerary: (id) => api.patch(`/admin/itineraries/${id}/publish`),
+  archiveItinerary: (id) => api.patch(`/admin/itineraries/${id}/archive`),
+};
+
+export const itineraryService = {
+  getAll: (params) => api.get('/itineraries', { params }),
+  getOne: (id) => api.get(`/itineraries/${id}`),
+  create: (data) => api.post('/itineraries', data),
+  update: (id, data) => api.patch(`/itineraries/${id}`, data),
+  delete: (id) => api.delete(`/itineraries/${id}`),
+  addReview: (id, data) => api.post(`/itineraries/${id}/reviews`, data),
+};
+
+export const bookingService = {
+  getMyBookings: () => api.get('/bookings/my'),
+  cancelBooking: (id) => api.delete(`/bookings/${id}/cancel`),
 };
 
 export default api;

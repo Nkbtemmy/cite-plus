@@ -5,17 +5,17 @@ WORKDIR /app
 
 # Install dependencies
 COPY package.json package-lock.json* ./
-RUN npm install --omit=dev && npm cache clean --force
+RUN npm install && npm cache clean --force
 
 # Copy source code
 COPY . .
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD wget -qO- http://localhost:3000/ || exit 1
+# Generate Prisma client
+RUN npx prisma generate
 
 # Expose port
 EXPOSE 3000
 
-# Start the app
-CMD ["node", "src/index.js"]
+# Push schema to DB then start the server
+# To seed initial data: docker exec citeplus-backend node prisma/seed.js
+CMD sh -c "npx prisma db push && node src/index.js"

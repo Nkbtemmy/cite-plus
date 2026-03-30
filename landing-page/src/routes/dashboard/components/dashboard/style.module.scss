@@ -1,16 +1,117 @@
 .dashboardPage {
-	position: relative;
-	width: inherit;
-	display: flex;
-	flex-direction: column;
-	align-self: center;
-	justify-content: left;
-	h1 {
-		font-weight: bold;
-		font-size: 40px;
-		// line-height: 60px;
-		text-align: left;
-		color: #000;
-		letter-spacing: -0.06em;
-	}
+  padding: 20px 0;
+
+  h1 {
+    font-weight: 800;
+    font-size: 1.75rem;
+    color: #0f172a;
+    margin: 0 0 4px;
+  }
+}
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.exploreBtn {
+  background: linear-gradient(135deg, #0ea5e9, #0369a1);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  &:hover { opacity: 0.9; }
+}
+
+.emptyState {
+  text-align: center;
+  padding: 60px 20px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+
+  h3 { color: #0f172a; margin: 0 0 8px; }
+  p { color: #6b7280; margin: 0 0 20px; }
+}
+
+.bookingsList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bookingCard {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.bookingInfo {
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 4px;
+  }
+
+  p {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin: 0 0 2px;
+  }
+}
+
+.meta {
+  font-size: 0.82rem !important;
+  color: #94a3b8 !important;
+}
+
+.bookingRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.statusBadge {
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.price {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.viewBtn {
+  background: #f0f9ff;
+  color: #0ea5e9;
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  &:hover { background: #e0f2fe; }
+}
+
+.error {
+  color: #dc2626;
+  font-size: 0.9rem;
 }

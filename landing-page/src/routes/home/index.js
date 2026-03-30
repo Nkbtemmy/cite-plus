@@ -1,57 +1,81 @@
-;
 import { route } from 'preact-router';
 import style from './style.module.scss';
 import { useState } from 'preact/hooks';
-import ModalVideo from 'react-modal-video'
-import "react-modal-video/scss/modal-video.scss";
 import Explore from './explore';
 import Testimonials from './testimonials';
 import Pitching from './pitching';
 import Experience from './experience';
 import QuestionAndAns from './question';
-import Footer from '../../components/footer';
-
-
 
 const Home = () => {
+  const [isVideoOpen, setVideoOpen] = useState(false);
 
-	const [isOpen, setOpen] = useState(false)
+  return (
+    <div class={style.home}>
+      <section class={style.heroSection}>
+        <div class={style.artwork}>
+          <img
+            alt="Rwanda Mountain Gorillas"
+            src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1600"
+          />
+          <div class={style.heroGradient} />
+        </div>
+        <div class={style.heroMessage}>
+          <span class={style.heroTag}>🌍 Image Rwanda | CitePlus</span>
+          <h1>
+            Discover the Land of<br />
+            a Thousand Hills
+          </h1>
+          <p class={style.heroSubtitle}>
+            Extraordinary itineraries crafted by expert local planners. From mountain gorillas to pristine lakes — Rwanda awaits you.
+          </p>
+          <div class={style.callToAction}>
+            <button class={style.joinButton} onClick={() => route('/itinerary')}>
+              Explore Itineraries
+            </button>
+            <button class={style.whyButton} onClick={() => setVideoOpen(true)}>
+              <img src="../../assets/icons/play_circle.png" alt="Play" />
+              Watch Rwanda
+            </button>
+          </div>
+          <div class={style.heroStats}>
+            <div class={style.heroStat}>
+              <strong>4+</strong><span>Unique Itineraries</span>
+            </div>
+            <div class={style.heroStat}>
+              <strong>Expert</strong><span>Local Planners</span>
+            </div>
+            <div class={style.heroStat}>
+              <strong>100%</strong><span>Authentic Rwanda</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      <Explore />
+      <Testimonials />
+      <Pitching />
+      <Experience />
+      <QuestionAndAns />
 
-	return (
-
-		<div class={style.home}>
-
-			<section class={style.heroSection}>
-				<div class={style.artwork} >
-					<img alt="backgroundImage" src="../../assets/images/north.jpg" />
-				</div>
-				<div class={style.heroMessage}>
-					<h1>Expand your horizons
-						while doing good
-						experiences.</h1>
-
-					<div class={style.callToAction} >
-						<button class={style.whyButton} onClick={() => setOpen(true)}><img src="../../assets/icons/play_circle.png" alt="Play" /> Why citePlus</button>
-
-						<button onClick={() => route("/itinerary")} class={style.joinButton}>Join Itinerary</button>
-					</div>
-				</div>
-			</section>
-			<Explore />
-			<Testimonials />
-			<Pitching />
-			<Experience />
-			<QuestionAndAns />
-
-
-			<ModalVideo channel='youtube' autoplay isOpen={isOpen} videoId="5FVO3IHwIzw" onClose={() => setOpen(false)} />
-
-
-
-
-		</div>
-	);
+      {isVideoOpen && (
+        <div class={style.videoOverlay} onClick={() => setVideoOpen(false)}>
+          <div class={style.videoContainer} onClick={e => e.stopPropagation()}>
+            <button class={style.videoClose} onClick={() => setVideoOpen(false)}>✕</button>
+            <iframe
+              width="100%"
+              height="100%"
+              src="https://www.youtube.com/embed/5FVO3IHwIzw?autoplay=1"
+              title="Visit Rwanda"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default Home;

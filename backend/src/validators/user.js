@@ -1,7 +1,7 @@
 import Joi from 'joi';
 
 const validate = (schema) => (req, res, next) => {
-  const { error } = schema.validate(req.body, { abortEarly: false });
+  const { error } = schema.validate(req.body, { abortEarly: false, allowUnknown: false });
   if (error) {
     const errors = error.details.map(d => d.message);
     return res.status(400).json({ error: 'Validation failed', details: errors });
@@ -11,23 +11,12 @@ const validate = (schema) => (req, res, next) => {
 
 export const signUpSchema = validate(
   Joi.object({
-    first_name: Joi.string().min(2).max(50).required(),
-    last_name: Joi.string().min(2).max(50).required(),
-    user_name: Joi.string().min(3).max(30).required(),
+    firstName: Joi.string().min(2).max(50).required(),
+    lastName: Joi.string().min(2).max(50).required(),
     email: Joi.string().email().required(),
-    password: Joi.string().min(12).pattern(/[A-Z]/).pattern(/[a-z]/).pattern(/[0-9]/).required()
-      .messages({
-        'string.min': 'Password must be at least 12 characters',
-        'string.pattern.base': 'Password must contain at least one uppercase letter, one lowercase letter, and one number'
-      }),
-    confirm_password: Joi.string().valid(Joi.ref('password')).required()
-      .messages({ 'any.only': 'Passwords must match' }),
-    telephone: Joi.string().allow('', null),
-    country: Joi.string().allow('', null),
-    city: Joi.string().allow('', null),
-    birthdate: Joi.string().allow('', null),
-    marital_status: Joi.string().allow('', null),
-    gender: Joi.string().valid('male', 'female', 'other').allow('', null),
+    password: Joi.string().min(8).required()
+      .messages({ 'string.min': 'Password must be at least 8 characters' }),
+    phone: Joi.string().allow('', null),
   })
 );
 
@@ -46,11 +35,7 @@ export const forgotPasswordSchema = validate(
 
 export const resetPasswordSchema = validate(
   Joi.object({
-    password: Joi.string().min(12).pattern(/[A-Z]/).pattern(/[a-z]/).pattern(/[0-9]/).required()
-      .messages({
-        'string.min': 'Password must be at least 12 characters',
-        'string.pattern.base': 'Password must contain at least one uppercase letter, one lowercase letter, and one number'
-      }),
+    password: Joi.string().min(8).required(),
     confirmPassword: Joi.string().valid(Joi.ref('password')).required()
       .messages({ 'any.only': 'Passwords must match' }),
   })

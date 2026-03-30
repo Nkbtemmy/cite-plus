@@ -1,65 +1,187 @@
-footer {
-	display: flex;
-	position: relative;
-	flex-direction: column;
-	position: relative;
-	width: 100%;
-	min-height: 200px;
-	align-items: center;
-	justify-content: center;
-	margin-top: 40px;
-	height: 343px;
-	background: #fff;
-	// filter: drop-shadow(0px -7px 46px rgba(0, 0, 0, 0.16));
-	border-top: 1px solid rgb(213, 213, 213);
-	.footerContainer {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		width: inherit;
-		max-width: 1280px;
-		.footerLinks {
-			display: flex;
-			align-items: center;
-			ul {
-				display: flex;
-				flex-direction: row;
-				list-style: none;
-				li {
-					margin: 10px 12px;
-					a {
-						position: relative;
-						text-decoration: none;
-						padding: 10px;
-						color: inherit;
-						word-break: keep-all;
-						font-size: 12px;
-						font-weight: 500;
-						&:hover {
-							position: relative;
-							font-weight: 900;
-						}
-					}
-				}
-			}
-		}
-		.footerInfo {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			p {
-				display: flex;
-				align-items: center;
-				text-align: center;
-				max-width: 400px;
-				font-size: 12px;
-			}
-		}
-		.copyRight {
-			display: flex;
-			align-items: center;
-			margin-top: 40px;
-		}
-	}
+.footer {
+  background: #0f172a;
+  color: #94a3b8;
+  margin-top: 80px;
+  width: 100%;
+  display: block;
+  box-sizing: border-box;
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 24px 32px;
+}
+
+/* ── Top section ── */
+.top {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 64px;
+  margin-bottom: 48px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+/* ── Brand column ── */
+.brand {}
+
+.brandLogo {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.brandName {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: white;
+  letter-spacing: -0.5px;
+}
+
+.brandTag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0ea5e9;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  border: 1px solid #0ea5e9;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.brandDesc {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(14,165,233,0.1);
+  border: 1px solid rgba(14,165,233,0.2);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin-bottom: 24px;
+
+  strong {
+    color: #0ea5e9;
+    font-weight: 700;
+  }
+}
+
+.socials {
+  display: flex;
+  gap: 8px;
+}
+
+.socialBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #0ea5e9;
+    border-color: #0ea5e9;
+    color: white;
+    transform: translateY(-2px);
+  }
+}
+
+/* ── Link columns ── */
+.links {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+
+  @media (max-width: 700px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.col {
+  h4 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #e2e8f0;
+    margin-bottom: 16px;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  li a {
+    font-size: 0.875rem;
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.2s;
+
+    &:hover {
+      color: #0ea5e9;
+    }
+  }
+}
+
+/* ── Divider ── */
+.divider {
+  height: 1px;
+  background: rgba(255,255,255,0.06);
+  margin-bottom: 28px;
+}
+
+/* ── Bottom bar ── */
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.copy {
+  font-size: 0.82rem;
+  color: #475569;
+
+  strong { color: #64748b; }
+}
+
+.visitRwanda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+.rwandaText {
+  font-weight: 700;
+  color: #0ea5e9;
+}
+
+.rwandaFlag {
+  font-size: 1rem;
 }

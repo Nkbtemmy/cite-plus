@@ -1,0 +1,201 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// USER MODEL with roles
+model User {
+  id                   String       @id @default(cuid())
+  email                String       @unique
+  password             String
+  firstName            String
+  lastName             String
+  phone                String?
+  profileImage         String?      @db.Text
+  bio                  String?      @db.Text
+  
+  // User role determines permissions
+  role                 UserRole     @default(USER)
+  
+  // Status
+  isVerified           Boolean      @default(false)
+  verificationToken    String?      @unique
+  
+  // Relations
+  createdItineraries   Itinerary[]  @relation("PlannerItineraries")
+  bookings             Booking[]    @relation("UserBookings")
+  reviews              Review[]     @relation("UserReviews")
+  
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@map("users")
+}
+
+enum UserRole {
+  USER
+  PLANNER
+  ADMIN
+}
+
+// ITINERARY MODEL - main tourism package
+model Itinerary {
+  id                   String       @id @default(cuid())
+  
+  // Basic info
+  title                String       @db.VarChar(255)
+  description          String       @db.Text
+  shortDescription     String?      @db.VarChar(500)
+  
+  // Location & Duration
+  location             String       @db.VarChar(255)
+  latitude             Float?
+  longitude            Float?
+  duration             Int          // days
+  startDate            DateTime
+  endDate              DateTime
+  
+  // Capacity & Pricing
+  maxParticipants      Int
+  price                Decimal      @db.Decimal(10, 2)
+  currency             String       @default("USD")
+  
+  // Content
+  highlights           String[]
+  activities           String[]
+  inclusions           String[]
+  exclusions           String[]
+  requirements         String[]
+  thingsToBring        String[]
+  
+  // Media
+  imageUrl             String?      @db.Text
+  imageUrls            String[]
+  videoUrl             String?      @db.Text
+  
+  // Details
+  difficulty           DifficultyLevel @default(MODERATE)
+  season               String?
+  accessibility        String?
+  
+  // Planning details
+  dailyItinerary       String?      @db.Text
+  mealsIncluded        String[]
+  transportationMode   String[]
+  
+  // Status & Planner
+  status               ItineraryStatus @default(DRAFT)
+  publishedAt          DateTime?
+  plannerId            String
+  planner              User         @relation("PlannerItineraries", fields: [plannerId], references: [id], onDelete: Cascade)
+  
+  // Relations
+  bookings             Booking[]    @relation("ItineraryBookings")
+  reviews              Review[]     @relation("ItineraryReviews")
+  
+  // Metadata
+  rating               Float?
+  reviewCount          Int          @default(0)
+  viewCount            Int          @default(0)
+  bookingCount         Int          @default(0)
+  
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@map("itineraries")
+  @@index([plannerId])
+  @@index([status])
+  @@index([location])
+}
+
+enum DifficultyLevel {
+  EASY
+  MODERATE
+  HARD
+  EXPERT
+}
+
+enum ItineraryStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  CANCELLED
+}
+
+// BOOKING MODEL - reservations for itineraries
+model Booking {
+  id                   String       @id @default(cuid())
+  
+  userId               String
+  user                 User         @relation("UserBookings", fields: [userId], references: [id], onDelete: Cascade)
+  
+  itineraryId          String
+  itinerary            Itinerary    @relation("ItineraryBookings", fields: [itineraryId], references: [id], onDelete: Cascade)
+  
+  numberOfParticipants Int
+  totalPrice           Decimal      @db.Decimal(10, 2)
+  specialRequests      String?      @db.Text
+  
+  status               BookingStatus @default(PENDING)
+  confirmedAt          DateTime?
+  cancelledAt          DateTime?
+  cancelledReason      String?
+  
+  notes                String?      @db.Text
+  
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@map("bookings")
+  @@index([userId])
+  @@index([itineraryId])
+  @@index([status])
+  @@unique([userId, itineraryId])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+// REVIEW MODEL - user feedback
+model Review {
+  id                   String       @id @default(cuid())
+  
+  userId               String
+  user                 User         @relation("UserReviews", fields: [userId], references: [id], onDelete: Cascade)
+  
+  itineraryId          String
+  itinerary            Itinerary    @relation("ItineraryReviews", fields: [itineraryId], references: [id], onDelete: Cascade)
+  
+  rating               Int          @db.SmallInt
+  title                String?      @db.VarChar(255)
+  comment              String?      @db.Text
+  
+  helpfulCount         Int          @default(0)
+  
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@map("reviews")
+  @@index([userId])
+  @@index([itineraryId])
+  @@unique([userId, itineraryId])
+}
+
+// REFRESH TOKEN MODEL - for JWT token management
+model RefreshToken {
+  id                   String       @id @default(cuid())
+  userId               String
+  token                String       @unique
+  expiresAt            DateTime
+  createdAt            DateTime     @default(now())
+
+  @@map("refresh_tokens")
+  @@index([userId])
+}

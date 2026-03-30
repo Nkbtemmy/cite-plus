@@ -1,128 +1,121 @@
 .login {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	min-height: 500px;
-	width: 100%;
-	// margin-top: 30px;
-	padding-top: 56px;
-	margin-top: 60px !important;
+  min-height: calc(100vh - 60px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px 40px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  margin-top: 60px;
+}
 
-	// background-color: red;
-	.loginContainer {
-		border: 1px solid #afafaf;
-		padding: 20px;
-		border-radius: 10px;
-		min-height: 400px;
-		box-shadow: 0px 13px 26px rgba(0, 0, 0, 0.16);
+.loginContainer {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+}
 
-		form {
-			position: relative;
-			width: inherit;
-			width: 400px;
-			max-width: 500px;
-			min-width: 300px;
-			margin-bottom: 20px;
-			.textField {
-				position: relative;
-				display: flex;
-				flex-direction: column;
-				border: 1px solid #afafaf;
-				border-radius: 4px;
-				padding: 2px;
-				margin: 20px 0px;
-				// width: inherit;
-				overflow: hidden;
-				label {
-					font-size: 14px;
-					padding-left: 5px;
-				}
-				input {
-					position: relative;
-					height: 30px;
-					border: none;
-					outline: none;
-					text-indent: 5px;
-					background-color: inherit;
-					font-family: inherit;
-					padding: 10px 0px;
-					margin: 5px 5px;
-					:focus {
-						border: none;
-					}
-				}
-			}
-			.buttonHolder {
-				position: relative;
-				width: inherit;
-				button {
-					width: inherit;
-					height: 40px;
-					border-radius: 4px;
-					border: none;
-					font-family: inherit;
-					background-color: var(--primary-green-color);
-					color: var(--primary-white-color);
-					font-weight: 700;
-					cursor: pointer;
-				}
-			}
-		}
-		.signWithGoogleHolder {
-			position: relative;
-			margin-top: 10px;
-			width: inherit;
-			box-shadow: 1px 1px 1px grey;
-			box-shadow: 0 0.2rem 0.25rem rgba(0, 0, 0, 0.2);
-			border-radius: 5px;
-			// border: thin solid #888;
-			white-space: nowrap;
-			overflow: hidden;
-			color: #00000054;
-			background-color: white;
-			&:hover {
-				cursor: pointer;
-			}
+.loginHeader {
+  margin-bottom: 28px;
+  text-align: center;
 
-			button {
-				position: relative;
-				width: 100%;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				position: relative;
-				height: 40px;
-				padding: 0 8px;
-				font-size: 14px;
-				background-color: white;
-				color: #00000054;
-				border: none;
-				cursor: pointer;
+  h2 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 8px;
+  }
 
-				img {
-					position: relative;
-					height: 30px;
-					width: 30px;
-				}
-				span {
-					padding: 0 24px;
-				}
-			}
-		}
-		.otherLinks {
-			display: flex;
-			flex-direction: column;
-			margin-top: 30px;
-			a {
-				// text-decoration: none;
-				color: var(--primary-green-color);
-				font-weight: 500;
-			}
-			div {
-				margin-top: 20px;
-			}
-		}
-	}
+  p {
+    color: #6b7280;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+}
+
+.textField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+
+  label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #374151;
+  }
+
+  input {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: #0ea5e9;
+    }
+  }
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.buttonHolder {
+  margin-top: 8px;
+
+  button {
+    width: 100%;
+    background: linear-gradient(135deg, #0ea5e9, #0369a1);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.2s;
+
+    &:hover:not(:disabled) { opacity: 0.9; }
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+  }
+}
+
+.otherLinks {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: #6b7280;
+
+  a {
+    color: #0ea5e9;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.errorMsg {
+  color: #dc2626;
+  font-size: 0.85rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
 }

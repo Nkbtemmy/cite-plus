@@ -1,45 +1,14 @@
-;
 import { Link } from 'preact-router/match';
-import { useEffect, useState } from 'preact/hooks';
-import { DataBase, Auth } from '../../firebase';
+import { useState } from 'preact/hooks';
 import { useAuth } from '../../routes/context/AuthContext';
-
-// import Navigation from './navigation';
-// import { createIcon, mapIcon, navigationIcon } from '../../assets/SVG';
 import style from './style.module.scss';
 
-
-const getUserInfos = async ({ currentUser }) => {
-	if (!currentUser) {
-		console.warn("No user logged in")
-		return
-	}
-	const sitesRef = DataBase.collection('users').where("user_id", "==", `${currentUser?.uid}`)
-	const sitesSnap = await sitesRef.get()
-	if (sitesSnap.empty) {
-		console.log("no such document")
-		return
-	}
-	return await sitesSnap.docs.map(doc => doc.data())
-}
-
 function Header() {
-	const { currentUser } = useAuth();
+	const { currentUser, isPlanner, isAdmin, logout } = useAuth();
 	const [showNav, setShowNav] = useState(false);
-	const [isAdmin, setIsAdmin] = useState('')
-	const [isLoading, setIsLoading] = useState(false)
 
-	const handleNavState = () => {
-		return setShowNav(!showNav);
-	}
+	const handleNavState = () => setShowNav(!showNav);
 
-
-
-	useEffect(() => {
-		setIsLoading(true)
-		getUserInfos({ currentUser }).then(data => setIsAdmin(data ? data[0].isAdmin : ""))
-		setIsLoading(false)
-	}, [currentUser])
 	return (
 		<header class={style.header}>
 			<div class={style.headerContainer}>
@@ -49,8 +18,7 @@ function Header() {
 					<nav>
 						<Link activeClassName={style.active} href="/itinerary">Itineraries</Link>
 						<Link activeClassName={style.active} href="/site">Sites</Link>
-						{!isAdmin ? "" : <Link activeClassName={style.active} href="/create">Create</Link>}
-						{/* <Link activeClassName={style.active} href="/create"> Create Itinerary</Link> */}
+						{isPlanner && <Link activeClassName={style.active} href="/create">Create</Link>}
 					</nav>
 					<div class={style.signHolder}>
 						<div class={style.navButton} onClick={handleNavState}>
@@ -58,50 +26,53 @@ function Header() {
 								<img src="../../../../assets/icons/menu.png" alt="menu" />
 							</div>
 							<div class={style.avatarHolder}>
-								<img src={`${currentUser?.photoURL || '../../../../assets/icons/person.png'} `} alt="avatar" />
+								<img src={currentUser?.profileImage || '../../../../assets/icons/person.png'} alt="avatar" />
 							</div>
 						</div>
-
-
 					</div>
 				</div>
-
 			</div>
+
 			<div class={style.navHolder}>
-				{showNav ? <Navigation parentCallBack={handleNavState} isAdmin={isLoading ? false : isAdmin} /> : !showNav}
+				{showNav && (
+					<Navigation
+						parentCallBack={handleNavState}
+						isAdmin={isAdmin}
+						currentUser={currentUser}
+						logout={logout}
+					/>
+				)}
 			</div>
-
 		</header>
-	)
+	);
 }
 
 
-const Navigation = (props) => {
+const Navigation = ({ parentCallBack, isAdmin, currentUser, logout }) => {
+	const close = () => parentCallBack();
 
-	const { currentUser } = useAuth();
-
-
-	const sendNavState = () => {
-		return props.parentCallBack();
-	}
-	function logout() {
-		return Auth.signOut(), props.parentCallBack();
-	}
+	const handleLogout = () => {
+		logout();
+		close();
+	};
 
 	return (
-		<div class={style.navBar} >
+		<div class={style.navBar}>
 			<nav>
-				{/* <Link onClick={sendNavState} href="/itinerary" alt="itineraries"> Itineraries </Link> */}
-				{!currentUser ? "" : <Link onClick={sendNavState} href="/saved" alt="Saved itineraries"> Saved </Link>}
-				{!currentUser ? "" : <Link onClick={sendNavState} href="/account" alt="Account settings"> Account </Link>}
-				{!currentUser ? "" : <Link onClick={sendNavState} href="/notification" alt="Notification"> Notification </Link>}
-				{(currentUser && props.isAdmin) ? <Link onClick={sendNavState} href="/admin" alt="Notification"> Admin </Link> : ""}
-				<Link onClick={sendNavState} href="/" alt="Help"> Help </Link>
-				{!currentUser ? <Link onClick={sendNavState} href="/login" alt="Logout"> Login </Link> : <Link onClick={logout} href="/login" alt="Logout"> Logout </Link>}
+				{currentUser && <Link onClick={close} href="/saved">Saved</Link>}
+				{currentUser && <Link onClick={close} href="/account">Account</Link>}
+				{currentUser && <Link onClick={close} href="/dashboard">My Bookings</Link>}
+				{currentUser && <Link onClick={close} href="/notification">Notifications</Link>}
+				{isAdmin && <Link onClick={close} href="/admin">Admin Panel</Link>}
+				<Link onClick={close} href="/">Help</Link>
+				{!currentUser
+					? <Link onClick={close} href="/login">Login</Link>
+					: <a onClick={handleLogout} href="/login" style={{ cursor: 'pointer' }}>Logout</a>
+				}
 			</nav>
 		</div>
 	);
-}
+};
 
 
 export default Header;

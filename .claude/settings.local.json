@@ -16,7 +16,20 @@
       "Bash(LC_ALL=C sed -i '' \"s|from ''./style\\\\.css''|from ''./style.module.css''|g\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus/landing-page/src/routes/profile/index.js)",
       "Bash(LC_ALL=C sed -i '' \"s|from ''../../style\\\\.scss''|from ''../../style.module.scss''|g\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus/landing-page/src/routes/create/components/linearStepper/index.js)",
       "Bash(grep -rn \"from ''''.*style\\\\.scss''''\\\\|from ''''.*style\\\\.css''''\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus/landing-page/src/)",
-      "Bash(grep -r \"image\\\\|upload\\\\|img\\\\|src=\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus/landing-page/src/routes/home --include=*.js)"
+      "Bash(grep -r \"image\\\\|upload\\\\|img\\\\|src=\" /Users/macbook/Desktop/workspace/company/image-rwanda/cite-plus/landing-page/src/routes/home --include=*.js)",
+      "Bash(npm install:*)",
+      "Bash(npx prisma:*)",
+      "Bash(docker-compose build:*)",
+      "Bash(docker-compose up:*)",
+      "Bash(docker-compose logs:*)",
+      "Bash(docker-compose down:*)",
+      "Bash(docker exec:*)",
+      "Bash(curl -s http://localhost/api/v1/itineraries/public)",
+      "Bash(curl -s http://localhost/)",
+      "Bash(curl -s http://localhost/dashboard/)",
+      "Bash(curl -s -X POST http://localhost/api/v1/user/login -H \"Content-Type: application/json\" -d '{\"\"\"\"email\"\"\"\":\"\"\"\"admin@imagerwanda.com\"\"\"\",\"\"\"\"password\"\"\"\":\"\"\"\"Admin@123456\"\"\"\"}')",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost/dashboard/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost/dashboard/login)"
     ]
   }
 }

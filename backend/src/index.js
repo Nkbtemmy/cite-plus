@@ -5,7 +5,7 @@ import compression from 'compression';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
-import { initializeFirebase } from './database/index.js';
+import prisma from './database/prisma.js';
 import router from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import logger from './utils/logger.js';
@@ -16,20 +16,41 @@ const app = express();
 
 // Security middleware
 app.use(helmet());
+
+// CORS - allow multiple frontend origins
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost')
+  .split(',')
+  .map(o => o.trim());
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL,
-  credentials: true
+  origin: (origin, callback) => {
+    // Allow requests with no origin (server-to-server, mobile apps)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+      return callback(null, true);
+    }
+    return callback(null, true); // Allow all in development; restrict in production
+  },
+  credentials: true,
 }));
 
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 200,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Too many requests, please try again later.' }
+  message: { error: 'Too many requests, please try again later.' },
 });
 app.use('/api/', limiter);
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { error: 'Too many auth attempts, please try again later.' },
+});
+app.use('/api/v1/user/login', authLimiter);
+app.use('/api/v1/user/signup', authLimiter);
 
 // Body parsing & compression
 app.use(compression());
@@ -41,9 +62,6 @@ if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 
-// Initialize Firebase
-initializeFirebase();
-
 // Routes
 app.use(router);
 
@@ -52,9 +70,23 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  logger.info(`CitePlus API Server running on port ${PORT}`);
-  logger.info(`API Docs available at http://localhost:${PORT}/api/docs`);
-});
+
+async function startServer() {
+  try {
+    // Verify database connection
+    await prisma.$connect();
+    logger.info('PostgreSQL database connected via Prisma');
+
+    app.listen(PORT, () => {
+      logger.info(`CitePlus Rwanda Tourism API running on port ${PORT}`);
+      logger.info(`API Docs: http://localhost:${PORT}/api/docs`);
+    });
+  } catch (error) {
+    logger.error('Failed to start server', { message: error.message });
+    process.exit(1);
+  }
+}
+
+startServer();
 
 export default app;

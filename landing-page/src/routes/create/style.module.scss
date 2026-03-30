@@ -1,116 +1,171 @@
 .createItineraryPage {
-	position: relative;
-	display: flex;
-	flex-direction: row;
-	padding: 60px;
-	width: 100%;
-	max-width: 900px;
+  min-height: 100vh;
+  background: #f9fafb;
+  padding: 80px 20px 60px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
-.createItineraryWrapper {
-	position: relative;
-	min-height: 500px;
-	margin-bottom: 60px;
-	// background-color: red;
+
+.formContainer {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  width: 100%;
+  max-width: 760px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
-.labelClass {
-	font-size: 12px;
-	font-weight: bolder;
-	position: relative;
-	padding: 5px;
+
+.formHeader {
+  margin-bottom: 32px;
+  text-align: center;
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 8px;
+  }
+
+  p {
+    color: #6b7280;
+    margin: 0;
+    font-size: 0.95rem;
+  }
 }
-.subtitleClass {
-	font-size: 10px;
-	font-weight: 300;
-	position: relative;
-	padding: 5px;
-	word-break: keep-all;
-	white-space: nowrap;
+
+.section {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #f1f5f9;
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+  }
 }
-.contentClass {
-	position: relative;
-	width: 100%;
-	display: flex;
-	margin-top: 40px;
-	flex-direction: column;
-	justify-content: center;
-	min-height: 400px;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+
+  label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #374151;
+
+    small {
+      font-weight: 400;
+      color: #9ca3af;
+      margin-left: 4px;
+    }
+  }
+
+  input,
+  select,
+  textarea {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    background: white;
+    resize: vertical;
+
+    &:focus {
+      border-color: #0ea5e9;
+    }
+  }
 }
-// Steps
-.stepHolder {
-	position: relative;
-	width: 100%;
-	display: flex;
-	flex-direction: column;
-	// background-color: red;
-	.inputContainer {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		label {
-			font-weight: 500;
-			font-size: 14px;
-			text-align: left;
-			color: #acacac;
-		}
-		input {
-			position: relative;
-			width: 60%;
-			min-width: 200px;
-			max-width: 600px;
-			height: 40px;
-			border-radius: 4px;
-			background: #fff;
-			border: 2px solid #dde4e9;
-			text-indent: 10px;
-			line-height: 48px;
-			font-family: inherit;
-			margin: 15px 0px;
-			outline: 0px;
-		}
-		textarea {
-			position: relative;
-			width: 60%;
-			min-width: 200px;
-			max-width: 600px;
-			border-radius: 4px;
-			text-indent: 4px;
-			outline: 0px;
-			padding: 10px;
-			font-family: inherit;
-			background: #fff;
-			border: 2px solid #dde4e9;
-			margin: 15px 0px;
-		}
-	}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
 }
-.buttonContainer {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
+
+.errorMsg {
+  color: #dc2626;
+  font-size: 0.85rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
 }
-// ItineraryAdd Card
-.dayItineraryCard {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	border: 1px solid grey;
-	margin: 10px;
-	padding: 20px;
-	border-radius: 5px;
+
+.successMsg {
+  text-align: center;
+  padding: 40px;
+  background: #f0fdf4;
+  border-radius: 16px;
+  border: 1px solid #bbf7d0;
+  margin: 40px auto;
+  max-width: 400px;
+
+  h3 { margin: 0 0 8px; color: #16a34a; }
+  p { margin: 0; color: #4b5563; }
 }
-.addItineraryButton {
-	display: flex;
-	align-items: center;
-	width: max-content;
-	border: thin solid rgb(206, 206, 206);
-	background-color: rgb(243, 243, 243);
-	padding: 8px 12px;
-	border-radius: 5px;
-	color: rgb(34, 34, 34);
-	cursor: pointer;
-	span {
-		margin-left: 4px;
-		font-size: 10px;
-		font-weight: 500;
-	}
+
+.accessDenied {
+  text-align: center;
+  padding: 80px 40px;
+  max-width: 400px;
+  margin: 0 auto;
+
+  h2 { color: #dc2626; }
+  p { color: #6b7280; }
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.cancelBtn {
+  background: white;
+  color: #6b7280;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:hover { background: #f9fafb; }
+}
+
+.submitBtn {
+  background: linear-gradient(135deg, #0ea5e9, #0369a1);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 28px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.2s;
+
+  &:hover:not(:disabled) { opacity: 0.9; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
 }

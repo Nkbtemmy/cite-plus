@@ -1,74 +1,75 @@
 :root {
-  /* Color Palette - Rwanda Inspired / Modern Luxury */
-  --primary: #12a6a6;
-  --primary-hover: #0e8585;
-  --secondary: #16171d;
-  --accent: #f9b115;
-  --danger: #e55353;
-  --success: #2eb85c;
-  --info: #3399ff;
-  --warning: #f9b115;
-  
-  /* Neutral Colors */
+  /* Brand Colors */
+  --primary: #0ea5e9;
+  --primary-hover: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #f59e0b;
+  --danger: #ef4444;
+  --danger-light: #fef2f2;
+  --success: #22c55e;
+  --success-light: #f0fdf4;
+  --info: #3b82f6;
+  --warning: #f59e0b;
+
+  /* Layout — always light */
   --bg-main: #f8fafc;
   --bg-card: #ffffff;
-  --bg-sidebar: #1 e293b;
-  --text-main: #334155;
-  --text-muted: #64748b;
+  --bg-sidebar: #0f172a;
+  --bg-sidebar-hover: rgba(255,255,255,0.06);
+  --bg-sidebar-active: var(--primary);
+
+  /* Text */
+  --text-main: #0f172a;
+  --text-sub: #475569;
+  --text-muted: #94a3b8;
   --text-white: #ffffff;
+
+  /* Borders */
   --border-light: #e2e8f0;
+  --border-focus: #0ea5e9;
 
-  /* Sizes and Spacing */
-  --sidebar-width: 260px;
-  --navbar-height: 70px;
-  --border-radius: 12px;
-  --transition: all 0.3s ease;
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  /* Sizing */
+  --sidebar-width: 240px;
+  --navbar-height: 64px;
+  --radius: 12px;
+  --radius-sm: 8px;
 
-  /* Fonts */
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.12);
+
+  /* Transition */
+  --transition: all 0.2s ease;
+
+  /* Font */
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-main: #0f172a;
-    --bg-card: #1e293b;
-    --text-main: #f1f5f9;
-    --text-muted: #94a3b8;
-    --border-light: #334155;
-  }
-}
+/* Force light mode — no dark mode override */
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
+
+html { color-scheme: light; }
 
 body {
   font-family: var(--font-sans);
   background: var(--bg-main);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
+  min-height: 100vh;
 }
 
-a {
-  text-decoration: none;
-  color: inherit;
-}
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; outline: none; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
 
-button {
-  cursor: pointer;
-  border: none;
-  outline: none;
-  font-family: inherit;
-}
-
-/* Layout Utilities */
+/* ── Layout ── */
 .dashboard-layout {
   display: flex;
   min-height: 100vh;
@@ -77,58 +78,62 @@ button {
 .main-content {
   flex: 1;
   margin-left: var(--sidebar-width);
-  transition: var(--transition);
+  background: var(--bg-main);
+  min-height: 100vh;
 }
 
 .content-container {
-  padding: 24px;
+  padding: 28px;
   margin-top: var(--navbar-height);
 }
 
-/* Components Style Helpers */
+/* ── Cards ── */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius);
   padding: 24px;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 
+/* ── Buttons ── */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   padding: 10px 20px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
   font-weight: 600;
   transition: var(--transition);
-  gap: 8px;
 }
 
 .btn-primary {
   background: var(--primary);
-  color: var(--text-white);
+  color: white;
 }
-
-.btn-primary:hover {
-  background: var(--primary-hover);
-}
+.btn-primary:hover { background: var(--primary-hover); }
 
 .btn-ghost {
   background: transparent;
-  color: var(--text-main);
+  color: var(--text-sub);
+  border: 1.5px solid var(--border-light);
 }
+.btn-ghost:hover { background: var(--bg-main); }
 
-.btn-ghost:hover {
-  background: var(--border-light);
+.btn-danger {
+  background: var(--danger);
+  color: white;
 }
+.btn-danger:hover { opacity: 0.9; }
 
-/* Modal and Backdrop Animations */
+/* ── Animations ── */
 .animate-in {
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeSlideIn 0.2s ease-out;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
