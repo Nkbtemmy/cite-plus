@@ -1,5 +1,11 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+} from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
 import Sidebar from './components/layout/Sidebar';
@@ -11,82 +17,74 @@ import BookingsManagement from './pages/BookingsManagement';
 import Login from './pages/Login';
 import { authService } from './services/api';
 
-const ProtectedRoute = ({ children, adminOnly = false }) => {
-  const authenticated = authService.isAuthenticated();
-  if (!authenticated) {
-    return <Navigate to="/login" replace />;
-  }
-  if (adminOnly && !authService.isAdmin()) {
-    return <Navigate to="/" replace />;
-  }
-  return children;
+/* ── Route guards ── */
+const ProtectedRoute = ({ adminOnly = false }) => {
+  if (!authService.isAuthenticated()) return <Navigate to="/login" replace />;
+  if (adminOnly && !authService.isAdmin()) return <Navigate to="/" replace />;
+  return <Outlet />;
 };
 
-const DashboardLayout = ({ children }) => (
-  <div className="dashboard-layout">
-    <Sidebar />
-    <main className="main-content">
-      <Navbar />
-      <div className="content-container">
-        {children}
-      </div>
-    </main>
-  </div>
-);
+/* ── Shared layout — one instance, state persists across routes ── */
+const DashboardLayout = () => {
+  const [collapsed, setCollapsed]   = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
+  return (
+    <div
+      className="dashboard-layout"
+      style={{ '--sidebar-w': collapsed ? '64px' : '260px' }}
+    >
+      <Sidebar
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+        onToggleCollapse={() => setCollapsed(c => !c)}
+      />
+
+      <main className="main-content">
+        <Navbar
+          collapsed={collapsed}
+          onMobileMenuClick={() => setMobileOpen(o => !o)}
+          onToggleCollapse={() => setCollapsed(c => !c)}
+        />
+        <div className="content-container">
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  );
+};
+
+/* ── App ── */
 function App() {
   return (
     <Router basename="/dashboard">
       <Routes>
-        {/* Login page - no layout */}
-        <Route path="/login" element={
-          authService.isAuthenticated()
-            ? <Navigate to="/" replace />
-            : <Login />
-        } />
+        {/* Public */}
+        <Route
+          path="/login"
+          element={
+            authService.isAuthenticated()
+              ? <Navigate to="/" replace />
+              : <Login />
+          }
+        />
 
-        {/* Dashboard pages with layout */}
-        <Route path="/" element={
-          <ProtectedRoute>
-            <DashboardLayout>
-              <DashboardHome />
-            </DashboardLayout>
-          </ProtectedRoute>
-        } />
+        {/* Protected — single DashboardLayout wraps all pages */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<DashboardLayout />}>
+            <Route index                  element={<DashboardHome />} />
+            <Route path="itineraries"     element={<ItinerariesManagement />} />
+            <Route path="itineraries/new" element={<ItinerariesManagement />} />
+            <Route path="bookings"        element={<BookingsManagement />} />
 
-        <Route path="/itineraries" element={
-          <ProtectedRoute>
-            <DashboardLayout>
-              <ItinerariesManagement />
-            </DashboardLayout>
-          </ProtectedRoute>
-        } />
+            {/* Admin-only nested guard */}
+            <Route element={<ProtectedRoute adminOnly />}>
+              <Route path="users" element={<UsersManagement />} />
+            </Route>
+          </Route>
+        </Route>
 
-        <Route path="/itineraries/new" element={
-          <ProtectedRoute>
-            <DashboardLayout>
-              <ItinerariesManagement />
-            </DashboardLayout>
-          </ProtectedRoute>
-        } />
-
-        <Route path="/users" element={
-          <ProtectedRoute adminOnly>
-            <DashboardLayout>
-              <UsersManagement />
-            </DashboardLayout>
-          </ProtectedRoute>
-        } />
-
-        <Route path="/bookings" element={
-          <ProtectedRoute>
-            <DashboardLayout>
-              <BookingsManagement />
-            </DashboardLayout>
-          </ProtectedRoute>
-        } />
-
-        {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
@@ -95,12 +93,12 @@ function App() {
         toastOptions={{
           duration: 4000,
           style: {
-            background: 'var(--bg-card)',
-            color: 'var(--text-main)',
-            border: '1px solid var(--border-light)',
+            background: '#ffffff',
+            color: '#0f172a',
+            border: '1px solid #e2e8f0',
             borderRadius: '10px',
             padding: '12px 20px',
-            boxShadow: 'var(--shadow-lg)',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.12)',
           },
         }}
       />

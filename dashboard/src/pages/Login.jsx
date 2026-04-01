@@ -19,7 +19,9 @@ const Login = () => {
       const user = data.user;
 
       if (user.role !== 'ADMIN' && user.role !== 'PLANNER') {
-        authService.logout();
+        // Clear token without redirecting — we're already on the login page
+        localStorage.removeItem('dashboard_token');
+        localStorage.removeItem('dashboard_user');
         setError('Access denied. Only admins and planners can access the dashboard.');
         setLoading(false);
         return;

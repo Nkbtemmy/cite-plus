@@ -1,38 +1,38 @@
+/* ══════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════ */
 :root {
-  /* Brand Colors */
-  --primary: #0ea5e9;
+  /* Brand */
+  --primary:       #0ea5e9;
   --primary-hover: #0284c7;
   --primary-light: #e0f2fe;
-  --accent: #f59e0b;
-  --danger: #ef4444;
-  --danger-light: #fef2f2;
-  --success: #22c55e;
+  --accent:        #f59e0b;
+  --danger:        #ef4444;
+  --danger-light:  #fef2f2;
+  --success:       #22c55e;
   --success-light: #f0fdf4;
-  --info: #3b82f6;
-  --warning: #f59e0b;
+  --info:          #3b82f6;
+  --warning:       #f59e0b;
 
-  /* Layout — always light */
-  --bg-main: #f8fafc;
-  --bg-card: #ffffff;
+  /* Backgrounds */
+  --bg-main:    #f8fafc;
+  --bg-card:    #ffffff;
   --bg-sidebar: #0f172a;
-  --bg-sidebar-hover: rgba(255,255,255,0.06);
-  --bg-sidebar-active: var(--primary);
 
   /* Text */
-  --text-main: #0f172a;
-  --text-sub: #475569;
+  --text-main:  #0f172a;
+  --text-sub:   #475569;
   --text-muted: #94a3b8;
-  --text-white: #ffffff;
 
   /* Borders */
   --border-light: #e2e8f0;
   --border-focus: #0ea5e9;
 
-  /* Sizing */
-  --sidebar-width: 240px;
-  --navbar-height: 64px;
-  --radius: 12px;
-  --radius-sm: 8px;
+  /* Layout */
+  --sidebar-w:    260px;   /* synced via JS inline var on .dashboard-layout */
+  --navbar-h:     64px;
+  --radius:       12px;
+  --radius-sm:    8px;
 
   /* Shadows */
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
@@ -46,8 +46,9 @@
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-/* Force light mode — no dark mode override */
-
+/* ══════════════════════════════════════
+   RESET
+══════════════════════════════════════ */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -65,11 +66,15 @@ body {
   min-height: 100vh;
 }
 
-a { text-decoration: none; color: inherit; }
-button { cursor: pointer; border: none; outline: none; font-family: inherit; }
-input, select, textarea { font-family: inherit; }
+a            { text-decoration: none; color: inherit; }
+button       { cursor: pointer; border: none; outline: none; font-family: inherit; }
+input,
+select,
+textarea     { font-family: inherit; }
 
-/* ── Layout ── */
+/* ══════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════ */
 .dashboard-layout {
   display: flex;
   min-height: 100vh;
@@ -77,17 +82,25 @@ input, select, textarea { font-family: inherit; }
 
 .main-content {
   flex: 1;
-  margin-left: var(--sidebar-width);
+  margin-left: var(--sidebar-w, 260px);
   background: var(--bg-main);
   min-height: 100vh;
+  transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .content-container {
   padding: 28px;
-  margin-top: var(--navbar-height);
+  margin-top: var(--navbar-h, 64px);
 }
 
-/* ── Cards ── */
+@media (max-width: 768px) {
+  .main-content { margin-left: 0 !important; }
+  .content-container { padding: 20px 16px; }
+}
+
+/* ══════════════════════════════════════
+   CARD
+══════════════════════════════════════ */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
@@ -96,7 +109,9 @@ input, select, textarea { font-family: inherit; }
   box-shadow: var(--shadow-sm);
 }
 
-/* ── Buttons ── */
+/* ══════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════ */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -104,33 +119,36 @@ input, select, textarea { font-family: inherit; }
   gap: 8px;
   padding: 10px 20px;
   border-radius: var(--radius-sm);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
   transition: var(--transition);
+  text-decoration: none;
 }
 
-.btn-primary {
-  background: var(--primary);
-  color: white;
-}
+.btn-primary   { background: var(--primary); color: white; }
 .btn-primary:hover { background: var(--primary-hover); }
 
 .btn-ghost {
-  background: transparent;
-  color: var(--text-sub);
-  border: 1.5px solid var(--border-light);
+  background: white;
+  color: #374151;
+  border: 1px solid var(--border-light);
 }
-.btn-ghost:hover { background: var(--bg-main); }
+.btn-ghost:hover { background: var(--bg-main); border-color: #cbd5e1; }
 
-.btn-danger {
-  background: var(--danger);
-  color: white;
-}
-.btn-danger:hover { opacity: 0.9; }
+.btn-danger    { background: var(--danger); color: white; }
+.btn-danger:hover { background: #dc2626; }
 
-/* ── Animations ── */
+.btn-success   { background: var(--success); color: white; }
+.btn-success:hover { background: #16a34a; }
+
+/* ══════════════════════════════════════
+   ANIMATION
+══════════════════════════════════════ */
 .animate-in {
-  animation: fadeSlideIn 0.2s ease-out;
+  animation: fadeSlideIn 0.18s ease-out;
 }
 
 @keyframes fadeSlideIn {

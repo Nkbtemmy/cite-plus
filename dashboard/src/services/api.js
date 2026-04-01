@@ -22,7 +22,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('dashboard_token');
       localStorage.removeItem('dashboard_user');
-      window.location.href = '/login';
+      window.location.href = '/dashboard/login';
     }
     return Promise.reject(error);
   }
@@ -41,6 +41,8 @@ export const authService = {
   logout: () => {
     localStorage.removeItem('dashboard_token');
     localStorage.removeItem('dashboard_user');
+    // Full page reload so all React state is cleared cleanly
+    window.location.href = '/dashboard/login';
   },
   getCurrentUser: () => {
     try {
