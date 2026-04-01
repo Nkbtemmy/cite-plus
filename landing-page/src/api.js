@@ -53,4 +53,9 @@ export const bookingAPI = {
   cancelBooking: (bookingId) => api.delete(`/bookings/${bookingId}/cancel`),
 };
 
+export const plannerAPI = {
+  submitApplication: (data) => api.post('/planner/apply', data),
+  getMyApplication: () => api.get('/planner/my-application'),
+};
+
 export default api;

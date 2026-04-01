@@ -16,7 +16,7 @@ const Home = () => {
         <div class={style.artwork}>
           <img
             alt="Rwanda Mountain Gorillas"
-            src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1600"
+            src="https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&w=1600"
           />
           <div class={style.heroGradient} />
         </div>
@@ -32,6 +32,9 @@ const Home = () => {
           <div class={style.callToAction}>
             <button class={style.joinButton} onClick={() => route('/itinerary')}>
               Explore Itineraries
+            </button>
+            <button class={style.secondaryBtn} onClick={() => route('/become-planner')}>
+              Become a Planner
             </button>
             <button class={style.whyButton} onClick={() => setVideoOpen(true)}>
               <img src="../../assets/icons/play_circle.png" alt="Play" />

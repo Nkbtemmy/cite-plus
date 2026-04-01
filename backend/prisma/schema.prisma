@@ -16,19 +16,21 @@ model User {
   phone                String?
   profileImage         String?      @db.Text
   bio                  String?      @db.Text
-  
+
   // User role determines permissions
   role                 UserRole     @default(USER)
-  
+
   // Status
   isVerified           Boolean      @default(false)
   verificationToken    String?      @unique
-  
+
   // Relations
-  createdItineraries   Itinerary[]  @relation("PlannerItineraries")
-  bookings             Booking[]    @relation("UserBookings")
-  reviews              Review[]     @relation("UserReviews")
-  
+  createdItineraries   Itinerary[]         @relation("PlannerItineraries")
+  bookings             Booking[]           @relation("UserBookings")
+  reviews              Review[]            @relation("UserReviews")
+  plannerApplication   PlannerApplication? @relation("UserApplication")
+  reviewedApplications PlannerApplication[] @relation("ApplicationReviewer")
+
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @updatedAt
 
@@ -44,12 +46,12 @@ enum UserRole {
 // ITINERARY MODEL - main tourism package
 model Itinerary {
   id                   String       @id @default(cuid())
-  
+
   // Basic info
   title                String       @db.VarChar(255)
   description          String       @db.Text
   shortDescription     String?      @db.VarChar(500)
-  
+
   // Location & Duration
   location             String       @db.VarChar(255)
   latitude             Float?
@@ -57,12 +59,12 @@ model Itinerary {
   duration             Int          // days
   startDate            DateTime
   endDate              DateTime
-  
+
   // Capacity & Pricing
   maxParticipants      Int
   price                Decimal      @db.Decimal(10, 2)
   currency             String       @default("USD")
-  
+
   // Content
   highlights           String[]
   activities           String[]
@@ -70,38 +72,38 @@ model Itinerary {
   exclusions           String[]
   requirements         String[]
   thingsToBring        String[]
-  
+
   // Media
   imageUrl             String?      @db.Text
   imageUrls            String[]
   videoUrl             String?      @db.Text
-  
+
   // Details
   difficulty           DifficultyLevel @default(MODERATE)
   season               String?
   accessibility        String?
-  
+
   // Planning details
   dailyItinerary       String?      @db.Text
   mealsIncluded        String[]
   transportationMode   String[]
-  
+
   // Status & Planner
   status               ItineraryStatus @default(DRAFT)
   publishedAt          DateTime?
   plannerId            String
   planner              User         @relation("PlannerItineraries", fields: [plannerId], references: [id], onDelete: Cascade)
-  
+
   // Relations
   bookings             Booking[]    @relation("ItineraryBookings")
   reviews              Review[]     @relation("ItineraryReviews")
-  
+
   // Metadata
   rating               Float?
   reviewCount          Int          @default(0)
   viewCount            Int          @default(0)
   bookingCount         Int          @default(0)
-  
+
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @updatedAt
 
@@ -128,24 +130,24 @@ enum ItineraryStatus {
 // BOOKING MODEL - reservations for itineraries
 model Booking {
   id                   String       @id @default(cuid())
-  
+
   userId               String
   user                 User         @relation("UserBookings", fields: [userId], references: [id], onDelete: Cascade)
-  
+
   itineraryId          String
   itinerary            Itinerary    @relation("ItineraryBookings", fields: [itineraryId], references: [id], onDelete: Cascade)
-  
+
   numberOfParticipants Int
   totalPrice           Decimal      @db.Decimal(10, 2)
   specialRequests      String?      @db.Text
-  
+
   status               BookingStatus @default(PENDING)
   confirmedAt          DateTime?
   cancelledAt          DateTime?
   cancelledReason      String?
-  
+
   notes                String?      @db.Text
-  
+
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @updatedAt
 
@@ -166,19 +168,19 @@ enum BookingStatus {
 // REVIEW MODEL - user feedback
 model Review {
   id                   String       @id @default(cuid())
-  
+
   userId               String
   user                 User         @relation("UserReviews", fields: [userId], references: [id], onDelete: Cascade)
-  
+
   itineraryId          String
   itinerary            Itinerary    @relation("ItineraryReviews", fields: [itineraryId], references: [id], onDelete: Cascade)
-  
+
   rating               Int          @db.SmallInt
   title                String?      @db.VarChar(255)
   comment              String?      @db.Text
-  
+
   helpfulCount         Int          @default(0)
-  
+
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @updatedAt
 
@@ -198,4 +200,51 @@ model RefreshToken {
 
   @@map("refresh_tokens")
   @@index([userId])
+}
+
+// PLANNER APPLICATION MODEL
+model PlannerApplication {
+  id                  String            @id @default(cuid())
+
+  // Linked user — one application per user
+  userId              String            @unique
+  user                User              @relation("UserApplication", fields: [userId], references: [id], onDelete: Cascade)
+
+  // Professional info
+  bio                 String            @db.Text
+  yearsExperience     Int
+  specializations     String[]          // e.g. ["Wildlife", "Cultural Tours", "Adventure"]
+  languages           String[]          // e.g. ["English", "French", "Kinyarwanda"]
+  regionsOfOperation  String[]          // e.g. ["Kigali", "Musanze", "Nyungwe"]
+
+  // Contact & links
+  phone               String?
+  portfolioUrl        String?           @db.Text
+  websiteUrl          String?           @db.Text
+  linkedinUrl         String?           @db.Text
+
+  // Company (optional)
+  companyName         String?
+
+  // Motivation
+  motivationLetter    String            @db.Text
+
+  // Review
+  status              ApplicationStatus @default(PENDING)
+  reviewNotes         String?           @db.Text
+  reviewedById        String?
+  reviewedBy          User?             @relation("ApplicationReviewer", fields: [reviewedById], references: [id])
+  reviewedAt          DateTime?
+
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@map("planner_applications")
+  @@index([status])
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }

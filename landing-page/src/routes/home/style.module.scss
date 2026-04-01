@@ -43,7 +43,8 @@
 			.callToAction {
 				display: flex;
 				.whyButton,
-				.joinButton {
+				.joinButton,
+				.secondaryBtn {
 					height: 50px;
 					width: auto;
 					padding: 0px 20px 0px 20px;
@@ -70,6 +71,10 @@
 						height: 20px;
 						margin-right: 4px;
 					}
+				}
+				.secondaryBtn {
+					background-color: #10b981;
+					color: #ffffff;
 				}
 				.joinButton {
 					border: 2px solid var(--primary-green-color);

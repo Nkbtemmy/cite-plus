@@ -5,6 +5,7 @@ import {
   Map,
   CalendarCheck,
   Users,
+  Info,
   LogOut,
   ChevronLeft,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ const NAV_MAIN = [
 
 const NAV_ADMIN = [
   { to: '/users', label: 'Users', icon: Users },
+  { to: '/applications', label: 'Applications', icon: Info },
 ];
 
 const NavItem = ({ to, label, icon: Icon, end }) => (

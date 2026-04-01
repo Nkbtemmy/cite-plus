@@ -40,3 +40,19 @@ export const resetPasswordSchema = validate(
       .messages({ 'any.only': 'Passwords must match' }),
   })
 );
+
+export const plannerApplicationSchema = validate(
+  Joi.object({
+    bio: Joi.string().min(50).required(),
+    yearsExperience: Joi.number().integer().min(0).required(),
+    specializations: Joi.array().items(Joi.string().min(2)).min(1).required(),
+    languages: Joi.array().items(Joi.string().min(2)).min(1).required(),
+    regionsOfOperation: Joi.array().items(Joi.string().min(2)).min(1).required(),
+    motivationLetter: Joi.string().min(100).required(),
+    phone: Joi.string().allow('', null),
+    portfolioUrl: Joi.string().uri().allow('', null),
+    websiteUrl: Joi.string().uri().allow('', null),
+    linkedinUrl: Joi.string().uri().allow('', null),
+    companyName: Joi.string().allow('', null),
+  })
+);

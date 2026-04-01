@@ -194,6 +194,58 @@ class UserController {
       return res.status(500).json({ error: 'Internal server error.' });
     }
   }
+
+  static async createPlannerApplication(req, res) {
+    try {
+      const userId = req.userId;
+      const existing = await prisma.plannerApplication.findUnique({ where: { userId } });
+
+      if (existing) {
+        return res.status(409).json({ error: 'You have already submitted an application.' });
+      }
+
+      const application = await prisma.plannerApplication.create({
+        data: {
+          userId,
+          bio: req.body.bio,
+          yearsExperience: req.body.yearsExperience,
+          specializations: req.body.specializations,
+          languages: req.body.languages,
+          regionsOfOperation: req.body.regionsOfOperation,
+          motivationLetter: req.body.motivationLetter,
+          phone: req.body.phone || null,
+          portfolioUrl: req.body.portfolioUrl || null,
+          websiteUrl: req.body.websiteUrl || null,
+          linkedinUrl: req.body.linkedinUrl || null,
+          companyName: req.body.companyName || null,
+          status: 'PENDING',
+        },
+      });
+
+      return res.status(201).json({ message: 'Application submitted successfully.', data: application });
+    } catch (error) {
+      logger.error('Create planner application error', { message: error.message });
+      return res.status(500).json({ error: 'Internal server error.' });
+    }
+  }
+
+  static async getMyPlannerApplication(req, res) {
+    try {
+      const userId = req.userId;
+      const application = await prisma.plannerApplication.findUnique({
+        where: { userId },
+      });
+
+      if (!application) {
+        return res.status(404).json({ error: 'No planner application was found for this user.' });
+      }
+
+      return res.status(200).json({ data: application });
+    } catch (error) {
+      logger.error('Get my planner application error', { message: error.message });
+      return res.status(500).json({ error: 'Internal server error.' });
+    }
+  }
 }
 
 export default UserController;

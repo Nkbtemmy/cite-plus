@@ -23,4 +23,8 @@ router.patch('/admin/itineraries/:itineraryId/archive', AdminController.archiveI
 router.get('/admin/bookings', AdminController.getAllBookings);
 router.patch('/admin/bookings/:bookingId/status', AdminController.updateBookingStatus);
 
+// Planner application management
+router.get('/admin/planner-applications', AdminController.getPlannerApplications);
+router.patch('/admin/planner-applications/:applicationId/status', AdminController.reviewPlannerApplication);
+
 export default router;

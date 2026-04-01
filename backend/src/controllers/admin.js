@@ -4,12 +4,13 @@ import logger from '../utils/logger.js';
 class AdminController {
   static async getStats(req, res) {
     try {
-      const [totalUsers, totalItineraries, totalBookings, publishedItineraries, totalReviews] = await Promise.all([
+      const [totalUsers, totalItineraries, totalBookings, publishedItineraries, totalReviews, pendingApplications] = await Promise.all([
         prisma.user.count(),
         prisma.itinerary.count(),
         prisma.booking.count(),
         prisma.itinerary.count({ where: { status: 'PUBLISHED' } }),
         prisma.review.count(),
+        prisma.plannerApplication.count({ where: { status: 'PENDING' } }),
       ]);
 
       const recentBookings = await prisma.booking.findMany({
@@ -32,7 +33,7 @@ class AdminController {
 
       return res.status(200).json({
         data: {
-          stats: { totalUsers, totalItineraries, totalBookings, publishedItineraries, totalReviews },
+          stats: { totalUsers, totalItineraries, totalBookings, publishedItineraries, totalReviews, pendingApplications },
           recentBookings,
           recentItineraries,
         },
@@ -182,6 +183,77 @@ class AdminController {
       if (error.code === 'P2025') {
         return res.status(404).json({ error: 'Booking not found.' });
       }
+      return res.status(500).json({ error: 'Internal server error.' });
+    }
+  }
+
+  static async getPlannerApplications(req, res) {
+    try {
+      const { page = 1, limit = 20, status, search } = req.query;
+      const skip = (parseInt(page) - 1) * parseInt(limit);
+      const where = {};
+
+      if (status) where.status = status.toUpperCase();
+      if (search) {
+        where.OR = [
+          { user: { firstName: { contains: search, mode: 'insensitive' } } },
+          { user: { lastName: { contains: search, mode: 'insensitive' } } },
+          { user: { email: { contains: search, mode: 'insensitive' } } },
+          { specializations: { has: search } },
+          { regionsOfOperation: { has: search } },
+        ];
+      }
+
+      const [applications, total] = await Promise.all([
+        prisma.plannerApplication.findMany({
+          where,
+          skip,
+          take: parseInt(limit),
+          orderBy: { createdAt: 'desc' },
+          include: {
+            user: { select: { id: true, firstName: true, lastName: true, email: true, role: true } },
+          },
+        }),
+        prisma.plannerApplication.count({ where }),
+      ]);
+
+      return res.status(200).json({ data: applications, total, page: parseInt(page) });
+    } catch (error) {
+      logger.error('Admin getPlannerApplications error', { message: error.message });
+      return res.status(500).json({ error: 'Internal server error.' });
+    }
+  }
+
+  static async reviewPlannerApplication(req, res) {
+    try {
+      const { applicationId } = req.params;
+      const { status, reviewNotes } = req.body;
+
+      if (!['APPROVED', 'REJECTED'].includes(status?.toUpperCase())) {
+        return res.status(400).json({ error: 'Status must be APPROVED or REJECTED.' });
+      }
+
+      const updated = await prisma.plannerApplication.update({
+        where: { id: applicationId },
+        data: {
+          status: status.toUpperCase(),
+          reviewNotes: reviewNotes || null,
+          reviewedById: req.userId,
+          reviewedAt: new Date(),
+        },
+        include: { user: true },
+      });
+
+      if (updated.status === 'APPROVED' && updated.user.role !== 'PLANNER') {
+        await prisma.user.update({ where: { id: updated.userId }, data: { role: 'PLANNER' } });
+      }
+
+      return res.status(200).json({ message: `Application ${status.toLowerCase()} successfully.`, data: updated });
+    } catch (error) {
+      if (error.code === 'P2025') {
+        return res.status(404).json({ error: 'Planner application not found.' });
+      }
+      logger.error('Admin reviewPlannerApplication error', { message: error.message });
       return res.status(500).json({ error: 'Internal server error.' });
     }
   }

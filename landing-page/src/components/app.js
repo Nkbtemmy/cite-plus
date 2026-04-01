@@ -14,6 +14,7 @@ import Login from '../routes/login';
 import Sites from '../routes/site';
 import Itinerary from '../routes/itinerary';
 import Home from '../routes/home';
+import BecomePlanner from '../routes/becomePlanner';
 import { ItineraryProvider } from '../routes/itinerary/context/ItineraryContext';
 import Admin from '../routes/admin';
 import Footer from './footer';
@@ -115,7 +116,7 @@ function App() {
 						loading={() => <LoadingScreen />}
 					/> */}
 						<CreateItinerary exact path='/create' />
-
+						<BecomePlanner exact path='/become-planner' />
 
 						<Home default path="/" />
 						{/* <Search path="/search/:query/:advanced?" /> */}

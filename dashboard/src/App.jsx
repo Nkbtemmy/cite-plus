@@ -13,6 +13,7 @@ import Navbar from './components/layout/Navbar';
 import DashboardHome from './pages/DashboardHome';
 import ItinerariesManagement from './pages/ItinerariesManagement';
 import UsersManagement from './pages/UsersManagement';
+import PlannerApplicationsManagement from './pages/PlannerApplicationsManagement';
 import BookingsManagement from './pages/BookingsManagement';
 import Login from './pages/Login';
 import { authService } from './services/api';
@@ -81,6 +82,7 @@ function App() {
             {/* Admin-only nested guard */}
             <Route element={<ProtectedRoute adminOnly />}>
               <Route path="users" element={<UsersManagement />} />
+              <Route path="applications" element={<PlannerApplicationsManagement />} />
             </Route>
           </Route>
         </Route>

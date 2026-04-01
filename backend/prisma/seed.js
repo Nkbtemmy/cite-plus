@@ -166,9 +166,9 @@ async function main() {
       publishedAt: new Date(),
       plannerId: planner1.id,
       imageUrl:
-        "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800",
+        "https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&w=800",
       imageUrls: [
-        "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800",
+        "https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&w=800",
       ],
       rating: 4.8,
       reviewCount: 12,
@@ -233,9 +233,9 @@ async function main() {
       publishedAt: new Date(),
       plannerId: planner2.id,
       imageUrl:
-        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800",
+        "https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=800",
       imageUrls: [
-        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800",
+        "https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=800",
       ],
       rating: 4.6,
       reviewCount: 8,
@@ -301,9 +301,9 @@ async function main() {
       publishedAt: new Date(),
       plannerId: planner1.id,
       imageUrl:
-        "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800",
+        "https://images.pexels.com/photos/1105766/pexels-photo-1105766.jpeg?auto=compress&cs=tinysrgb&w=800",
       imageUrls: [
-        "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800",
+        "https://images.pexels.com/photos/1105766/pexels-photo-1105766.jpeg?auto=compress&cs=tinysrgb&w=800",
       ],
       rating: 4.7,
       reviewCount: 15,
@@ -380,9 +380,9 @@ async function main() {
       publishedAt: new Date(),
       plannerId: planner2.id,
       imageUrl:
-        "https://images.unsplash.com/photo-1447933609519-0caf3734d0c0?w=800",
+        "https://images.pexels.com/photos/1695777/pexels-photo-1695777.jpeg?auto=compress&cs=tinysrgb&w=800",
       imageUrls: [
-        "https://images.unsplash.com/photo-1447933609519-0caf3734d0c0?w=800",
+        "https://images.pexels.com/photos/1695777/pexels-photo-1695777.jpeg?auto=compress&cs=tinysrgb&w=800",
       ],
       rating: 4.9,
       reviewCount: 10,

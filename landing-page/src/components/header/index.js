@@ -19,6 +19,7 @@ function Header() {
 						<Link activeClassName={style.active} href="/itinerary">Itineraries</Link>
 						<Link activeClassName={style.active} href="/site">Sites</Link>
 						{isPlanner && <Link activeClassName={style.active} href="/create">Create</Link>}
+						<Link activeClassName={style.active} href="/become-planner">Become Planner</Link>
 					</nav>
 					<div class={style.signHolder}>
 						<div class={style.navButton} onClick={handleNavState}>

@@ -75,6 +75,9 @@ export const adminService = {
   getAllItineraries: (params) => api.get('/admin/itineraries', { params }),
   publishItinerary: (id) => api.patch(`/admin/itineraries/${id}/publish`),
   archiveItinerary: (id) => api.patch(`/admin/itineraries/${id}/archive`),
+  getPlannerApplications: (params) => api.get('/admin/planner-applications', { params }),
+  approvePlannerApplication: (id) => api.patch(`/admin/planner-applications/${id}/approve`),
+  rejectPlannerApplication: (id, reviewNotes) => api.patch(`/admin/planner-applications/${id}/reject`, { reviewNotes }),
 };
 
 export const itineraryService = {

@@ -7,7 +7,7 @@ const Pitching = () => {
       <div class={style.pitchContainer}>
         <div
           class={style.pitchBack}
-          style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1200")' }}
+          style={{ backgroundImage: 'url("https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&w=1200")' }}
         />
         <div class={style.pitchInfo}>
           <span class={style.pitchTag}>Visit Rwanda</span>
