@@ -189,7 +189,7 @@ class AdminController {
 
   static async getPlannerApplications(req, res) {
     try {
-      const { page = 1, limit = 20, status, search } = req.query;
+      const { page = 1, limit = 100, status, search } = req.query;
       const skip = (parseInt(page) - 1) * parseInt(limit);
       const where = {};
 
@@ -204,20 +204,29 @@ class AdminController {
         ];
       }
 
-      const [applications, total] = await Promise.all([
+      const [applications, total, pending, approved, rejected] = await Promise.all([
         prisma.plannerApplication.findMany({
           where,
           skip,
           take: parseInt(limit),
           orderBy: { createdAt: 'desc' },
           include: {
-            user: { select: { id: true, firstName: true, lastName: true, email: true, role: true } },
+            user: { select: { id: true, firstName: true, lastName: true, email: true, phone: true, role: true } },
+            reviewedBy: { select: { firstName: true, lastName: true } },
           },
         }),
         prisma.plannerApplication.count({ where }),
+        prisma.plannerApplication.count({ where: { status: 'PENDING' } }),
+        prisma.plannerApplication.count({ where: { status: 'APPROVED' } }),
+        prisma.plannerApplication.count({ where: { status: 'REJECTED' } }),
       ]);
 
-      return res.status(200).json({ data: applications, total, page: parseInt(page) });
+      return res.status(200).json({
+        data: applications,
+        total,
+        page: parseInt(page),
+        counts: { pending, approved, rejected },
+      });
     } catch (error) {
       logger.error('Admin getPlannerApplications error', { message: error.message });
       return res.status(500).json({ error: 'Internal server error.' });

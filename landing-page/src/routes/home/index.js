@@ -16,7 +16,7 @@ const Home = () => {
         <div class={style.artwork}>
           <img
             alt="Rwanda Mountain Gorillas"
-            src="https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&w=1600"
+            src="https://www.visitrwanda.com/wp-content/uploads/fly-images/1544/Visit-Rwanda-Kwita-Izina-Baby-Gorilla-3-1920x1280.jpg?auto=compress&cs=tinysrgb&w=1200"
           />
           <div class={style.heroGradient} />
         </div>

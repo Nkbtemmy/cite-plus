@@ -40,12 +40,12 @@ const Sites = () => {
 						<AttractionCard
 							locationImage="../../assets/images/kigali.jpg"
 							locationTitle="Kabuye Montain Hiking "
-							hostedByImg="../../assets/images/east.jpg"
+							hostedByImg="../../assets/images/hybrid.jpg"
 							hostedByName="Image Rwanda"
 						/>
 
 						<AttractionCard
-							locationImage="../../assets/images/custom.jpg"
+							locationImage="../../assets/images/adventure.jpg"
 							locationTitle="Nyungwe Canopy trail "
 							hostedByImg="../../assets/images/south.jpg"
 							hostedByName="Image Rwanda"

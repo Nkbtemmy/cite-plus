@@ -10,10 +10,11 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   console.log("🌍 Starting CitePlus Rwanda seed data...");
 
-  // Clear existing data
+  // Clear existing data (order matters — respect foreign key constraints)
   await prisma.booking.deleteMany({});
   await prisma.review.deleteMany({});
   await prisma.itinerary.deleteMany({});
+  await prisma.plannerApplication.deleteMany({});
   await prisma.refreshToken.deleteMany({});
   await prisma.user.deleteMany({});
 
@@ -166,9 +167,9 @@ async function main() {
       publishedAt: new Date(),
       plannerId: planner1.id,
       imageUrl:
-        "https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&w=800",
+        "https://www.visitrwanda.com/wp-content/uploads/fly-images/1544/Visit-Rwanda-Kwita-Izina-Baby-Gorilla-3-1920x1280.jpg?auto=compress&cs=tinysrgb&w=800",
       imageUrls: [
-        "https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&w=800",
+        "https://www.visitrwanda.com/wp-content/uploads/fly-images/1544/Visit-Rwanda-Kwita-Izina-Baby-Gorilla-3-1920x1280.jpg?auto=compress&cs=tinysrgb&w=800",
       ],
       rating: 4.8,
       reviewCount: 12,

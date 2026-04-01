@@ -1,16 +1,30 @@
 import { Link } from 'preact-router/match';
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { useAuth } from '../../routes/context/AuthContext';
 import style from './style.module.scss';
 
 function Header() {
 	const { currentUser, isPlanner, isAdmin, logout } = useAuth();
 	const [showNav, setShowNav] = useState(false);
+	const [scrolled, setScrolled] = useState(false);
+
+	const isHome = typeof window !== 'undefined' && window.location.pathname === '/';
+
+	useEffect(() => {
+		const onScroll = () => setScrolled(window.scrollY > 40);
+		window.addEventListener('scroll', onScroll, { passive: true });
+		// Reset on mount in case page doesn't start at top
+		onScroll();
+		return () => window.removeEventListener('scroll', onScroll);
+	}, []);
 
 	const handleNavState = () => setShowNav(!showNav);
 
+	// Transparent only on home page before scrolling
+	const transparent = isHome && !scrolled;
+
 	return (
-		<header class={style.header}>
+		<header class={[style.header, !transparent ? style.scrolled : ''].join(' ')}>
 			<div class={style.headerContainer}>
 				<Link href="/"><h1>CitePlus</h1></Link>
 
@@ -48,7 +62,6 @@ function Header() {
 	);
 }
 
-
 const Navigation = ({ parentCallBack, isAdmin, currentUser, logout }) => {
 	const close = () => parentCallBack();
 
@@ -74,6 +87,5 @@ const Navigation = ({ parentCallBack, isAdmin, currentUser, logout }) => {
 		</div>
 	);
 };
-
 
 export default Header;

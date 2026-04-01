@@ -119,7 +119,7 @@ const BecomePlanner = () => {
       {/* Hero */}
       <div class={style.hero}>
         <img
-          src="https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&w=1400"
+          src="https://imgs.search.brave.com/7rjSP8rhcU3XKTGTiPOG52PRJ1DaSxZ8nESwGM9HHx0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pYmVy/ZXJ5YWJpZ29nd2Uu/Y29tL3N0b3JhZ2Uv/aG9tZV9pbWFnZXMv/WDZ1QklqdFNoN1Jp/ZlVhU1FWZ0doc3VX/Y0NUUDFxLW1ldGFT/MFZXVXpVME5qVXVh/bkJuLS5qcGc?auto=compress&cs=tinysrgb&w=1400"
           alt="Rwanda mountains"
           class={style.heroBg}
         />

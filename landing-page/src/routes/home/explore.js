@@ -4,25 +4,25 @@ import style from './style.module.scss';
 const categories = [
   {
     label: 'Gorilla Trekking',
-    image: 'https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&w=400',
+    image: 'https://www.visitrwanda.com/wp-content/uploads/fly-images/1544/Visit-Rwanda-Kwita-Izina-Baby-Gorilla-3-1920x1280.jpg?auto=compress&cs=tinysrgb&w=400',
     query: 'gorilla',
     icon: '🦍',
   },
   {
     label: 'Lake Adventures',
-    image: 'https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=400',
+    image: 'https://i.pinimg.com/736x/90/62/8d/90628d184e5003e1f9f12a29dbccef79.jpg?auto=compress&cs=tinysrgb&w=400',
     query: 'lake',
     icon: '🚣',
   },
   {
     label: 'City Discovery',
-    image: 'https://images.pexels.com/photos/1105766/pexels-photo-1105766.jpeg?auto=compress&cs=tinysrgb&w=400',
+    image: 'https://www.kahuzibieganationalparkcongo.org/wp-content/uploads/2024/08/kigali-750x450.webp?auto=compress&cs=tinysrgb&w=400',
     query: 'kigali',
     icon: '🏙️',
   },
   {
     label: 'Coffee Culture',
-    image: 'https://images.pexels.com/photos/1695777/pexels-photo-1695777.jpeg?auto=compress&cs=tinysrgb&w=400',
+    image: 'https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?s=612x612&w=0&k=20&c=bPaQAgRulgBHqXUyFTdULrAv_ms9a-a5zXDexMM_iNE=?auto=compress&cs=tinysrgb&w=400',
     query: 'coffee',
     icon: '☕',
   },

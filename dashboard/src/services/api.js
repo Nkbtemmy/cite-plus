@@ -20,9 +20,14 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
+      // Only redirect if we had a stored token (expired session).
+      // Do NOT redirect during login itself — let the error propagate to the form.
+      const hadToken = !!localStorage.getItem('dashboard_token');
       localStorage.removeItem('dashboard_token');
       localStorage.removeItem('dashboard_user');
-      window.location.href = '/dashboard/login';
+      if (hadToken) {
+        window.location.href = '/dashboard/login';
+      }
     }
     return Promise.reject(error);
   }
