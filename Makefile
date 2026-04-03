@@ -25,7 +25,7 @@ up:
 	docker-compose up -d
 
 dev:
-	docker-compose up --build
+	docker-compose --env-file .env up --build
 
 down:
 	docker-compose down

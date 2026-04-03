@@ -68,7 +68,7 @@ const Home = () => {
             <iframe
               width="100%"
               height="100%"
-              src="https://www.youtube.com/embed/5FVO3IHwIzw?autoplay=1"
+              src="https://www.youtube.com/embed/u1Vxs1-D7Tc?autoplay=1&controls=1"
               title="Visit Rwanda"
               frameborder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
