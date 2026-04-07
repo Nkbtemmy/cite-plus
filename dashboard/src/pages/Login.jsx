@@ -75,11 +75,6 @@ const Login = () => {
           </button>
         </form>
 
-        <div style={styles.demoBox}>
-          <p style={{ margin: '0 0 8px', fontWeight: 600, color: '#374151' }}>Demo Credentials</p>
-          <p style={styles.demoItem}>Admin: admin@imagerwanda.com / Admin@123456</p>
-          <p style={styles.demoItem}>Planner: johndoe@citeplus.rw / Planner@123456</p>
-        </div>
       </div>
     </div>
   );
@@ -164,19 +159,6 @@ const styles = {
     borderRadius: 8,
     padding: '12px 16px',
     fontSize: '0.9rem',
-  },
-  demoBox: {
-    marginTop: 24,
-    padding: 16,
-    background: '#f0f9ff',
-    borderRadius: 10,
-    border: '1px solid #bae6fd',
-  },
-  demoItem: {
-    margin: '4px 0',
-    fontSize: '0.8rem',
-    color: '#475569',
-    fontFamily: 'monospace',
   },
 };
 

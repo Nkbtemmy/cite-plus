@@ -1,327 +1,292 @@
 # CitePlus Tourism Platform
 
-Welcome to the upgraded **CitePlus Platform** - A modern, production-ready web application for facilitating touristic activities and events in Rwanda!
-
-> ⚠️ **Production Status**: This application has been hardened for production deployment. See [PRODUCTION_DEPLOYMENT.md](./PRODUCTION_DEPLOYMENT.md) and [SECURITY.md](./SECURITY.md) for deployment instructions and security details.
-
-## 🚀 Key Features & Upgrades
-
-### 1. Modernized Backend (`/backend`)
-*   **Stack**: Node.js 20+ with native ES Modules, Express.js 4.21+
-*   **Security**: Helmet, CORS (explicit origin), Rate limiting, Input validation (Joi)
-*   **Database**: Firebase Firestore with Admin SDK v13, atomic transactions for data integrity
-*   **Authentication**: JWT tokens with email verification, bcryptjs password hashing
-*   **API Documentation**: Swagger/OpenAPI 3.0 at `/api/docs`
-*   **Logging**: Structured logging with configurable levels
-*   **Features**: Tourism activities with capacity management, user subscriptions, email notifications
-
-### 2. Landing Page (`/landing-page`)
-*   **Stack**: React 19, Vite 5.4, Lucide React icons
-*   **Performance**: Fast build times, optimized bundle size
-*   **Features**: Activity browsing, user registration/login, responsive design
-
-### 3. Admin Dashboard (`/dashboard`)
-*   **Stack**: React 19, Vite, React Router v7
-*   **Features**: Activity management, user management, subscription tracking
-*   **Route**: Accessible at `/dashboard`
-
-### 4. Infrastructure & Deployment
-*   **Containerization**: Docker + Alpine base images for minimal footprint
-*   **Orchestration**: Docker Compose with health checks, resource limits
-*   **Reverse Proxy**: Nginx with HTTPS support (Let's Encrypt ready)
-*   **Security**: CORS validation, rate limiting, Helmet headers, input validation
+Welcome to **CitePlus** — a production-ready web application for facilitating touristic activities and events in Rwanda, built by IMAGE Rwanda.
 
 ---
 
-## 🔒 Production-Ready Security Features
+## Stack
 
-✅ **Authentication & Authorization**
-- JWT tokens with configurable expiration
-- Email verification required before login
-- Password complexity: 12+ chars (uppercase, lowercase, number)
-- Role-based access control (user, creator, admin)
-
-✅ **API Security**
-- Rate limiting: 100 req/15min (global), 5 req/15min (auth endpoints)
-- Input validation on all endpoints (Joi schemas)
-- Request size limit: 1MB
-- CORS with explicit origin validation
-- Helmet.js security headers
-
-✅ **Network Security**
-- HTTPS/TLS configuration ready
-- HTTP → HTTPS redirect
-- Helmet CSP, X-Frame-Options, X-Content-Type-Options
-
-✅ **Data Protection**
-- Atomic Firestore transactions for capacity checks
-- Sanitization utilities for NoSQL injection prevention
-- Structured logging without sensitive data
-- Environment-based configuration (no hardcoded secrets)
-
-See [SECURITY.md](./SECURITY.md) for detailed security documentation.
+| Layer | Technology |
+|-------|-----------|
+| Backend | Node.js 20+ · Express.js 4.21+ · ES Modules |
+| Database | PostgreSQL · Prisma ORM (`@prisma/adapter-pg`) |
+| Auth | JWT (access + refresh tokens) · bcryptjs |
+| Frontend | React 19 · Vite 5 |
+| Infrastructure | Docker · Docker Compose · Nginx |
+| API Docs | Swagger / OpenAPI 3.0 at `/api/docs` |
 
 ---
 
-## 🛠 Quick Start
+## Project Structure
 
-### Option 1: Docker (Production-Ready)
-
-**Prerequisites**: Docker and Docker Compose
-
-```bash
-# Clone and navigate to project
-cd cite-plus
-
-# Configure environment
-cp backend/.env.example backend/.env
-# Edit backend/.env with your Firebase credentials and JWT secret
-
-# Build and start services
-docker-compose build
-docker-compose up -d
-
-# Verify services
-docker-compose ps
-docker-compose logs -f backend
+```
+cite-plus/
+├── backend/
+│   ├── prisma/
+│   │   ├── schema.prisma       # Data models
+│   │   ├── seed.js             # Database seeder
+│   │   └── migrations/         # Migration history
+│   ├── src/
+│   │   ├── controllers/
+│   │   ├── routes/
+│   │   ├── middlewares/
+│   │   ├── validators/
+│   │   ├── database/
+│   │   └── utils/
+│   ├── .env.example
+│   └── package.json
+├── landing-page/               # React landing page (port 5173)
+├── dashboard/                  # React admin dashboard (port 5174)
+├── nginx.conf
+├── docker-compose.yml
+└── README.md
 ```
 
-**Access**:
+---
+
+## Quick Start
+
+### Option 1: Docker (Recommended)
+
+```bash
+# 1. Copy and configure environment
+cp backend/.env.example backend/.env
+# Edit backend/.env with your values
+
+# 2. Start all services
+docker-compose up -d
+
+# 3. Run database migrations
+docker exec citeplus-backend npx prisma migrate deploy
+
+# 4. Seed the database
+docker exec citeplus-backend node prisma/seed.js
+```
+
+**Service URLs:**
 - Landing Page: http://localhost/
-- API Docs: http://localhost/api/docs
 - Dashboard: http://localhost/dashboard
-- API: http://localhost/api/v1/...
+- API: http://localhost/api/v1/
+- API Docs: http://localhost/api/docs
 
 ### Option 2: Local Development
 
-**Backend**:
 ```bash
+# Backend
 cd backend
 npm install
-npm run dev  # Starts on http://localhost:3000
-```
+npx prisma migrate dev
+node prisma/seed.js   # optional: seed demo data
+npm run dev           # http://localhost:3000
 
-**Landing Page**:
-```bash
+# Landing page (separate terminal)
 cd landing-page
 npm install
-npm run dev  # Starts on http://localhost:5173
-```
+npm run dev           # http://localhost:5173
 
-**Dashboard**:
-```bash
+# Dashboard (separate terminal)
 cd dashboard
 npm install
-npm run dev  # Starts on http://localhost:5174
+npm run dev           # http://localhost:5174
 ```
 
 ---
 
-## 📚 Core API Endpoints
+## Database Seeding
 
-### Authentication
-- `POST /api/v1/user/signup` - Register new user
-- `POST /api/v1/user/login` - Login user (requires email verification)
-- `POST /api/v1/user/logout` - Logout user
-- `PUT /api/v1/user/email-verification/:token` - Verify email
-- `POST /api/v1/user/forgot-password` - Request password reset
-- `PUT /api/v1/user/reset-password/:token` - Reset password
+The seed script (`backend/prisma/seed.js`) populates the database with demo data for development and testing.
 
-### Activities (Tourism)
-- `GET /api/v1/activities` - List all activities
-- `GET /api/v1/activities/:id` - Get activity details
-- `POST /api/v1/activities` - Create activity (creator/admin only)
-- `PATCH /api/v1/activities/:id` - Update activity (owner only)
-- `DELETE /api/v1/activities/:id` - Delete activity (owner only)
-- `POST /api/v1/activities/:id/subscribe` - Subscribe to activity
-- `DELETE /api/v1/activities/:id/unsubscribe` - Cancel subscription
+### Run the seeder
 
-Full API documentation available at `/api/docs` when backend is running.
+```bash
+# Local
+cd backend
+node prisma/seed.js
 
----
+# Docker
+docker exec citeplus-backend node prisma/seed.js
 
-## 🚀 Production Deployment
+# Via npm script
+cd backend
+npm run db:seed
+```
 
-See [PRODUCTION_DEPLOYMENT.md](./PRODUCTION_DEPLOYMENT.md) for:
-- Environment configuration checklist
-- SSL/TLS setup with Let's Encrypt
-- Firebase security configuration
-- Docker build & deployment
-- Health checks and monitoring
-- Rollback procedures
-- Troubleshooting guide
-
-**Quick checklist**:
-- [ ] Generate strong JWT secret
-- [ ] Configure Firebase credentials
-- [ ] Set FRONTEND_URL and DASHBOARD_URL
-- [ ] Configure email (SMTP)
-- [ ] Setup SSL certificate
-- [ ] Run `docker-compose build && docker-compose up -d`
-- [ ] Verify health checks
-- [ ] Test signup and login flows
+> **Warning:** The seeder clears all existing data before inserting. Do not run against a production database.
 
 ---
 
-## 🔧 Configuration
+### Default Seed Credentials
 
-### Required Environment Variables (Backend)
+#### Admin
+
+| Field | Value |
+|-------|-------|
+| Email | `admin@imagerwanda.com` |
+| Password | `Admin@123456` |
+| Role | ADMIN |
+
+#### Planners
+
+| Name | Email | Password | Role |
+|------|-------|----------|------|
+| John Doe | `johndoe@citeplus.rw` | `Planner@123456` | PLANNER |
+| Jane Smith | `jane.smith@citeplus.rw` | `Planner@123456` | PLANNER |
+
+#### Regular Users
+
+| Name | Email | Password | Role |
+|------|-------|----------|------|
+| Robert Wilson | `robert.wilson@example.com` | `User@123456` | USER |
+| Maria Garcia | `maria.garcia@example.com` | `User@123456` | USER |
+
+All seed accounts have `isVerified: true` and are immediately usable without email verification.
+
+---
+
+### Seed Data Overview
+
+The seeder also creates:
+
+- **4 itineraries** (Rwanda tourism packages):
+  - Volcanoes & Mountain Gorillas — 5 days · $2,500 · HARD
+  - Lake Kivu Lakeside Escape — 3 days · $600 · EASY
+  - Kigali Cultural & Historical Tour — 2 days · $250 · EASY
+  - Coffee & Countryside Rural Immersion — 3 days · $450 · MODERATE
+- **2 sample bookings** (one per regular user)
+- **2 sample reviews** (one per booking)
+
+---
+
+## Environment Variables
+
+Copy `backend/.env.example` to `backend/.env` and fill in the values.
+
+### Required
 
 ```env
-NODE_ENV=production
+NODE_ENV=development
 PORT=3000
-JWT_SECRET_KEY=<strong-random-key>
-FRONTEND_URL=https://your-domain.com
-DASHBOARD_URL=https://dashboard.your-domain.com
-FIREBASE_PROJECT_ID=your-project-id
-FIREBASE_CLIENT_EMAIL=service-account@project.iam.gserviceaccount.com
-FIREBASE_PRIVATE_KEY=-----BEGIN PRIVATE KEY-----...
-DATABASE_URL=https://your-rtdb.firebaseio.com
+DATABASE_URL=postgresql://postgres:password@localhost:5432/citeplus?schema=public
+JWT_SECRET_KEY=<strong-random-key-min-32-chars>
+FRONTEND_URL=http://localhost:5173
+```
+
+### Email (SMTP)
+
+```env
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
 SMTP_PASS=your-app-password
 SENDER_EMAIL=noreply@citeplus.rw
-LOG_LEVEL=INFO
 ```
 
-Generate JWT secret:
+### Docker / Production extras
+
+```env
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=<strong-password>
+POSTGRES_DB=citeplus
+```
+
+Generate a strong JWT secret:
+
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 ---
 
-## 🧪 Testing
+## Core API Endpoints
 
-### Health Check
-```bash
-curl http://localhost:3000/api/v1/health
+### Authentication
+
+```
+POST   /api/v1/auth/login              Login (returns access + refresh token)
+POST   /api/v1/auth/logout             Logout
+POST   /api/v1/auth/refresh            Refresh access token
+POST   /api/v1/auth/forgot-password    Request password reset email
+POST   /api/v1/auth/reset-password     Reset password with token
 ```
 
-### Create User
-```bash
-curl -X POST http://localhost:3000/api/v1/user/signup \
-  -H "Content-Type: application/json" \
-  -d '{
-    "first_name": "John",
-    "last_name": "Doe",
-    "user_name": "johndoe",
-    "email": "john@example.com",
-    "password": "SecurePassword123!",
-    "confirm_password": "SecurePassword123!"
-  }'
+### Users
+
 ```
+POST   /api/v1/users/register          Register new user
+GET    /api/v1/users/me                Get current user profile
+PATCH  /api/v1/users/me               Update profile
+```
+
+### Itineraries
+
+```
+GET    /api/v1/itineraries             List all published itineraries
+GET    /api/v1/itineraries/:id         Get itinerary details
+POST   /api/v1/itineraries             Create itinerary (PLANNER/ADMIN)
+PATCH  /api/v1/itineraries/:id        Update itinerary (owner or ADMIN)
+DELETE /api/v1/itineraries/:id        Delete itinerary (owner or ADMIN)
+```
+
+### Bookings
+
+```
+POST   /api/v1/bookings               Create booking (USER)
+GET    /api/v1/bookings/me            Get my bookings
+GET    /api/v1/bookings/:id          Get booking details
+PATCH  /api/v1/bookings/:id/status   Update booking status (PLANNER/ADMIN)
+```
+
+### Reviews
+
+```
+POST   /api/v1/reviews               Submit review (USER with confirmed booking)
+GET    /api/v1/reviews/itinerary/:id Reviews for an itinerary
+```
+
+Full interactive docs: http://localhost:3000/api/docs
 
 ---
 
-## 📊 Project Structure
+## Security
 
-```
-cite-plus/
-├── backend/                 # Express.js API server
-│   ├── src/
-│   │   ├── controllers/     # Business logic
-│   │   ├── routes/          # API routes
-│   │   ├── middlewares/     # Auth, validation, error handling
-│   │   ├── validators/      # Joi schemas
-│   │   ├── database/        # Firebase initialization
-│   │   └── utils/           # Logger, sanitizer, API responses
-│   ├── Dockerfile
-│   └── package.json
-├── landing-page/            # React landing page
-│   ├── src/
-│   ├── Dockerfile
-│   └── package.json
-├── dashboard/               # React admin dashboard
-│   ├── src/
-│   ├── Dockerfile
-│   └── package.json
-├── nginx.conf              # Reverse proxy config (HTTPS ready)
-├── docker-compose.yml      # Container orchestration
-├── PRODUCTION_DEPLOYMENT.md # Deployment guide
-├── SECURITY.md             # Security documentation
-└── README.md               # This file
-```
+- JWT access tokens + refresh token rotation
+- Email verification required for new registrations (skipped for seed users)
+- bcryptjs password hashing (10 rounds)
+- Helmet.js security headers
+- CORS with explicit origin allowlist
+- Rate limiting: 100 req/15min global, 5 req/15min on auth endpoints
+- Input validation with Joi on all endpoints
+- Role-based access control: USER · PLANNER · ADMIN
 
 ---
 
-## 🔐 Security & Compliance
+## Troubleshooting
 
-- ✅ OWASP Top 10 hardened
-- ✅ HTTPS/TLS ready
-- ✅ Atomic transactions for data integrity
-- ✅ Rate limiting for brute force protection
-- ✅ Email verification required
-- ✅ Password complexity enforced
-- ✅ CORS with explicit origin
-- ✅ Input validation & sanitization
-- ✅ Health checks & auto-recovery
-- ✅ Structured logging
-
-See [SECURITY.md](./SECURITY.md) for complete security checklist and best practices.
-
----
-
-## 🐛 Troubleshooting
-
-**Backend won't connect to Firebase**:
+**Prisma migration errors:**
 ```bash
-docker-compose logs backend | grep Firebase
-# Check: FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY
+docker exec citeplus-backend npx prisma migrate status
+docker exec citeplus-backend npx prisma migrate deploy
 ```
 
-**CORS errors**:
+**Database connection issues:**
 ```bash
-# Verify FRONTEND_URL matches your domain
+docker-compose logs postgres
+# Verify DATABASE_URL in backend/.env matches docker-compose service name
+```
+
+**CORS errors:**
+```bash
+# Ensure FRONTEND_URL in backend/.env matches the origin making requests
 docker exec citeplus-backend env | grep FRONTEND_URL
 ```
 
-**Rate limiting blocking requests**:
+**View backend logs:**
 ```bash
-# Check if IP is blocked (default: 100 req/15min)
-# Auth endpoints: 5 attempts/15min, 3 password resets/hour
+docker-compose logs -f backend
 ```
 
 ---
 
-## 📈 What Changed (v2.0)
+## License
 
-### Security Fixes (Phase 1)
-- ✅ Fixed CORS wildcard fallback (security)
-- ✅ Removed exposed Firebase API keys from version control
-- ✅ Added strong password requirements (12+ chars, complexity)
-- ✅ Enforced email verification before login
-- ✅ Configured HTTPS in nginx.conf
-
-### Logic Fixes (Phase 2)
-- ✅ Fixed subscription race condition using Firestore transactions
-- ✅ Replaced console.log with structured logger
-- ✅ Added stricter rate limiting on auth endpoints
-- ✅ Reduced JSON payload limit from 10MB to 1MB
-
-### Infrastructure (Phase 3)
-- ✅ Added health checks to all containers
-- ✅ Added resource limits (CPU, memory)
-- ✅ Added restart policies for auto-recovery
-- ✅ Configured log rotation (10MB max, 3 files)
-- ✅ Created production deployment guide
-
----
-
-## 📝 License & Attribution
-
-Developed and maintained by IMAGE Rwanda / CitePlus Team
-
----
-
-## 🆘 Support
-
-For issues, security concerns, or deployment questions:
-1. Check [PRODUCTION_DEPLOYMENT.md](./PRODUCTION_DEPLOYMENT.md)
-2. Review [SECURITY.md](./SECURITY.md)
-3. Check application logs: `docker-compose logs backend`
-4. Verify environment configuration in `/backend/.env`
-
-Last updated: 2026-03-30
-# cite-plus
+Developed and maintained by IMAGE Rwanda / CitePlus Team.

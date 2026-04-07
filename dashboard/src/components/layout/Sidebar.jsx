@@ -1,11 +1,12 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Map,
   CalendarCheck,
   Users,
   Info,
+  UserCircle,
   LogOut,
   ChevronLeft,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ const NAV_MAIN = [
   { to: '/',            label: 'Dashboard',   icon: LayoutDashboard, end: true },
   { to: '/itineraries', label: 'Itineraries', icon: Map },
   { to: '/bookings',    label: 'Bookings',    icon: CalendarCheck },
+  { to: '/profile',     label: 'Profile',     icon: UserCircle },
 ];
 
 const NAV_ADMIN = [
@@ -113,7 +115,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile, onToggleCollapse }) => 
         {/* ── Footer ── */}
         <div className={s.footer}>
           {user && (
-            <div className={s.userCard}>
+            <NavLink to="/profile" className={s.userCard} style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}>
               <div className={s.avatar}>{initials}</div>
               <div className={s.userDetails}>
                 <div className={s.userName}>
@@ -121,7 +123,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile, onToggleCollapse }) => 
                 </div>
                 <div className={s.userRole}>{user.role?.toLowerCase()}</div>
               </div>
-            </div>
+            </NavLink>
           )}
 
           <button

@@ -15,6 +15,7 @@ import ItinerariesManagement from './pages/ItinerariesManagement';
 import UsersManagement from './pages/UsersManagement';
 import PlannerApplicationsManagement from './pages/PlannerApplicationsManagement';
 import BookingsManagement from './pages/BookingsManagement';
+import Profile from './pages/Profile';
 import Login from './pages/Login';
 import { authService } from './services/api';
 
@@ -78,6 +79,7 @@ function App() {
             <Route path="itineraries"     element={<ItinerariesManagement />} />
             <Route path="itineraries/new" element={<ItinerariesManagement />} />
             <Route path="bookings"        element={<BookingsManagement />} />
+            <Route path="profile"         element={<Profile />} />
 
             {/* Admin-only nested guard */}
             <Route element={<ProtectedRoute adminOnly />}>

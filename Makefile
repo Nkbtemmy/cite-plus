@@ -1,31 +1,72 @@
-.PHONY: help up down build restart logs clean clean-all dev-backend dev-landing dev-dashboard setup
+.PHONY: help dev up up-build down restart logs build clean clean-all seed fresh setup dev-backend dev-landing dev-dashboard
 
-# Default target when just running 'make'
+# ─────────────────────────────────────────
+#  Default target
+# ─────────────────────────────────────────
 help:
-	@echo "CitePlus Platform Makefile Commands"
 	@echo ""
-	@echo "--- Docker Compose Commands ---"
-	@echo "make up          - Start all services using docker-compose"
-	@echo "make up-build    - Rebuild images and start all services"
-	@echo "make down        - Stop and remove all containers"
-	@echo "make restart     - Restart all services"
-	@echo "make logs        - Tail logs for all services"
-	@echo "make build       - Build all docker images"
-	@echo "make clean       - Stop containers and remove volumes"
-	@echo "make clean-all   - Stop containers, remove volumes, and clean local node_modules"
+	@echo "CitePlus Platform — Available Commands"
 	@echo ""
-	@echo "--- Local Development Commands ---"
-	@echo "make setup       - Install npm dependencies for all 3 apps locally"
-	@echo "make dev-backend - Start the backend service locally (requires local Firebase credentials)"
-	@echo "make dev-landing - Start the landing page locally on port 5173"
-	@echo "make dev-dashboard- Start the dashboard app locally on port 5174"
+	@echo "  make dev          Build, migrate, and start all services"
+	@echo "  make seed         Load demo data into the database (DESTRUCTIVE)"
+	@echo "  make fresh        Full reset: wipe DB → rebuild → migrate → seed"
+	@echo ""
+	@echo "  make up           Start services (no rebuild)"
+	@echo "  make down         Stop and remove containers"
+	@echo "  make restart      Restart all services"
+	@echo "  make logs         Tail logs for all services"
+	@echo "  make build        Build Docker images"
+	@echo "  make clean        Stop containers and remove volumes"
+	@echo "  make clean-all    Clean + remove node_modules"
+	@echo ""
+	@echo "  make setup        Install npm deps locally (all apps)"
+	@echo "  make dev-backend  Run backend locally (port 3000)"
+	@echo "  make dev-landing  Run landing page locally (port 5173)"
+	@echo "  make dev-dashboard Run dashboard locally (port 5174)"
+	@echo ""
 
-# Docker commands
-up:
-	docker-compose up -d
+# ─────────────────────────────────────────
+#  Primary workflow
+# ─────────────────────────────────────────
 
 dev:
-	docker-compose --env-file .env up --build
+	@echo "→ Building images and starting services..."
+	docker-compose --env-file .env up --build -d
+	@echo ""
+	@echo "✓ All services starting."
+	@echo "  Landing page : http://localhost/"
+	@echo "  Dashboard    : http://localhost/dashboard"
+	@echo "  API docs     : http://localhost/api/docs"
+	@echo ""
+	@echo "  Run 'make seed'  to load demo data (wipes existing data)."
+	@echo "  Run 'make logs'  to tail logs."
+
+seed:
+	@echo "→ Seeding database (this wipes existing data)..."
+	docker exec citeplus-backend node prisma/seed.js
+	@echo "✓ Seed complete. See README.md for demo credentials."
+
+fresh: clean
+	@echo "→ Full reset: rebuild + migrate + seed..."
+	docker-compose --env-file .env up --build -d
+	@echo "→ Waiting for backend to be ready..."
+	@for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do \
+		if docker exec citeplus-backend wget -q --spider http://localhost:3000/api/v1/itineraries/public 2>/dev/null; then \
+			break; \
+		fi; \
+		echo "  waiting... ($$i)"; \
+		sleep 3; \
+	done
+	$(MAKE) seed
+
+# ─────────────────────────────────────────
+#  Docker Compose helpers
+# ─────────────────────────────────────────
+up:
+	docker-compose --env-file .env up -d
+
+up-build:
+	docker-compose --env-file .env up --build -d
 
 down:
 	docker-compose down
@@ -47,7 +88,9 @@ clean-all: clean
 	rm -rf landing-page/node_modules
 	rm -rf dashboard/node_modules
 
-# Local Development Commands
+# ─────────────────────────────────────────
+#  Local development (without Docker)
+# ─────────────────────────────────────────
 setup:
 	cd backend && npm install
 	cd landing-page && npm install

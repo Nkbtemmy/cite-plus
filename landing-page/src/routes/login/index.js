@@ -73,12 +73,6 @@ const Login = () => {
           </div>
         </div>
 
-        <div class={style.demoCredentials}>
-          <p><strong>Demo accounts:</strong></p>
-          <p>Admin: admin@imagerwanda.com / Admin@123456</p>
-          <p>Planner: johndoe@citeplus.rw / Planner@123456</p>
-          <p>User: robert.wilson@example.com / User@123456</p>
-        </div>
       </div>
     </div>
   );

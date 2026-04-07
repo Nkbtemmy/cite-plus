@@ -1,18 +1,13 @@
-;
-import style from './style.module.scss'
+import { route } from 'preact-router';
+import { useEffect } from 'preact/hooks';
 
+function ViewSite({ id }) {
+  // Redirect to the itinerary detail page which has full details + booking
+  useEffect(() => {
+    route(`/itinerary/v/${id}`, true);
+  }, [id]);
 
-
-
-function ViewSite() {
-
-
-    return (
-        <div class={style.viewSitePage}>
-            {/*  */}
-            <p>Site view</p>
-        </div>
-    )
+  return null;
 }
 
-export default ViewSite
+export default ViewSite;

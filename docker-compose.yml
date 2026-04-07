@@ -1,9 +1,9 @@
-version: '3.8'
-
 services:
+  # ─────────────────────────────────────────
   # PostgreSQL Database
+  # ─────────────────────────────────────────
   postgres:
-    image: postgres:18-alpine
+    image: postgres:17-alpine
     container_name: citeplus-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -18,10 +18,11 @@ services:
       - citeplus_network
     restart: always
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 20s
     deploy:
       resources:
         limits:
@@ -31,6 +32,84 @@ services:
           cpus: '${POSTGRES_CPU_RESERVE}'
           memory: ${POSTGRES_MEMORY_RESERVE}
 
+  # ─────────────────────────────────────────
+  # DB Init — runs init-db.sh (migrations) then exits
+  # Uses the backend image (needs Node + Prisma)
+  # Backend waits for this to succeed before starting
+  # ─────────────────────────────────────────
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: citeplus-migrate
+    command: ["/bin/sh", "/init-db.sh"]
+    volumes:
+      - ./init-db.sh:/init-db.sh:ro
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - citeplus_network
+    restart: "no"
+
+  # ─────────────────────────────────────────
+  # Backend API
+  # ─────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: citeplus-backend
+    expose:
+      - "${BACKEND_PORT}"
+    env_file:
+      - ./backend/.env
+    environment:
+      - NODE_ENV=${NODE_ENV}
+      - LOG_LEVEL=${LOG_LEVEL}
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - DASHBOARD_URL=${DASHBOARD_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - citeplus_network
+    restart: always
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/v1/itineraries/public"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '${BACKEND_CPU_LIMIT}'
+          memory: ${BACKEND_MEMORY_LIMIT}
+        reservations:
+          cpus: '${BACKEND_CPU_RESERVE}'
+          memory: ${BACKEND_MEMORY_RESERVE}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ─────────────────────────────────────────
+  # Nginx Reverse Proxy
+  # ─────────────────────────────────────────
   nginx:
     image: nginx:alpine
     container_name: citeplus-nginx
@@ -61,49 +140,9 @@ services:
           cpus: '${NGINX_CPU_RESERVE}'
           memory: ${NGINX_MEMORY_RESERVE}
 
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: citeplus-backend
-    expose:
-      - "${BACKEND_PORT}"
-    env_file:
-      - ./backend/.env
-    environment:
-      - NODE_ENV=${NODE_ENV}
-      - LOG_LEVEL=${LOG_LEVEL}
-      - DATABASE_URL=${DATABASE_URL}
-      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
-      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
-      - FRONTEND_URL=${FRONTEND_URL}
-      - DASHBOARD_URL=${DASHBOARD_URL}
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - citeplus_network
-    restart: always
-    healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/v1/itineraries/public"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-    deploy:
-      resources:
-        limits:
-          cpus: '${BACKEND_CPU_LIMIT}'
-          memory: ${BACKEND_MEMORY_LIMIT}
-        reservations:
-          cpus: '${BACKEND_CPU_RESERVE}'
-          memory: ${BACKEND_MEMORY_RESERVE}
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
+  # ─────────────────────────────────────────
+  # Landing Page
+  # ─────────────────────────────────────────
   landing-page:
     build:
       context: ./landing-page
@@ -128,6 +167,9 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # ─────────────────────────────────────────
+  # Admin Dashboard
+  # ─────────────────────────────────────────
   dashboard:
     build:
       context: ./dashboard
