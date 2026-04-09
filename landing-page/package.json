@@ -14,10 +14,11 @@
     "vite": "^5.4.8"
   },
   "dependencies": {
-    "preact": "^10.24.1",
-    "preact-router": "^4.1.2",
-    "preact-async-route": "^2.2.1",
     "axios": "^1.7.7",
+    "lucide-react": "^1.7.0",
+    "preact": "^10.24.1",
+    "preact-async-route": "^2.2.1",
+    "preact-router": "^4.1.2",
     "sass": "1.32.7"
   }
 }

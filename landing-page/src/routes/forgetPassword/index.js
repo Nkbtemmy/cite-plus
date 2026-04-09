@@ -1,14 +1,14 @@
 ;
 import { Link } from 'preact-router/match';
 import style from './style.module.scss';
-import { useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { useAuth } from '../context/AuthContext';
 
 // Note: `user` comes from the URL, courtesy of our router
 
 const ForgetPassword = ({ }) => {
-    const emailRef = useRef()
     const { resetPassword } = useAuth()
+    const [email, setEmail] = useState('')
     const [error, setError] = useState("")
     const [message, setMessage] = useState("")
     const [loading, setLoading] = useState(false)
@@ -20,7 +20,7 @@ const ForgetPassword = ({ }) => {
             setMessage("")
             setError("")
             setLoading(true)
-            await resetPassword(emailRef.current.value)
+            await resetPassword(email)
             setMessage("Check your inbox for further instructions")
         } catch {
             setError("Failed to reset password, Check your email and try again")
@@ -33,28 +33,35 @@ const ForgetPassword = ({ }) => {
     return (
         <div class={style.login}>
             <div class={style.loginContainer}>
-                <div class={style.forgetMessage}>
+                <div class={style.loginHeader}>
                     <h2>Forgot Password?</h2>
-                    <p>Please enter your registered email address we will get back to you With the reset password link and confirmation email, thanks.</p>
+                    <p>Please enter your registered email address. We'll send you a reset link.</p>
                 </div>
                 <form onSubmit={handleSubmit}>
                     <div class={style.textField}>
-                        <label>Email</label>
-                        <input required name="email" type="text" ref={emailRef} placeholder="Enter your Email" />
+                        <label>Email Address</label>
+                        <input
+                            required
+                            type="email"
+                            value={email}
+                            onInput={(e) => setEmail(e.target.value)}
+                            placeholder="Enter your email"
+                        />
                     </div>
+
+                    {error && <div class={style.errorMsg}>{error}</div>}
+                    {message && <div class={style.successMsg}>{message}</div>}
 
                     <div class={style.buttonHolder}>
-                        <button onClick={handleSubmit} type="submit">
-                            {loading === true ? "Loading..." : "Reset Password"}
+                        <button type="submit" disabled={loading}>
+                            {loading ? 'Sending...' : 'Reset Password'}
                         </button>
                     </div>
-                    {error && <span>{error}</span>}
-                    {message && <span>{message}</span>}
-
                 </form>
                 <div class={style.otherLinks}>
                     <div>
-                        <span>You have an account?</span> <Link href="/login">Sign in</Link>
+                        <span>Remember your password? </span>
+                        <Link href="/login">Sign In</Link>
                     </div>
                 </div>
             </div>

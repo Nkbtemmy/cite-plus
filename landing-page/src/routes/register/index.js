@@ -3,6 +3,7 @@ import style from './style.module.scss';
 import { useState } from 'preact/hooks';
 import { route } from 'preact-router';
 import { useAuth } from '../context/AuthContext';
+import { Eye, EyeOff } from 'lucide-react';
 
 const Register = () => {
   const { signup } = useAuth();
@@ -14,6 +15,8 @@ const Register = () => {
     confirmPassword: '',
     phone: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -97,26 +100,64 @@ const Register = () => {
             />
           </div>
 
-          <div class={style.textField}>
+          <div class={style.textField} style={{ position: 'relative' }}>
             <label>Password</label>
             <input
               required
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               placeholder="Min. 8 characters"
               value={form.password}
               onInput={handleChange('password')}
+              style={{ paddingRight: '48px' }}
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              style={{
+                position: 'absolute',
+                right: '10px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '1.2rem',
+                padding: '4px',
+                zIndex: 1,
+              }}
+            >
+              {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+            </button>
           </div>
 
-          <div class={style.textField}>
+          <div class={style.textField} style={{ position: 'relative' }}>
             <label>Confirm Password</label>
             <input
               required
-              type="password"
+              type={showConfirmPassword ? 'text' : 'password'}
               placeholder="Repeat your password"
               value={form.confirmPassword}
               onInput={handleChange('confirmPassword')}
+              style={{ paddingRight: '48px' }}
             />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              style={{
+                position: 'absolute',
+                right: '10px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '1.2rem',
+                padding: '4px',
+                zIndex: 1,
+              }}
+            >
+              {showConfirmPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+            </button>
           </div>
 
           {error && <div class={style.errorMsg}>{error}</div>}

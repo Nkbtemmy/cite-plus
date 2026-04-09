@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Plus, Trash2, CheckCircle, Archive, Search, Upload, X, Image as ImageIcon } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Plus, Edit2, Trash2, CheckCircle, Archive, Search, Upload, X } from 'lucide-react';
 import { adminService, authService, itineraryService } from '../services/api';
 import toast from 'react-hot-toast';
 
@@ -382,6 +382,7 @@ const ItinerariesManagement = () => {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState(null); // null = create, object = edit
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const isAdmin = authService.isAdmin();
@@ -409,6 +410,29 @@ const ItinerariesManagement = () => {
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to create itinerary.');
     }
+  };
+
+  const handleUpdate = async (data) => {
+    try {
+      await itineraryService.update(editing.id, data);
+      toast.success('Itinerary updated!');
+      setEditing(null);
+      setShowForm(false);
+      fetchItineraries();
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to update itinerary.');
+    }
+  };
+
+  const openEdit = (it) => {
+    // Convert the itinerary data into form shape
+    setEditing(it);
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditing(null);
   };
 
   const handlePublish = async (id) => {
@@ -443,16 +467,36 @@ const ItinerariesManagement = () => {
   });
 
   if (showForm) {
+    const isEdit = !!editing;
+    // Prepare initial values for the form
+    const initial = isEdit ? {
+      ...editing,
+      startDate: editing.startDate?.slice?.(0, 10) || '',
+      endDate: editing.endDate?.slice?.(0, 10) || '',
+      highlights: Array.isArray(editing.highlights) ? editing.highlights : [],
+      activities: Array.isArray(editing.activities) ? editing.activities : [],
+      inclusions: Array.isArray(editing.inclusions) ? editing.inclusions : [],
+      exclusions: Array.isArray(editing.exclusions) ? editing.exclusions : [],
+      requirements: Array.isArray(editing.requirements) ? editing.requirements : [],
+      thingsToBring: Array.isArray(editing.thingsToBring) ? editing.thingsToBring : [],
+      mealsIncluded: Array.isArray(editing.mealsIncluded) ? editing.mealsIncluded : [],
+      transportationMode: Array.isArray(editing.transportationMode) ? editing.transportationMode : [],
+    } : undefined;
+
     return (
       <div className="animate-in">
         <div style={{ marginBottom: 24, display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button onClick={() => setShowForm(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button onClick={closeForm} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 6 }}>
             ← Back
           </button>
-          <h2 style={{ margin: 0 }}>Create New Itinerary</h2>
+          <h2 style={{ margin: 0 }}>{isEdit ? 'Edit Itinerary' : 'Create New Itinerary'}</h2>
         </div>
         <div className="card" style={{ padding: 32 }}>
-          <ItineraryForm onSave={handleCreate} onCancel={() => setShowForm(false)} />
+          <ItineraryForm
+            initial={initial}
+            onSave={isEdit ? handleUpdate : handleCreate}
+            onCancel={closeForm}
+          />
         </div>
       </div>
     );
@@ -521,6 +565,9 @@ const ItinerariesManagement = () => {
               </div>
               <Badge status={it.status} />
               <div style={{ display: 'flex', gap: 8 }}>
+                <button onClick={() => openEdit(it)} title="Edit" style={{ background: '#e0f2fe', color: '#0369a1', border: 'none', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <Edit2 size={16} /> Edit
+                </button>
                 {isAdmin && it.status !== 'PUBLISHED' && (
                   <button onClick={() => handlePublish(it.id)} title="Publish" style={{ background: '#dcfce7', color: '#16a34a', border: 'none', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
                     <CheckCircle size={16} /> Publish

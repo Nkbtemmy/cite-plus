@@ -1,30 +1,34 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Bell,
   ChevronDown,
   LogOut,
+  UserCircle,
   CalendarDays,
   Menu,
 } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { authService } from '../../services/api';
 import s from './Navbar.module.css';
 
 const PAGE_MAP = {
-  '/':                { title: 'Dashboard',    sub: 'Overview & key metrics' },
-  '/itineraries':     { title: 'Itineraries',  sub: 'Manage tour packages' },
-  '/itineraries/new': { title: 'New Itinerary', sub: 'Create a new experience' },
-  '/bookings':        { title: 'Bookings',     sub: 'Traveler reservations' },
-  '/users':           { title: 'Users',        sub: 'Platform user management' },
+  '/dashboard':                { title: 'Dashboard',    sub: 'Overview & key metrics' },
+  '/dashboard/itineraries':     { title: 'Itineraries',  sub: 'Manage tour packages' },
+  '/dashboard/itineraries/new': { title: 'New Itinerary', sub: 'Create a new experience' },
+  '/dashboard/bookings':        { title: 'Bookings',     sub: 'Traveler reservations' },
+  '/dashboard/users':           { title: 'Users',        sub: 'Platform user management' },
+  '/dashboard/applications':    { title: 'Applications', sub: 'Planner application reviews' },
+  '/dashboard/profile':         { title: 'Profile',      sub: 'Your account settings' },
 };
 
 export default function Navbar({ onMobileMenuClick }) {
   const location   = useLocation();
+  const navigate   = useNavigate();
   const [user, setUser]         = useState(null);
   const [dropOpen, setDropOpen] = useState(false);
   const dropRef = useRef(null);
 
-  useEffect(() => { setUser(authService.getCurrentUser()); }, []);
+  useEffect(() => { setUser(authService.getCurrentUser()); }, [location.pathname]);
 
   useEffect(() => {
     const fn = e => {
@@ -47,9 +51,8 @@ export default function Navbar({ onMobileMenuClick }) {
   return (
     <header className={s.navbar}>
 
-      {/* ── Left ── */}
+      {/* Left */}
       <div className={s.left}>
-        {/* Hamburger — visible on mobile, acts as desktop toggle via onMobileMenuClick */}
         <button
           className={s.menuBtn}
           onClick={onMobileMenuClick}
@@ -64,7 +67,7 @@ export default function Navbar({ onMobileMenuClick }) {
         </div>
       </div>
 
-      {/* ── Right ── */}
+      {/* Right */}
       <div className={s.right}>
         <div className={s.datePill}>
           <CalendarDays size={13} />
@@ -73,7 +76,6 @@ export default function Navbar({ onMobileMenuClick }) {
 
         <button className={s.iconBtn} aria-label="Notifications">
           <Bell size={17} strokeWidth={1.8} />
-          <span className={s.notifDot} />
         </button>
 
         <div className={s.sep} />
@@ -109,6 +111,13 @@ export default function Navbar({ onMobileMenuClick }) {
                 </div>
               </div>
               <div className={s.dropBody}>
+                <button
+                  className={s.dropItem}
+                  onClick={() => { setDropOpen(false); navigate('/dashboard/profile'); }}
+                >
+                  <UserCircle size={14} strokeWidth={1.8} />
+                  My Profile
+                </button>
                 <button
                   className={`${s.dropItem} ${s.dropDanger}`}
                   onClick={() => authService.logout()}

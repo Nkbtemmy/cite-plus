@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { User, Mail, Phone, FileText, Camera, Save, Shield, Calendar, MapPin } from 'lucide-react';
 import { authService } from '../services/api';
 import api from '../services/api';
@@ -99,7 +99,12 @@ const Profile = () => {
     <div className="animate-in">
       <h2 style={{ margin: '0 0 24px' }}>My Profile</h2>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: 24, alignItems: 'start' }}>
+      <div className="profile-grid" style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: 24, alignItems: 'start' }}>
+        <style>{`
+          @media (max-width: 768px) {
+            .profile-grid { grid-template-columns: 1fr !important; }
+          }
+        `}</style>
 
         {/* Left — Avatar card */}
         <div className="card" style={{ padding: 32, textAlign: 'center' }}>

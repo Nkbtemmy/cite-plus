@@ -1,20 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, Map, BookOpen, Star, TrendingUp, ArrowRight, Plus, CheckCircle, Clock } from 'lucide-react';
-import { adminService, authService } from '../services/api';
+import { Users, Map, BookOpen, Star, TrendingUp, ArrowRight, Plus, FileText } from 'lucide-react';
+import { adminService, authService, itineraryService, bookingService } from '../services/api';
 
-const StatCard = ({ label, value, icon, color, trend, sub }) => (
+const StatCard = ({ label, value, icon, color, sub }) => (
   <div className="card stat-card">
     <div className="stat-content">
       <span className="stat-label">{label}</span>
       <span className="stat-value">{value}</span>
       {sub && <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{sub}</span>}
-      {trend && (
-        <div className="stat-trend trend-up">
-          <TrendingUp size={14} />
-          <span>{trend}</span>
-        </div>
-      )}
     </div>
     <div className="stat-icon" style={{ background: `${color}20`, color }}>
       {icon}
@@ -35,12 +29,8 @@ const StatusBadge = ({ status }) => {
   const s = map[status] || { color: '#6b7280', label: status };
   return (
     <span style={{
-      background: `${s.color}20`,
-      color: s.color,
-      padding: '3px 10px',
-      borderRadius: 20,
-      fontSize: '0.78rem',
-      fontWeight: 600,
+      background: `${s.color}20`, color: s.color,
+      padding: '3px 10px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 600,
     }}>{s.label}</span>
   );
 };
@@ -49,20 +39,56 @@ const DashboardHome = () => {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const user = authService.getCurrentUser();
+  const isAdmin = authService.isAdmin();
 
   useEffect(() => {
-    adminService.getStats()
-      .then(res => setData(res.data.data))
-      .catch(console.error)
-      .finally(() => setLoading(false));
+    if (isAdmin) {
+      // Admin — full platform stats
+      adminService.getStats()
+        .then(res => setData(res.data.data))
+        .catch(() => setError('Could not load stats.'))
+        .finally(() => setLoading(false));
+    } else {
+      // Planner — own itineraries + bookings
+      Promise.all([
+        itineraryService.getAll({ limit: 50 }),
+        bookingService.getMyBookings(),
+      ])
+        .then(([itRes, bkRes]) => {
+          const itineraries = itRes.data.data || [];
+          const bookings = bkRes.data.data || [];
+          setData({
+            stats: {
+              totalItineraries: itineraries.length,
+              publishedItineraries: itineraries.filter(i => i.status === 'PUBLISHED').length,
+              totalBookings: bookings.length,
+              pendingBookings: bookings.filter(b => b.status === 'PENDING').length,
+            },
+            recentItineraries: itineraries.slice(0, 5),
+            recentBookings: bookings.slice(0, 5),
+          });
+        })
+        .catch(() => setError('Could not load data.'))
+        .finally(() => setLoading(false));
+    }
   }, []);
 
   if (loading) {
     return (
       <div className="dashboard-home animate-in">
-        <div style={{ padding: '60px', textAlign: 'center', color: 'var(--text-muted)' }}>
-          Loading dashboard...
+        <div style={{ padding: 60, textAlign: 'center', color: 'var(--text-muted)' }}>Loading dashboard...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="dashboard-home animate-in">
+        <div className="card" style={{ padding: 60, textAlign: 'center' }}>
+          <p style={{ color: 'var(--text-muted)', marginBottom: 16 }}>{error}</p>
+          <button className="btn btn-primary" onClick={() => window.location.reload()}>Retry</button>
         </div>
       </div>
     );
@@ -75,20 +101,29 @@ const DashboardHome = () => {
   return (
     <div className="dashboard-home animate-in">
       <header className="page-header">
-        <div className="header-text">
-          <h1>Welcome, {user?.firstName || 'Admin'} 👋</h1>
-          <p>Here's what's happening on CitePlus Rwanda today.</p>
+        <div>
+          <h1>Welcome, {user?.firstName || 'User'}</h1>
+          <p>{isAdmin ? "Here's what's happening on CitePlus Rwanda." : 'Your itineraries and bookings at a glance.'}</p>
         </div>
-        <button className="btn btn-primary" onClick={() => navigate('/itineraries/new')}>
+        <button className="btn btn-primary" onClick={() => navigate('/dashboard/itineraries')}>
           <Plus size={18} /> New Itinerary
         </button>
       </header>
 
       <section className="stats-grid">
-        <StatCard label="Total Users" value={stats.totalUsers ?? '—'} icon={<Users size={22} />} color="#3b82f6" />
-        <StatCard label="Total Itineraries" value={stats.totalItineraries ?? '—'} icon={<Map size={22} />} color="#0ea5e9" sub={`${stats.publishedItineraries ?? 0} published`} />
-        <StatCard label="Total Bookings" value={stats.totalBookings ?? '—'} icon={<BookOpen size={22} />} color="#22c55e" />
-        <StatCard label="Total Reviews" value={stats.totalReviews ?? '—'} icon={<Star size={22} />} color="#f59e0b" />
+        {isAdmin ? (
+          <>
+            <StatCard label="Total Users" value={stats.totalUsers ?? '—'} icon={<Users size={22} />} color="#3b82f6" />
+            <StatCard label="Total Itineraries" value={stats.totalItineraries ?? '—'} icon={<Map size={22} />} color="#0ea5e9" sub={`${stats.publishedItineraries ?? 0} published`} />
+            <StatCard label="Total Bookings" value={stats.totalBookings ?? '—'} icon={<BookOpen size={22} />} color="#22c55e" />
+            <StatCard label="Total Reviews" value={stats.totalReviews ?? '—'} icon={<Star size={22} />} color="#f59e0b" />
+          </>
+        ) : (
+          <>
+            <StatCard label="My Itineraries" value={stats.totalItineraries ?? 0} icon={<Map size={22} />} color="#0ea5e9" sub={`${stats.publishedItineraries ?? 0} published`} />
+            <StatCard label="My Bookings" value={stats.totalBookings ?? 0} icon={<BookOpen size={22} />} color="#22c55e" sub={stats.pendingBookings ? `${stats.pendingBookings} pending` : null} />
+          </>
+        )}
       </section>
 
       <section className="main-grid">
@@ -96,7 +131,7 @@ const DashboardHome = () => {
         <div className="card grid-content">
           <div className="card-header">
             <h3>Recent Bookings</h3>
-            <button className="btn-text" onClick={() => navigate('/bookings')}>
+            <button className="btn-text" onClick={() => navigate('/dashboard/bookings')}>
               View All <ArrowRight size={16} />
             </button>
           </div>
@@ -106,7 +141,7 @@ const DashboardHome = () => {
             ) : recentBookings.map((b) => (
               <div key={b.id} style={{
                 display: 'flex', alignItems: 'center', gap: 12,
-                padding: 12, borderRadius: 10, border: '1px solid var(--border-light)'
+                padding: 12, borderRadius: 10, border: '1px solid var(--border-light)',
               }}>
                 <div style={{
                   width: 36, height: 36, borderRadius: '50%',
@@ -134,7 +169,7 @@ const DashboardHome = () => {
         <div className="card grid-content">
           <div className="card-header">
             <h3>Recent Itineraries</h3>
-            <button className="btn-text" onClick={() => navigate('/itineraries')}>
+            <button className="btn-text" onClick={() => navigate('/dashboard/itineraries')}>
               View All <ArrowRight size={16} />
             </button>
           </div>
@@ -151,7 +186,7 @@ const DashboardHome = () => {
                     {it.title}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    by {it.planner?.firstName} {it.planner?.lastName} · {it._count?.bookings || 0} bookings
+                    {it.planner ? `by ${it.planner.firstName} ${it.planner.lastName} · ` : ''}{it._count?.bookings || 0} bookings
                   </div>
                 </div>
                 <StatusBadge status={it.status} />
@@ -163,20 +198,27 @@ const DashboardHome = () => {
 
       <section className="card" style={{ padding: 24 }}>
         <h3 style={{ marginBottom: 20 }}>Quick Actions</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16 }}>
           {[
-            { label: 'New Itinerary', icon: <Plus size={22} />, color: '#0ea5e9', action: () => navigate('/itineraries/new') },
-            { label: 'Manage Users', icon: <Users size={22} />, color: '#3b82f6', action: () => navigate('/users') },
-            { label: 'All Bookings', icon: <BookOpen size={22} />, color: '#22c55e', action: () => navigate('/bookings') },
-            { label: 'All Itineraries', icon: <Map size={22} />, color: '#f59e0b', action: () => navigate('/itineraries') },
+            { label: 'New Itinerary', icon: <Plus size={22} />, color: '#0ea5e9', path: '/dashboard/itineraries' },
+            { label: 'My Bookings', icon: <BookOpen size={22} />, color: '#22c55e', path: '/dashboard/bookings' },
+            ...(isAdmin
+              ? [
+                  { label: 'Manage Users', icon: <Users size={22} />, color: '#3b82f6', path: '/dashboard/users' },
+                  { label: 'Applications', icon: <FileText size={22} />, color: '#8b5cf6', path: '/dashboard/applications' },
+                ]
+              : [
+                  { label: 'All Itineraries', icon: <Map size={22} />, color: '#f59e0b', path: '/dashboard/itineraries' },
+                ]
+            ),
           ].map((a) => (
-            <button key={a.label} onClick={a.action} style={{
+            <button key={a.label} onClick={() => navigate(a.path)} style={{
               background: 'var(--bg-main)', border: '1px solid var(--border-light)',
               borderRadius: 12, padding: '20px 16px', display: 'flex', flexDirection: 'column',
               alignItems: 'center', gap: 10, cursor: 'pointer', transition: 'all 0.2s',
               fontFamily: 'inherit',
             }}
-              onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-4px)'}
+              onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-3px)'}
               onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
             >
               <div style={{ width: 46, height: 46, borderRadius: 12, background: `${a.color}20`, color: a.color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -189,21 +231,20 @@ const DashboardHome = () => {
       </section>
 
       <style>{`
-        .dashboard-home { display: flex; flex-direction: column; gap: 32px; }
+        .dashboard-home { display: flex; flex-direction: column; gap: 28px; }
         .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-        .page-header h1 { font-size: 1.75rem; font-weight: 700; margin: 0; }
-        .page-header p { color: var(--text-muted); font-size: 0.95rem; margin: 4px 0 0; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
-        .stat-card { display: flex; justify-content: space-between; align-items: center; padding: 24px; }
-        .stat-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-        .stat-value { display: block; font-size: 1.9rem; font-weight: 700; margin: 4px 0; }
-        .stat-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .stat-trend { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; margin-top: 4px; }
-        .trend-up { color: var(--success, #22c55e); }
-        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .card-header h3 { font-size: 1.05rem; font-weight: 700; margin: 0; }
-        .btn-text { display: flex; align-items: center; gap: 4px; background: transparent; color: var(--primary); font-weight: 600; font-size: 0.88rem; border: none; cursor: pointer; }
+        .page-header h1 { font-size: 1.6rem; font-weight: 700; margin: 0; }
+        .page-header p { color: var(--text-muted); font-size: 0.9rem; margin: 4px 0 0; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .stat-card { display: flex; justify-content: space-between; align-items: center; padding: 22px; }
+        .stat-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { display: block; font-size: 1.8rem; font-weight: 700; margin: 4px 0; }
+        .stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-content { padding: 24px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .card-header h3 { font-size: 1rem; font-weight: 700; margin: 0; }
+        .btn-text { display: flex; align-items: center; gap: 4px; background: transparent; color: var(--primary); font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; }
         @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
       `}</style>
     </div>

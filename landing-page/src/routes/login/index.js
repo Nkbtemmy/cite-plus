@@ -3,11 +3,13 @@ import style from './style.module.scss';
 import { useAuth } from '../context/AuthContext';
 import { route } from 'preact-router';
 import { useState } from 'preact/hooks';
+import { Eye, EyeOff } from 'lucide-react';
 
 const Login = () => {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -45,15 +47,36 @@ const Login = () => {
               placeholder="Enter your email"
             />
           </div>
-          <div class={style.textField}>
+          <div class={style.textField} style={{ position: 'relative' }}>
             <label>Password</label>
             <input
               required
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onInput={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
+              style={{ paddingRight: '48px' }}
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              style={{
+                position: 'absolute',
+                right: '10px',
+                top: '70%',
+                transform: 'translateY(-50%)',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '4px',
+                zIndex: 1,
+                color: '#64748b',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+            </button>
           </div>
 
           {error && <div class={style.errorMsg}>{error}</div>}

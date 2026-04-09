@@ -1,5 +1,4 @@
-import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Map,
@@ -14,15 +13,15 @@ import { authService } from '../../services/api';
 import s from './Sidebar.module.css';
 
 const NAV_MAIN = [
-  { to: '/',            label: 'Dashboard',   icon: LayoutDashboard, end: true },
-  { to: '/itineraries', label: 'Itineraries', icon: Map },
-  { to: '/bookings',    label: 'Bookings',    icon: CalendarCheck },
-  { to: '/profile',     label: 'Profile',     icon: UserCircle },
+  { to: '/dashboard',              label: 'Dashboard',   icon: LayoutDashboard, end: true },
+  { to: '/dashboard/itineraries',  label: 'Itineraries', icon: Map },
+  { to: '/dashboard/bookings',     label: 'Bookings',    icon: CalendarCheck },
+  { to: '/dashboard/profile',      label: 'Profile',     icon: UserCircle },
 ];
 
 const NAV_ADMIN = [
-  { to: '/users', label: 'Users', icon: Users },
-  { to: '/applications', label: 'Applications', icon: Info },
+  { to: '/dashboard/users',        label: 'Users',        icon: Users },
+  { to: '/dashboard/applications', label: 'Applications', icon: Info },
 ];
 
 const NavItem = ({ to, label, icon: Icon, end }) => (
@@ -115,7 +114,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile, onToggleCollapse }) => 
         {/* ── Footer ── */}
         <div className={s.footer}>
           {user && (
-            <NavLink to="/profile" className={s.userCard} style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}>
+            <NavLink to="/dashboard/profile" className={s.userCard} style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}>
               <div className={s.avatar}>{initials}</div>
               <div className={s.userDetails}>
                 <div className={s.userName}>

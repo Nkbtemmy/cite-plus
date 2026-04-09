@@ -21,8 +21,8 @@ import { authService } from './services/api';
 
 /* ── Route guards ── */
 const ProtectedRoute = ({ adminOnly = false }) => {
-  if (!authService.isAuthenticated()) return <Navigate to="/login" replace />;
-  if (adminOnly && !authService.isAdmin()) return <Navigate to="/" replace />;
+  if (!authService.isAuthenticated()) return <Navigate to="/dashboard/login" replace />;
+  if (adminOnly && !authService.isAdmin()) return <Navigate to="/dashboard" replace />;
   return <Outlet />;
 };
 
@@ -60,14 +60,14 @@ const DashboardLayout = () => {
 /* ── App ── */
 function App() {
   return (
-    <Router basename="/dashboard">
+    <Router>
       <Routes>
         {/* Public */}
         <Route
-          path="/login"
+          path="/dashboard/login"
           element={
             authService.isAuthenticated()
-              ? <Navigate to="/" replace />
+              ? <Navigate to="/dashboard" replace />
               : <Login />
           }
         />
@@ -75,21 +75,21 @@ function App() {
         {/* Protected — single DashboardLayout wraps all pages */}
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
-            <Route index                  element={<DashboardHome />} />
-            <Route path="itineraries"     element={<ItinerariesManagement />} />
-            <Route path="itineraries/new" element={<ItinerariesManagement />} />
-            <Route path="bookings"        element={<BookingsManagement />} />
-            <Route path="profile"         element={<Profile />} />
+            <Route path="/dashboard"                  element={<DashboardHome />} />
+            <Route path="/dashboard/itineraries"     element={<ItinerariesManagement />} />
+            <Route path="/dashboard/itineraries/new" element={<ItinerariesManagement />} />
+            <Route path="/dashboard/bookings"        element={<BookingsManagement />} />
+            <Route path="/dashboard/profile"         element={<Profile />} />
 
             {/* Admin-only nested guard */}
             <Route element={<ProtectedRoute adminOnly />}>
-              <Route path="users" element={<UsersManagement />} />
-              <Route path="applications" element={<PlannerApplicationsManagement />} />
+              <Route path="/dashboard/users" element={<UsersManagement />} />
+              <Route path="/dashboard/applications" element={<PlannerApplicationsManagement />} />
             </Route>
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
 
       <Toaster

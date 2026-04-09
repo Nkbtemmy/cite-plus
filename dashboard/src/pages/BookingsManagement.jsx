@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Search } from 'lucide-react';
-import { adminService } from '../services/api';
+import { adminService, authService, bookingService } from '../services/api';
 import toast from 'react-hot-toast';
 
 const STATUS_MAP = {
@@ -27,10 +27,14 @@ const BookingsManagement = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [updating, setUpdating] = useState(null);
+  const isAdmin = authService.isAdmin();
 
   const fetchBookings = (params = {}) => {
     setLoading(true);
-    adminService.getAllBookings({ ...params, limit: 100 })
+    const fetcher = isAdmin
+      ? adminService.getAllBookings({ ...params, limit: 100 })
+      : bookingService.getMyBookings();
+    fetcher
       .then(res => {
         setBookings(res.data.data || []);
         setTotal(res.data.total || 0);
@@ -66,7 +70,7 @@ const BookingsManagement = () => {
   return (
     <div className="animate-in">
       <div style={{ marginBottom: 24 }}>
-        <h2 style={{ margin: 0 }}>Bookings Management</h2>
+        <h2 style={{ margin: 0 }}>{isAdmin ? 'Bookings Management' : 'My Bookings'}</h2>
         <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '0.9rem' }}>{total} total bookings</p>
       </div>
 
@@ -115,7 +119,7 @@ const BookingsManagement = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 700 }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border-light)', background: 'var(--bg-main)' }}>
-                {['Traveler', 'Itinerary', 'Participants', 'Total Price', 'Status', 'Date', 'Actions'].map(h => (
+                {['Traveler', 'Itinerary', 'Participants', 'Total Price', 'Status', 'Date', ...(isAdmin ? ['Actions'] : [])].map(h => (
                   <th key={h} style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
               </tr>
@@ -144,18 +148,20 @@ const BookingsManagement = () => {
                   <td style={{ padding: '14px 16px', fontSize: '0.83rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                     {new Date(b.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </td>
-                  <td style={{ padding: '14px 16px' }}>
-                    <select
-                      value={b.status}
-                      disabled={updating === b.id}
-                      onChange={(e) => handleStatusChange(b.id, e.target.value)}
-                      style={{ border: '1.5px solid var(--border-light)', borderRadius: 8, padding: '6px 10px', fontSize: '0.83rem', background: 'var(--bg-card)', color: 'var(--text-main)', cursor: 'pointer', fontFamily: 'inherit' }}
-                    >
-                      {Object.keys(STATUS_MAP).map(s => (
-                        <option key={s} value={s}>{STATUS_MAP[s].label}</option>
-                      ))}
-                    </select>
-                  </td>
+                  {isAdmin && (
+                    <td style={{ padding: '14px 16px' }}>
+                      <select
+                        value={b.status}
+                        disabled={updating === b.id}
+                        onChange={(e) => handleStatusChange(b.id, e.target.value)}
+                        style={{ border: '1.5px solid var(--border-light)', borderRadius: 8, padding: '6px 10px', fontSize: '0.83rem', background: 'var(--bg-card)', color: 'var(--text-main)', cursor: 'pointer', fontFamily: 'inherit' }}
+                      >
+                        {Object.keys(STATUS_MAP).map(s => (
+                          <option key={s} value={s}>{STATUS_MAP[s].label}</option>
+                        ))}
+                      </select>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

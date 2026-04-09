@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   CheckCircle, XCircle, Clock, ChevronDown, ChevronUp,
   User, Globe, Briefcase, MapPin, Languages, Star,

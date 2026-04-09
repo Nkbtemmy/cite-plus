@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, Shield, User, Briefcase } from 'lucide-react';
 import { adminService } from '../services/api';
 import toast from 'react-hot-toast';
