@@ -43,7 +43,9 @@ const Login = () => {
     <div style={styles.page}>
       <div style={styles.card}>
         <div style={styles.logoArea}>
-          <div style={styles.logo}>🌍</div>
+          <div style={styles.logo}>
+            <img src={`${import.meta.env.BASE_URL}citeplus.png`} alt="CitePlus" style={styles.logoImg} />
+          </div>
           <h1 style={styles.title}>CitePlus Dashboard</h1>
           <p style={styles.subtitle}>Image Rwanda — Visit Rwanda</p>
         </div>
@@ -125,8 +127,21 @@ const styles = {
     marginBottom: 32,
   },
   logo: {
-    fontSize: 48,
+    width: 72,
+    height: 72,
     marginBottom: 12,
+    borderRadius: 16,
+    background: '#ffffff',
+    boxShadow: '0 6px 20px rgba(18, 166, 166, 0.25)',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoImg: {
+    width: 56,
+    height: 56,
+    objectFit: 'contain',
+    display: 'block',
   },
   title: {
     fontSize: '1.6rem',

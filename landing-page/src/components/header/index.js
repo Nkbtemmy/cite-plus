@@ -26,7 +26,12 @@ function Header() {
 	return (
 		<header class={[style.header, !transparent ? style.scrolled : ''].join(' ')}>
 			<div class={style.headerContainer}>
-				<Link href="/"><h1>CitePlus</h1></Link>
+				<Link href="/" class={style.brand}>
+					<span class={style.brandLogoWrap}>
+						<img src="/assets/citeplus.png" alt="" class={style.brandLogo} />
+					</span>
+					<span class={style.brandWord}>CitePlus</span>
+				</Link>
 
 				<div class={style.navLinks}>
 					<nav>

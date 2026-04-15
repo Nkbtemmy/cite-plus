@@ -63,13 +63,21 @@
 .brandLogo {
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, #12a6a6 0%, #0e8e8e 100%);
+  background: #ffffff;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(18, 166, 166, 0.3);
+  box-shadow: 0 4px 14px rgba(18, 166, 166, 0.25);
+  overflow: hidden;
+}
+
+.brandLogoImg {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
 }
 
 .brandText {

@@ -28,22 +28,48 @@
 		justify-content: space-between;
 		width: inherit;
 		max-width: 1280px;
-		a {
-			h1 {
-				float: left;
-				margin: 0;
-				padding: 0 15px;
-				font-size: 24px;
-				line-height: 56px;
-				font-weight: 900;
-				color: white;
-				transition: color 0.3s ease;
-			}
+		.brand {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 0 15px;
+			height: 56px;
+			text-decoration: none;
+		}
+		.brandLogoWrap {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 42px;
+			height: 42px;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.92);
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+			transition: background 0.3s ease, box-shadow 0.3s ease;
+		}
+		.brandLogo {
+			width: 34px;
+			height: 34px;
+			display: block;
+			object-fit: contain;
+		}
+		.brandWord {
+			font-size: 1.25rem;
+			font-weight: 900;
+			letter-spacing: -0.3px;
+			color: #ffffff;
+			text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+			transition: color 0.3s ease, text-shadow 0.3s ease;
 		}
 	}
 
-	&.scrolled .headerContainer a h1 {
+	&.scrolled .headerContainer .brandLogoWrap {
+		background: transparent;
+		box-shadow: none;
+	}
+	&.scrolled .headerContainer .brandWord {
 		color: var(--primary-green-color);
+		text-shadow: none;
 	}
 
 	&.scrolled .navLinks nav a {

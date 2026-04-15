@@ -11,6 +11,9 @@ const Footer = () => (
         {/* Brand column */}
         <div class={style.brand}>
           <div class={style.brandLogo}>
+            <span class={style.brandLogoTile}>
+              <img src="/assets/citeplus.png" alt="" class={style.brandLogoImg} />
+            </span>
             <span class={style.brandName}>CitePlus</span>
             <span class={style.brandTag}>Rwanda</span>
           </div>

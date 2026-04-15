@@ -72,11 +72,7 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile, onToggleCollapse }) => 
           title={collapsed ? 'Expand sidebar' : undefined}
         >
           <div className={s.brandLogo}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-              stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-            </svg>
+            <img src={`${import.meta.env.BASE_URL}citeplus.png`} alt="CitePlus" className={s.brandLogoImg} />
           </div>
 
           <div className={s.brandText}>
