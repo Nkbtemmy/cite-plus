@@ -18,11 +18,8 @@
   transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.sidebar.collapsed {
-  width: 64px;
-}
+.sidebar.collapsed { width: 64px; }
 
-/* ── Mobile: hidden by default, slides in ── */
 @media (max-width: 768px) {
   .sidebar {
     width: 260px;
@@ -31,22 +28,14 @@
     z-index: 300;
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
   }
-
-  .sidebar.mobileOpen {
-    transform: translateX(0);
-  }
-
-  /* Never collapse on mobile */
-  .sidebar.collapsed {
-    width: 260px;
-  }
+  .sidebar.mobileOpen { transform: translateX(0); }
+  .sidebar.collapsed { width: 260px; }
 }
 
-/* ── Mobile overlay / backdrop ── */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(2px);
   z-index: 299;
   animation: fadeIn 0.2s ease;
@@ -74,13 +63,13 @@
 .brandLogo {
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+  background: linear-gradient(135deg, #12a6a6 0%, #0e8e8e 100%);
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+  box-shadow: 0 4px 14px rgba(18, 166, 166, 0.3);
 }
 
 .brandText {
@@ -106,11 +95,10 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.2px;
-  color: #0ea5e9;
+  color: #12a6a6;
   margin-top: 2px;
 }
 
-/* Desktop collapse button */
 .collapseBtn {
   flex-shrink: 0;
   width: 26px;
@@ -123,35 +111,21 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, transform 0.15s;
+  transition: background 0.15s, color 0.15s;
 }
-
 .collapseBtn:hover {
   background: rgba(255, 255, 255, 0.12);
   color: rgba(255, 255, 255, 0.8);
 }
+.chevronFlipped { transform: rotate(180deg); }
 
-.chevronFlipped {
-  transform: rotate(180deg);
-}
+@media (max-width: 768px) { .collapseBtn { display: none; } }
 
-@media (max-width: 768px) {
-  .collapseBtn { display: none; }
-}
-
-/* Collapsed: hide brand text */
-.collapsed .brandText {
-  opacity: 0;
-  width: 0;
-  pointer-events: none;
-}
-
-.collapsed .collapseBtn {
-  margin-left: auto;
-}
+.collapsed .brandText { opacity: 0; width: 0; pointer-events: none; }
+.collapsed .collapseBtn { margin-left: auto; }
 
 /* ══════════════════════════════════════
-   NAV SCROLL AREA
+   NAV
 ══════════════════════════════════════ */
 .nav {
   flex: 1;
@@ -163,17 +137,10 @@
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.07) transparent;
 }
-
 .nav::-webkit-scrollbar { width: 3px; }
-.nav::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 3px;
-}
+.nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 3px; }
 
-/* ── Nav section ── */
-.navSection {
-  margin-bottom: 4px;
-}
+.navSection { margin-bottom: 4px; }
 
 .sectionLabel {
   display: block;
@@ -187,14 +154,8 @@
   overflow: hidden;
   transition: opacity 0.15s, height 0.2s, padding 0.2s;
 }
-
-/* Collapsed: shrink section label to nothing */
 .collapsed .sectionLabel {
-  opacity: 0;
-  height: 0;
-  padding-top: 4px;
-  padding-bottom: 0;
-  pointer-events: none;
+  opacity: 0; height: 0; padding-top: 4px; padding-bottom: 0; pointer-events: none;
 }
 
 /* ── Nav item ── */
@@ -214,19 +175,16 @@
   position: relative;
   margin-bottom: 1px;
 }
-
 .navItem:hover {
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.82);
 }
 
 .navItem.active {
-  background: rgba(14, 165, 233, 0.14);
-  color: #7dd3fc;
+  background: rgba(18, 166, 166, 0.12);
+  color: #5eead4;
   font-weight: 600;
 }
-
-/* Active left accent bar */
 .navItem.active::before {
   content: '';
   position: absolute;
@@ -235,7 +193,7 @@
   bottom: 7px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #0ea5e9;
+  background: #12a6a6;
 }
 
 .navIcon {
@@ -246,10 +204,7 @@
   flex-shrink: 0;
   color: inherit;
 }
-
-.navItem.active .navIcon {
-  color: #38bdf8;
-}
+.navItem.active .navIcon { color: #2dd4bf; }
 
 .navLabel {
   flex: 1;
@@ -258,21 +213,10 @@
   text-overflow: ellipsis;
 }
 
-/* Collapsed nav item: center icon */
-.collapsed .navItem {
-  padding: 10px 0;
-  justify-content: center;
-  gap: 0;
-}
+/* Collapsed */
+.collapsed .navItem { padding: 10px 0; justify-content: center; gap: 0; }
+.collapsed .navLabel { opacity: 0; width: 0; flex: 0; pointer-events: none; }
 
-.collapsed .navLabel {
-  opacity: 0;
-  width: 0;
-  flex: 0;
-  pointer-events: none;
-}
-
-/* Tooltip on collapsed hover */
 .collapsed .navItem:hover::after {
   content: attr(data-label);
   position: absolute;
@@ -292,14 +236,9 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* On mobile, never use collapsed layout */
 @media (max-width: 768px) {
   .collapsed .brandText  { opacity: 1; width: auto; pointer-events: auto; }
-  .collapsed .sectionLabel {
-    opacity: 1; height: auto;
-    padding: 10px 12px 4px;
-    pointer-events: auto;
-  }
+  .collapsed .sectionLabel { opacity: 1; height: auto; padding: 10px 12px 4px; pointer-events: auto; }
   .collapsed .navItem    { padding: 9px 12px; justify-content: flex-start; gap: 11px; }
   .collapsed .navLabel   { opacity: 1; width: auto; flex: 1; pointer-events: auto; }
   .collapsed .navItem:hover::after { display: none; }
@@ -333,7 +272,7 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+  background: linear-gradient(135deg, #12a6a6 0%, #0e8e8e 100%);
   color: white;
   font-size: 0.72rem;
   font-weight: 700;
@@ -362,16 +301,12 @@
 
 .userRole {
   font-size: 0.63rem;
-  color: #38bdf8;
+  color: #2dd4bf;
   font-weight: 600;
   text-transform: capitalize;
 }
 
-.collapsed .userDetails {
-  opacity: 0;
-  width: 0;
-  pointer-events: none;
-}
+.collapsed .userDetails { opacity: 0; width: 0; pointer-events: none; }
 
 .logoutBtn {
   width: 100%;
@@ -391,23 +326,11 @@
   white-space: nowrap;
   overflow: hidden;
 }
-
 .logoutBtn:hover {
   background: rgba(239, 68, 68, 0.1);
   color: #fca5a5;
 }
 
-.logoutLabel {
-  transition: opacity 0.15s;
-}
-
-.collapsed .logoutBtn {
-  justify-content: center;
-  padding: 8px 0;
-}
-
-.collapsed .logoutLabel {
-  opacity: 0;
-  width: 0;
-  pointer-events: none;
-}
+.logoutLabel { transition: opacity 0.15s; }
+.collapsed .logoutBtn { justify-content: center; padding: 8px 0; }
+.collapsed .logoutLabel { opacity: 0; width: 0; pointer-events: none; }

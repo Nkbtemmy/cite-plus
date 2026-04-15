@@ -38,7 +38,9 @@ const Register = () => {
     setLoading(true);
     try {
       await signup(form.firstName, form.lastName, form.email, form.password, form.phone);
-      route('/');
+      const redirectTo = localStorage.getItem('citeplus_redirect') || '/';
+      localStorage.removeItem('citeplus_redirect');
+      route(redirectTo);
     } catch (err) {
       const details = err.response?.data?.details;
       setError(details ? details.join('. ') : (err.response?.data?.error || 'Failed to create account.'));

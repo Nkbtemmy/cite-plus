@@ -4,9 +4,9 @@ import { adminService } from '../services/api';
 import toast from 'react-hot-toast';
 
 const ROLE_CONFIG = {
-  ADMIN: { color: '#7c3aed', label: 'Admin', icon: <Shield size={14} /> },
-  PLANNER: { color: '#0ea5e9', label: 'Planner', icon: <Briefcase size={14} /> },
-  USER: { color: '#6b7280', label: 'User', icon: <User size={14} /> },
+  ADMIN: { color: '#6b4c8e', bg: '#f3eef8', border: '#d8cce8', label: 'Admin', icon: <Shield size={14} /> },
+  PLANNER: { color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb', label: 'Planner', icon: <Briefcase size={14} /> },
+  USER: { color: '#6f6f6f', bg: '#f4f4f4', border: '#ddd', label: 'User', icon: <User size={14} /> },
 };
 
 const RoleBadge = ({ role }) => {
@@ -14,8 +14,8 @@ const RoleBadge = ({ role }) => {
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 4,
-      background: `${cfg.color}20`, color: cfg.color,
-      padding: '4px 10px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 600,
+      background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}`,
+      padding: '3px 10px', borderRadius: 4, fontSize: '0.73rem', fontWeight: 700, letterSpacing: '0.3px',
     }}>
       {cfg.icon} {cfg.label}
     </span>
@@ -168,7 +168,9 @@ const UsersManagement = () => {
                   <td style={{ padding: '14px 16px' }}>
                     <button
                       onClick={() => handleDelete(u.id, `${u.firstName} ${u.lastName}`)}
-                      style={{ background: '#fee2e2', color: '#dc2626', border: 'none', borderRadius: 8, padding: '6px 12px', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
+                      style={{ background: 'transparent', color: '#9a3c3c', border: '1px solid #f0c4c4', borderRadius: 6, padding: '5px 12px', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.15s' }}
+                      onMouseEnter={e => e.currentTarget.style.background = '#fdf0f0'}
+                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                     >
                       Delete
                     </button>

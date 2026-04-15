@@ -20,7 +20,10 @@ const Login = () => {
 
     try {
       await login(email, password);
-      route('/');
+      // Redirect to the page the user was trying to access, or home
+      const redirectTo = localStorage.getItem('citeplus_redirect') || '/';
+      localStorage.removeItem('citeplus_redirect');
+      route(redirectTo);
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to log in. Please check your credentials.');
     } finally {

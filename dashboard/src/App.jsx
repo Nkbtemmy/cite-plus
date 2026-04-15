@@ -5,6 +5,7 @@ import {
   Route,
   Navigate,
   Outlet,
+  useLocation,
 } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
@@ -21,7 +22,10 @@ import { authService } from './services/api';
 
 /* ── Route guards ── */
 const ProtectedRoute = ({ adminOnly = false }) => {
-  if (!authService.isAuthenticated()) return <Navigate to="/dashboard/login" replace />;
+  const location = useLocation();
+  if (!authService.isAuthenticated()) {
+    return <Navigate to={`/dashboard/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
+  }
   if (adminOnly && !authService.isAdmin()) return <Navigate to="/dashboard" replace />;
   return <Outlet />;
 };

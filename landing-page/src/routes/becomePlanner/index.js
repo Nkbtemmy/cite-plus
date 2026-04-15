@@ -71,7 +71,7 @@ const BecomePlanner = () => {
 
   const handleSubmit = async e => {
     e.preventDefault();
-    if (!isAuthenticated) { route('/login'); return; }
+    if (!isAuthenticated) { localStorage.setItem('citeplus_redirect', '/become-planner'); route('/login'); return; }
     setError('');
     setLoading(true);
     try {
@@ -151,8 +151,8 @@ const BecomePlanner = () => {
         {!isAuthenticated && (
           <div class={style.authNotice}>
             You need to{' '}
-            <a onClick={() => route('/login')}>sign in</a> or{' '}
-            <a onClick={() => route('/register')}>create an account</a>{' '}
+            <a onClick={() => { localStorage.setItem('citeplus_redirect', '/become-planner'); route('/login'); }}>sign in</a> or{' '}
+            <a onClick={() => { localStorage.setItem('citeplus_redirect', '/become-planner'); route('/register'); }}>create an account</a>{' '}
             to submit an application.
           </div>
         )}

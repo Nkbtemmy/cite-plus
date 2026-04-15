@@ -21,7 +21,7 @@ const PAGE_MAP = {
   '/dashboard/profile':         { title: 'Profile',      sub: 'Your account settings' },
 };
 
-export default function Navbar({ onMobileMenuClick }) {
+export default function Navbar({ onMobileMenuClick, onToggleCollapse }) {
   const location   = useLocation();
   const navigate   = useNavigate();
   const [user, setUser]         = useState(null);
@@ -55,7 +55,14 @@ export default function Navbar({ onMobileMenuClick }) {
       <div className={s.left}>
         <button
           className={s.menuBtn}
-          onClick={onMobileMenuClick}
+          onClick={() => {
+            // Mobile: open/close slide-in drawer. Desktop: collapse/expand sidebar.
+            if (window.innerWidth <= 768) {
+              onMobileMenuClick();
+            } else {
+              onToggleCollapse();
+            }
+          }}
           aria-label="Toggle navigation"
         >
           <Menu size={20} strokeWidth={1.8} />

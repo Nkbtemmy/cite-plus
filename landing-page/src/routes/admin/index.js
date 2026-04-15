@@ -8,6 +8,7 @@ const Admin = () => {
 
     useEffect(() => {
         if (!currentUser) {
+            localStorage.setItem('citeplus_redirect', '/admin');
             route('/login')
         } else if (!isAdmin) {
             route('/')

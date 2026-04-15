@@ -4,18 +4,18 @@ import { adminService, authService, bookingService } from '../services/api';
 import toast from 'react-hot-toast';
 
 const STATUS_MAP = {
-  PENDING: { color: '#f59e0b', label: 'Pending' },
-  CONFIRMED: { color: '#22c55e', label: 'Confirmed' },
-  CANCELLED: { color: '#ef4444', label: 'Cancelled' },
-  COMPLETED: { color: '#3b82f6', label: 'Completed' },
+  PENDING:   { color: '#8a7344', bg: '#fdf6e8', border: '#f0dfb4', label: 'Pending' },
+  CONFIRMED: { color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb', label: 'Confirmed' },
+  CANCELLED: { color: '#9a3c3c', bg: '#fdf0f0', border: '#f0c4c4', label: 'Cancelled' },
+  COMPLETED: { color: '#4a6078', bg: '#eef2f7', border: '#cdd7e1', label: 'Completed' },
 };
 
 const StatusBadge = ({ status }) => {
-  const s = STATUS_MAP[status] || { color: '#6b7280', label: status };
+  const s = STATUS_MAP[status] || { color: '#6f6f6f', bg: '#f4f4f4', border: '#ddd', label: status };
   return (
     <span style={{
-      background: `${s.color}20`, color: s.color,
-      padding: '4px 12px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 600,
+      background: s.bg, color: s.color, border: `1px solid ${s.border}`,
+      padding: '3px 11px', borderRadius: 4, fontSize: '0.73rem', fontWeight: 700, letterSpacing: '0.3px',
     }}>{s.label}</span>
   );
 };

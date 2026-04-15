@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { authService } from '../services/api';
 
 const Login = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTo = searchParams.get('redirect') || '/dashboard';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -29,7 +31,7 @@ const Login = () => {
         return;
       }
 
-      navigate('/dashboard', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed. Please check your credentials.');
     } finally {
@@ -104,7 +106,7 @@ const Login = () => {
 const styles = {
   page: {
     minHeight: '100vh',
-    background: 'linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)',
+    background: 'linear-gradient(135deg, #12a6a6 0%, #0e8e8e 100%)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -162,10 +164,10 @@ const styles = {
     fontFamily: 'inherit',
   },
   button: {
-    background: 'linear-gradient(135deg, #0ea5e9, #0369a1)',
+    background: '#12a6a6',
     color: 'white',
     border: 'none',
-    borderRadius: 10,
+    borderRadius: 8,
     padding: '14px',
     fontSize: '1rem',
     fontWeight: 600,

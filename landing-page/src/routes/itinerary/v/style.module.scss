@@ -8,6 +8,10 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
+
+  @media (max-width: 600px) {
+    padding: 12px;
+  }
 }
 
 .navigationContainer {
@@ -36,7 +40,8 @@
 
 .heroImage {
   position: relative;
-  height: 400px;
+  aspect-ratio: 16 / 7;
+  max-height: 460px;
   border-radius: 20px;
   overflow: hidden;
   margin-bottom: 28px;
@@ -45,6 +50,11 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  @media (max-width: 600px) {
+    border-radius: 12px;
+    aspect-ratio: 16 / 9;
   }
 }
 
@@ -76,6 +86,10 @@
     color: #0f172a;
     margin: 0 0 10px;
     line-height: 1.2;
+
+    @media (max-width: 600px) {
+      font-size: 1.4rem;
+    }
   }
 }
 
@@ -309,6 +323,10 @@
   font-size: 1.8rem;
   font-weight: 800;
   color: #0f172a;
+
+  @media (max-width: 600px) {
+    font-size: 1.4rem;
+  }
 }
 
 .priceLabel {
@@ -443,6 +461,17 @@
 
   h4 { margin: 0 0 8px; color: #16a34a; }
   p { margin: 0; color: #4b5563; font-size: 0.9rem; }
+}
+
+.expiredMsg {
+  text-align: center;
+  padding: 20px;
+  background: #fef3c7;
+  border-radius: 12px;
+  border: 1px solid #fde68a;
+
+  h4 { margin: 0 0 8px; color: #b45309; }
+  p { margin: 0; color: #78350f; font-size: 0.9rem; }
 }
 
 .errorMsg {

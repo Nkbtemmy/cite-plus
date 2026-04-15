@@ -12,6 +12,24 @@
 		align-items: center;
 		overflow: hidden;
 
+		.heroZigzag {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			width: 100%;
+			height: 60px;
+			z-index: 3;
+			pointer-events: none;
+			overflow: hidden;
+			background-color: #ffffff;
+			background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='140' viewBox='0 0 800 140'><rect width='800' height='140' fill='%23ffffff'/><g stroke='%23111' stroke-width='14' fill='none' stroke-linejoin='miter'><path d='M0,20 L80,120 L160,20 L240,120 L320,20 L400,120 L480,20 L560,120 L640,20 L720,120 L800,20'/><path d='M0,50 L80,150 L160,50 L240,150 L320,50 L400,150 L480,50 L560,150 L640,50 L720,150 L800,50'/><path d='M0,80 L80,180 L160,80 L240,180 L320,80 L400,180 L480,80 L560,180 L640,80 L720,180 L800,80'/><path d='M0,110 L80,210 L160,110 L240,210 L320,110 L400,210 L480,110 L560,210 L640,110 L720,210 L800,110'/></g></svg>");
+			background-repeat: repeat-x;
+			background-position: left bottom;
+			background-size: 343px 60px;
+			box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+		}
+
 		.artwork {
 			position: absolute;
 			inset: 0;
@@ -29,10 +47,11 @@
 			display: flex;
 			flex-direction: column;
 			justify-content: center;
-			padding-left: 60px;
-			padding-top: 56px; // offset fixed header
-			position: relative;
+			max-width: 1280px;
 			width: 100%;
+			margin: 0 auto;
+			padding: 56px 20px 0; // top offsets fixed header, sides match other sections
+			position: relative;
 			height: 100%;
 			color: white;
 			h1 {
@@ -199,100 +218,7 @@
 			}
 		}
 	}
-	// Others experiences
-	.testimonialSection {
-		display: flex;
-		flex-direction: column;
-		position: relative;
-		width: 100%;
-		min-height: 600px;
-		align-items: center;
-		justify-content: center;
-		padding-left: 20px;
-		div {
-			width: inherit;
-			max-width: 1280px;
-
-			h2 {
-				display: flex;
-				align-self: flex-start;
-			}
-			.testimonialContainer {
-				display: flex;
-				flex-direction: row;
-				align-items: center;
-				justify-content: space-between;
-				height: auto;
-				width: inherit;
-				margin-top: 40px;
-				// overflow-x: scroll;
-				// scroll-behavior: smooth;
-				// scrollbar-width: 0px;
-				// overflow-x: scroll;
-
-				.cardBox {
-					width: auto;
-					height: auto;
-					margin: 0px 10px 0px 0px;
-					// .testimonialCardBack {
-					// 	position: absolute;
-					// 	background-color: var(--secondary-lightgrey-color);
-					// 	width: inherit;
-					// 	height: inherit;
-					// 	// transform: rotate(-5deg);
-					// 	border-radius: 10px;
-					// }
-					.testimonialCard {
-						position: relative;
-						display: flex;
-						flex-direction: column;
-						align-items: center;
-						justify-content: center;
-						border-radius: 10px;
-						text-align: center;
-						// background-color: var(--primary-black-color);
-						background-color: #ecf5ff;
-						// color: var(--primary-white-color);
-						color: #1a252f;
-						border: 2px solid #d5e6f7;
-						width: inherit;
-						height: inherit;
-						padding-top: 50px;
-						.quote {
-							position: relative;
-							h1 {
-								position: relative;
-								display: flex;
-								align-self: flex-start;
-								font-size: 120px;
-								line-height: 10px;
-								margin: auto;
-								color: #b4d2f0;
-							}
-						}
-						img {
-							width: 50px;
-							height: 50px;
-							border-radius: 100%;
-						}
-						p {
-							// font-size: var(--body-text-size);
-							font-size: 14px;
-							position: relative;
-							top: -10px;
-							padding: 10px 10px;
-						}
-						h4 {
-							font-size: 12px;
-							font-family: inherit;
-							font-weight: bold;
-							margin-bottom: 30px;
-						}
-					}
-				}
-			}
-		}
-	}
+	// (old testimonial section removed — replaced by .tSection below)
 
 	// Pitching section
 	.pitchSection {
@@ -594,22 +520,159 @@
 		font-size: 0.95rem;
 		&:hover { background: var(--primary-green-color); color: white; }
 	}
-	// Testimonials additions
-	.testimonialRating { font-size: 1rem; margin: 8px 0; }
-	.testimonialAvatar {
-		width: 50px;
-		height: 50px;
-		border-radius: 50%;
-		background: linear-gradient(135deg, #0ea5e9, #0369a1);
+	// ── Testimonials (new) ──
+	.tSection {
+		padding: 64px 20px;
+		background: #fafafa;
+	}
+
+	.tInner {
+		max-width: 1100px;
+		margin: 0 auto;
+	}
+
+	.tHeader {
+		margin-bottom: 40px;
+
+		h2 {
+			font-size: clamp(1.6rem, 3vw, 2.2rem);
+			font-weight: 800;
+			color: #433f3f;
+			margin: 0;
+			line-height: 1.2;
+
+			em {
+				font-style: normal;
+				color: #12a6a6;
+			}
+		}
+	}
+
+	.tTag {
+		display: inline-block;
+		font-size: 0.72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 1.5px;
+		color: #12a6a6;
+		margin-bottom: 10px;
+	}
+
+	.tGrid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 20px;
+
+		@media (max-width: 800px) {
+			grid-template-columns: 1fr;
+			gap: 16px;
+		}
+	}
+
+	.tCard {
+		background: white;
+		border: 1.5px solid #e9eef1;
+		border-radius: 12px;
+		padding: 28px 24px 24px;
+		cursor: pointer;
+		transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+		display: flex;
+		flex-direction: column;
+
+		&:hover {
+			border-color: #ccc;
+			box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+		}
+	}
+
+	.tCardActive {
+		border-color: #12a6a6;
+		box-shadow: 0 6px 24px rgba(18, 166, 166, 0.10);
+		transform: translateY(-2px);
+	}
+
+	.tCardQuote {
+		color: #e9eef1;
+		margin-bottom: 14px;
+		line-height: 1;
+
+		.tCardActive & {
+			color: #b2dfdb;
+		}
+	}
+
+	.tCardText {
+		font-size: 0.92rem;
+		line-height: 1.7;
+		color: #6f6f6f;
+		margin: 0;
+		flex: 1;
+
+		.tCardActive & {
+			color: #433f3f;
+		}
+	}
+
+	.tCardFooter {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 20px;
+		padding-top: 16px;
+		border-top: 1px solid #f0f0f0;
+	}
+
+	.tAvatar {
+		width: 40px;
+		height: 40px;
+		border-radius: 10px;
 		color: white;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		font-weight: 700;
-		font-size: 0.85rem;
-		margin: 10px auto;
+		font-size: 0.78rem;
+		flex-shrink: 0;
 	}
-	.testimonialCountry { font-size: 0.78rem; color: #94a3b8; }
+
+	.tCardMeta {
+		strong {
+			display: block;
+			font-size: 0.88rem;
+			font-weight: 700;
+			color: #433f3f;
+			line-height: 1.3;
+		}
+		span {
+			font-size: 0.75rem;
+			color: #9a9a9a;
+		}
+	}
+
+	.tDots {
+		display: flex;
+		justify-content: center;
+		gap: 8px;
+		margin-top: 32px;
+	}
+
+	.tDot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #ddd;
+		border: none;
+		cursor: pointer;
+		transition: background 0.2s, transform 0.2s;
+		padding: 0;
+
+		&:hover { background: #bbb; }
+	}
+
+	.tDotActive {
+		background: #12a6a6;
+		transform: scale(1.3);
+	}
 	// Pitching additions
 	.pitchTag {
 		display: inline-block;

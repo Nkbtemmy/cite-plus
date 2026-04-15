@@ -100,10 +100,16 @@ class ItineraryController {
 
   static async getPublic(req, res) {
     try {
-      const { page = 1, limit = 20, location, difficulty } = req.query;
+      const { page = 1, limit = 20, location, difficulty, includeExpired } = req.query;
       const skip = (parseInt(page) - 1) * parseInt(limit);
 
       const where = { status: 'PUBLISHED' };
+
+      // Hide expired itineraries by default (endDate in the past)
+      if (includeExpired !== 'true') {
+        where.endDate = { gte: new Date() };
+      }
+
       if (location) {
         where.location = { contains: location, mode: 'insensitive' };
       }
@@ -195,7 +201,8 @@ class ItineraryController {
         data: { viewCount: { increment: 1 } },
       }).catch(() => {});
 
-      return res.status(200).json({ data: itinerary });
+      const isExpired = new Date(itinerary.endDate) < new Date();
+      return res.status(200).json({ data: { ...itinerary, isExpired } });
     } catch (error) {
       return res.status(500).json({ error: 'Internal server error.' });
     }

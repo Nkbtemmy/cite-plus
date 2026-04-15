@@ -28,6 +28,7 @@ const CreateItinerary = () => {
     const [success, setSuccess] = useState(false);
 
     if (!currentUser) {
+        localStorage.setItem('citeplus_redirect', '/create');
         route('/login');
         return null;
     }

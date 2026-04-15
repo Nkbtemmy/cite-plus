@@ -55,6 +55,7 @@ function ViewItinerary({ id }) {
 
   const handleBook = async () => {
     if (!isAuthenticated) {
+      localStorage.setItem('citeplus_redirect', window.location.pathname);
       route('/login');
       return;
     }
@@ -269,7 +270,15 @@ function ViewItinerary({ id }) {
                   </div>
                 )}
 
-                {!bookingSuccess ? (
+                {itinerary.isExpired ? (
+                  <div class={style.expiredMsg}>
+                    <h4>This itinerary has ended</h4>
+                    <p>The dates for this experience have passed. Browse other available itineraries.</p>
+                    <a href="/itinerary" class={style.bookBtn} style={{ display: 'block', textAlign: 'center', textDecoration: 'none', marginTop: 10 }}>
+                      Browse Itineraries
+                    </a>
+                  </div>
+                ) : !bookingSuccess ? (
                   <>
                     <div class={style.participantSelector}>
                       <label>Participants</label>
@@ -296,7 +305,7 @@ function ViewItinerary({ id }) {
                   </>
                 ) : (
                   <div class={style.successMsg}>
-                    <h4>🎉 Booking Request Sent!</h4>
+                    <h4>Booking Request Sent!</h4>
                     <p>Your booking is pending confirmation. We'll be in touch soon.</p>
                   </div>
                 )}

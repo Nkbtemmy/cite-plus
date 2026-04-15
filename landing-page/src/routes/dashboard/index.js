@@ -12,7 +12,7 @@ const Dashboard = (props) => {
     const { currentUser } = useAuth();
     useEffect(() => {
 
-        if (!currentUser) route("/login")
+        if (!currentUser) { localStorage.setItem('citeplus_redirect', window.location.pathname); route("/login"); }
         // console.log(currentUser)
         return () => {
             console.log("")

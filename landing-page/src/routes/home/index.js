@@ -53,6 +53,7 @@ const Home = () => {
             </div>
           </div>
         </div>
+        <div class={style.heroZigzag} aria-hidden="true" />
       </section>
 
       <Explore />

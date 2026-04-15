@@ -65,7 +65,12 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile, onToggleCollapse }) => 
 
       <aside className={sidebarClass}>
         {/* ── Brand ── */}
-        <div className={s.brand}>
+        <div
+          className={s.brand}
+          onClick={collapsed ? onToggleCollapse : undefined}
+          style={collapsed ? { cursor: 'pointer' } : undefined}
+          title={collapsed ? 'Expand sidebar' : undefined}
+        >
           <div className={s.brandLogo}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
               stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -79,17 +84,16 @@ const Sidebar = ({ collapsed, mobileOpen, onCloseMobile, onToggleCollapse }) => 
             <span className={s.brandTagline}>Visit Rwanda</span>
           </div>
 
-          {/* Desktop collapse button */}
-          <button
-            className={s.collapseBtn}
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            <ChevronLeft
-              size={15}
-              className={collapsed ? s.chevronFlipped : ''}
-            />
-          </button>
+          {/* Desktop collapse button — hidden when collapsed (brand area expands instead) */}
+          {!collapsed && (
+            <button
+              className={s.collapseBtn}
+              onClick={onToggleCollapse}
+              aria-label="Collapse sidebar"
+            >
+              <ChevronLeft size={15} />
+            </button>
+          )}
         </div>
 
         {/* ── Navigation ── */}

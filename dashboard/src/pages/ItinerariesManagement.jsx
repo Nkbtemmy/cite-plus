@@ -3,20 +3,49 @@ import { Plus, Edit2, Trash2, CheckCircle, Archive, Search, Upload, X } from 'lu
 import { adminService, authService, itineraryService } from '../services/api';
 import toast from 'react-hot-toast';
 
-const STATUS_COLORS = {
-  PUBLISHED: '#22c55e',
-  DRAFT: '#f59e0b',
-  ARCHIVED: '#6b7280',
-  CANCELLED: '#ef4444',
+const STATUS_STYLE = {
+  PUBLISHED: { color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb' },
+  DRAFT:     { color: '#8a7344', bg: '#fdf6e8', border: '#f0dfb4' },
+  ARCHIVED:  { color: '#6f6f6f', bg: '#f4f4f4', border: '#ddd' },
+  CANCELLED: { color: '#9a3c3c', bg: '#fdf0f0', border: '#f0c4c4' },
 };
 
-const Badge = ({ status }) => (
-  <span style={{
-    background: `${STATUS_COLORS[status] || '#6b7280'}20`,
-    color: STATUS_COLORS[status] || '#6b7280',
-    padding: '3px 12px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 600,
-  }}>{status}</span>
-);
+const Badge = ({ status }) => {
+  const s = STATUS_STYLE[status] || STATUS_STYLE.ARCHIVED;
+  return (
+    <span style={{
+      background: s.bg, color: s.color, border: `1px solid ${s.border}`,
+      padding: '3px 11px', borderRadius: 4, fontSize: '0.73rem', fontWeight: 700,
+      letterSpacing: '0.3px',
+    }}>{status}</span>
+  );
+};
+
+const ActionBtn = ({ onClick, label, icon, variant = 'default', title }) => {
+  const variants = {
+    default:  { color: '#433f3f', bg: 'transparent', border: '#ddd', hoverBg: '#f4f4f4' },
+    primary:  { color: '#0e8e8e', bg: 'transparent', border: '#b2dfdb', hoverBg: '#e6f7f7' },
+    danger:   { color: '#9a3c3c', bg: 'transparent', border: '#f0c4c4', hoverBg: '#fdf0f0' },
+  };
+  const v = variants[variant] || variants.default;
+  return (
+    <button
+      onClick={onClick}
+      title={title || label}
+      style={{
+        background: v.bg, color: v.color, border: `1px solid ${v.border}`,
+        borderRadius: 6, padding: label ? '6px 12px' : '6px 8px', cursor: 'pointer',
+        display: 'flex', alignItems: 'center', gap: 4,
+        fontSize: '0.8rem', fontWeight: 600, fontFamily: 'inherit',
+        transition: 'background 0.15s',
+      }}
+      onMouseEnter={e => e.currentTarget.style.background = v.hoverBg}
+      onMouseLeave={e => e.currentTarget.style.background = v.bg}
+    >
+      {icon}{label}
+    </button>
+  );
+};
 
 /* ═══════════════════════════════════════
    ACTIVITY CATEGORY COLORS
@@ -80,7 +109,7 @@ const TagInput = ({ tags, onChange, placeholder, categorize }) => {
     onClick={(e) => e.currentTarget.querySelector('input')?.focus()}
     >
       {tags.map((tag, i) => {
-        const cat = categorize ? categorizeActivity(tag) : { color: '#0ea5e9', bg: '#e0f2fe' };
+        const cat = categorize ? categorizeActivity(tag) : { color: '#12a6a6', bg: '#e6f7f7' };
         return (
           <span key={i} style={{
             background: cat.bg, color: cat.color, padding: '3px 8px 3px 10px',
@@ -179,19 +208,19 @@ const ImageUpload = ({ value, onChange }) => {
           onDrop={handleDrop}
           onClick={() => fileRef.current?.click()}
           style={{
-            border: `2px dashed ${dragging ? '#0ea5e9' : '#e2e8f0'}`,
+            border: `2px dashed ${dragging ? '#12a6a6' : '#e2e8f0'}`,
             borderRadius: 12, padding: '32px 20px', textAlign: 'center',
             cursor: 'pointer', background: dragging ? '#f0f9ff' : '#fafbfc',
             transition: 'all 0.2s',
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 48, height: 48, borderRadius: 12, background: '#e0f2fe', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Upload size={22} color="#0ea5e9" />
+            <div style={{ width: 48, height: 48, borderRadius: 12, background: '#e6f7f7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Upload size={22} color="#12a6a6" />
             </div>
             <div>
               <p style={{ margin: 0, fontWeight: 600, fontSize: '0.9rem', color: '#0f172a' }}>
-                Drop an image here or <span style={{ color: '#0ea5e9' }}>browse</span>
+                Drop an image here or <span style={{ color: '#12a6a6' }}>browse</span>
               </p>
               <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#94a3b8' }}>
                 PNG, JPG up to 5 MB
@@ -214,9 +243,17 @@ const ImageUpload = ({ value, onChange }) => {
 /* ═══════════════════════════════════════
    ITINERARY FORM
 ═══════════════════════════════════════ */
+const today = new Date().toISOString().split('T')[0];
+
+const calcDuration = (start, end) => {
+  if (!start || !end) return 1;
+  const d = Math.ceil((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24));
+  return d > 0 ? d : 1;
+};
+
 const ItineraryForm = ({ initial, onSave, onCancel }) => {
   const [form, setForm] = useState(initial || {
-    title: '', description: '', shortDescription: '', location: '', duration: 1,
+    title: '', description: '', shortDescription: '', location: '',
     startDate: '', endDate: '', maxParticipants: 10, price: '',
     currency: 'USD', difficulty: 'MODERATE',
     highlights: [], activities: [], inclusions: [], exclusions: [],
@@ -226,12 +263,23 @@ const ItineraryForm = ({ initial, onSave, onCancel }) => {
     imageUrl: '', season: '',
   });
 
+  const duration = calcDuration(form.startDate, form.endDate);
+
   const handle = (field) => (e) => setForm(f => ({ ...f, [field]: e.target.value }));
   const handleArray = (field) => (value) => setForm(f => ({ ...f, [field]: value }));
 
+  const handleStartDate = (e) => {
+    const start = e.target.value;
+    setForm(f => {
+      // If end date is before new start, push it forward
+      const end = f.endDate && f.endDate < start ? start : f.endDate;
+      return { ...f, startDate: start, endDate: end };
+    });
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave({ ...form });
+    onSave({ ...form, duration });
   };
 
   const fieldStyle = { width: '100%', border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '10px 12px', fontSize: '0.9rem', fontFamily: 'inherit', boxSizing: 'border-box' };
@@ -273,21 +321,29 @@ const ItineraryForm = ({ initial, onSave, onCancel }) => {
           </select>
         </div>
         <div>
-          <label style={labelStyle}>Duration (days) *</label>
-          <input required type="number" min="1" style={fieldStyle} value={form.duration} onChange={handle('duration')} />
-        </div>
-        <div>
           <label style={labelStyle}>Max Participants</label>
           <input type="number" min="1" style={fieldStyle} value={form.maxParticipants} onChange={handle('maxParticipants')} />
         </div>
         <div>
           <label style={labelStyle}>Start Date *</label>
-          <input required type="date" style={fieldStyle} value={form.startDate} onChange={handle('startDate')} />
+          <input required type="date" min={today} style={fieldStyle} value={form.startDate} onChange={handleStartDate} />
         </div>
         <div>
           <label style={labelStyle}>End Date *</label>
-          <input required type="date" style={fieldStyle} value={form.endDate} onChange={handle('endDate')} />
+          <input required type="date" min={form.startDate || today} style={fieldStyle} value={form.endDate} onChange={handle('endDate')} />
         </div>
+        {form.startDate && form.endDate && (
+          <div style={{ gridColumn: '1/-1' }}>
+            <div style={{
+              background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 10,
+              padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 8,
+              fontSize: '0.88rem', color: '#0e8e8e',
+            }}>
+              <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>{duration}</span>
+              <span>{duration === 1 ? 'day' : 'days'} — {new Date(form.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} to {new Date(form.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+            </div>
+          </div>
+        )}
         <div>
           <label style={labelStyle}>Price (per person) *</label>
           <input required type="number" min="0" step="0.01" style={fieldStyle} value={form.price} onChange={handle('price')} placeholder="0.00" />
@@ -563,24 +619,21 @@ const ItinerariesManagement = () => {
                   By {it.planner?.firstName} {it.planner?.lastName} · {it._count?.bookings || 0} bookings
                 </div>
               </div>
-              <Badge status={it.status} />
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={() => openEdit(it)} title="Edit" style={{ background: '#e0f2fe', color: '#0369a1', border: 'none', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <Edit2 size={16} /> Edit
-                </button>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <Badge status={it.status} />
+                {new Date(it.endDate) < new Date() && (
+                  <span style={{ background: '#fdf6e8', color: '#8a7344', padding: '3px 11px', borderRadius: 4, fontSize: '0.73rem', fontWeight: 700, border: '1px solid #f0dfb4', letterSpacing: '0.3px' }}>EXPIRED</span>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <ActionBtn onClick={() => openEdit(it)} label="Edit" icon={<Edit2 size={14} />} />
                 {isAdmin && it.status !== 'PUBLISHED' && (
-                  <button onClick={() => handlePublish(it.id)} title="Publish" style={{ background: '#dcfce7', color: '#16a34a', border: 'none', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <CheckCircle size={16} /> Publish
-                  </button>
+                  <ActionBtn onClick={() => handlePublish(it.id)} label="Publish" icon={<CheckCircle size={14} />} variant="primary" />
                 )}
                 {isAdmin && it.status === 'PUBLISHED' && (
-                  <button onClick={() => handleArchive(it.id)} title="Archive" style={{ background: '#f3f4f6', color: '#6b7280', border: 'none', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <Archive size={16} /> Archive
-                  </button>
+                  <ActionBtn onClick={() => handleArchive(it.id)} label="Archive" icon={<Archive size={14} />} />
                 )}
-                <button onClick={() => handleDelete(it.id)} title="Delete" style={{ background: '#fee2e2', color: '#dc2626', border: 'none', borderRadius: 8, padding: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-                  <Trash2 size={16} />
-                </button>
+                <ActionBtn onClick={() => handleDelete(it.id)} icon={<Trash2 size={14} />} variant="danger" title="Delete" />
               </div>
             </div>
           ))}

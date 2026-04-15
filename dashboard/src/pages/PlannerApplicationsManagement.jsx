@@ -9,9 +9,9 @@ import { adminService } from '../services/api';
 
 /* ── Helpers ── */
 const STATUS_CFG = {
-  PENDING:  { label: 'Pending',  color: '#f59e0b', bg: '#fef9c3', Icon: Clock },
-  APPROVED: { label: 'Approved', color: '#22c55e', bg: '#dcfce7', Icon: CheckCircle },
-  REJECTED: { label: 'Rejected', color: '#ef4444', bg: '#fee2e2', Icon: XCircle },
+  PENDING:  { label: 'Pending',  color: '#8a7344', bg: '#fdf6e8', border: '#f0dfb4', Icon: Clock },
+  APPROVED: { label: 'Approved', color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb', Icon: CheckCircle },
+  REJECTED: { label: 'Rejected', color: '#9a3c3c', bg: '#fdf0f0', border: '#f0c4c4', Icon: XCircle },
 };
 
 const StatusBadge = ({ status }) => {
@@ -19,9 +19,9 @@ const StatusBadge = ({ status }) => {
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 5,
-      padding: '3px 10px', borderRadius: 20,
-      background: cfg.bg, color: cfg.color,
-      fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase',
+      padding: '3px 10px', borderRadius: 4,
+      background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}`,
+      fontSize: '0.73rem', fontWeight: 700, letterSpacing: '0.3px',
     }}>
       <cfg.Icon size={11} /> {cfg.label}
     </span>
@@ -31,7 +31,7 @@ const StatusBadge = ({ status }) => {
 const InfoBlock = ({ icon, label, children }) => (
   <div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 5 }}>
-      {icon && <span style={{ color: '#0ea5e9' }}>{icon}</span>}
+      {icon && <span style={{ color: '#12a6a6' }}>{icon}</span>}
       <span style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: '#94a3b8' }}>
         {label}
       </span>
@@ -90,7 +90,7 @@ const AppRow = ({ app, onApprove, onReject }) => {
       >
         <div style={{
           width: 40, height: 40, borderRadius: 10, flexShrink: 0,
-          background: 'linear-gradient(135deg,#0ea5e9,#0369a1)',
+          background: 'linear-gradient(135deg,#12a6a6,#0e8e8e)',
           color: 'white', fontWeight: 700, fontSize: '0.85rem',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
@@ -130,9 +130,9 @@ const AppRow = ({ app, onApprove, onReject }) => {
             {(app.portfolioUrl || app.websiteUrl || app.linkedinUrl) && (
               <InfoBlock icon={<Globe size={14} />} label="Online Presence">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {app.portfolioUrl && <a href={app.portfolioUrl} target="_blank" rel="noreferrer" style={{ color: '#0ea5e9', fontSize: '0.83rem' }}>Portfolio ↗</a>}
-                  {app.websiteUrl   && <a href={app.websiteUrl}   target="_blank" rel="noreferrer" style={{ color: '#0ea5e9', fontSize: '0.83rem' }}>Website ↗</a>}
-                  {app.linkedinUrl  && <a href={app.linkedinUrl}  target="_blank" rel="noreferrer" style={{ color: '#0ea5e9', fontSize: '0.83rem' }}>LinkedIn ↗</a>}
+                  {app.portfolioUrl && <a href={app.portfolioUrl} target="_blank" rel="noreferrer" style={{ color: '#12a6a6', fontSize: '0.83rem' }}>Portfolio ↗</a>}
+                  {app.websiteUrl   && <a href={app.websiteUrl}   target="_blank" rel="noreferrer" style={{ color: '#12a6a6', fontSize: '0.83rem' }}>Website ↗</a>}
+                  {app.linkedinUrl  && <a href={app.linkedinUrl}  target="_blank" rel="noreferrer" style={{ color: '#12a6a6', fontSize: '0.83rem' }}>LinkedIn ↗</a>}
                 </div>
               </InfoBlock>
             )}
@@ -154,10 +154,15 @@ const AppRow = ({ app, onApprove, onReject }) => {
           {/* Action buttons for pending */}
           {app.status === 'PENDING' && (
             <div style={{ display: 'flex', gap: 10, marginTop: 22, justifyContent: 'flex-end' }}>
-              <button className="btn btn-danger" style={{ gap: 6 }} onClick={() => onReject(app)}>
+              <button
+                onClick={() => onReject(app)}
+                style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', color: '#9a3c3c', border: '1px solid #f0c4c4', borderRadius: 6, padding: '8px 16px', fontSize: '0.82rem', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', transition: 'background 0.15s' }}
+                onMouseEnter={e => e.currentTarget.style.background = '#fdf0f0'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+              >
                 <XCircle size={15} /> Reject
               </button>
-              <button className="btn btn-success" style={{ gap: 6 }} onClick={() => onApprove(app)}>
+              <button className="btn btn-primary" style={{ gap: 6 }} onClick={() => onApprove(app)}>
                 <CheckCircle size={15} /> Approve as Planner
               </button>
             </div>
@@ -261,10 +266,10 @@ export default function PlannerApplicationsManagement() {
       {/* Status tabs */}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         {[
-          { key: '',         label: 'All',      count: total,           color: '#0ea5e9' },
-          { key: 'PENDING',  label: 'Pending',  count: counts.pending,  color: '#f59e0b' },
-          { key: 'APPROVED', label: 'Approved', count: counts.approved, color: '#22c55e' },
-          { key: 'REJECTED', label: 'Rejected', count: counts.rejected, color: '#ef4444' },
+          { key: '',         label: 'All',      count: total,           color: '#12a6a6' },
+          { key: 'PENDING',  label: 'Pending',  count: counts.pending,  color: '#8a7344' },
+          { key: 'APPROVED', label: 'Approved', count: counts.approved, color: '#0e8e8e' },
+          { key: 'REJECTED', label: 'Rejected', count: counts.rejected, color: '#9a3c3c' },
         ].map(({ key, label, count, color }) => (
           <button
             key={key}

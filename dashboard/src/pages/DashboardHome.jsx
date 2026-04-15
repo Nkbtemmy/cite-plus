@@ -18,20 +18,20 @@ const StatCard = ({ label, value, icon, color, sub }) => (
 
 const StatusBadge = ({ status }) => {
   const map = {
-    PUBLISHED: { color: '#22c55e', label: 'Published' },
-    DRAFT: { color: '#f59e0b', label: 'Draft' },
-    ARCHIVED: { color: '#6b7280', label: 'Archived' },
-    PENDING: { color: '#f59e0b', label: 'Pending' },
-    CONFIRMED: { color: '#22c55e', label: 'Confirmed' },
-    CANCELLED: { color: '#ef4444', label: 'Cancelled' },
-    COMPLETED: { color: '#3b82f6', label: 'Completed' },
+    PUBLISHED: { color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb' },
+    DRAFT:     { color: '#8a7344', bg: '#fdf6e8', border: '#f0dfb4' },
+    ARCHIVED:  { color: '#6f6f6f', bg: '#f4f4f4', border: '#ddd' },
+    PENDING:   { color: '#8a7344', bg: '#fdf6e8', border: '#f0dfb4' },
+    CONFIRMED: { color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb' },
+    CANCELLED: { color: '#9a3c3c', bg: '#fdf0f0', border: '#f0c4c4' },
+    COMPLETED: { color: '#4a6078', bg: '#eef2f7', border: '#cdd7e1' },
   };
-  const s = map[status] || { color: '#6b7280', label: status };
+  const s = map[status] || { color: '#6f6f6f', bg: '#f4f4f4', border: '#ddd' };
   return (
     <span style={{
-      background: `${s.color}20`, color: s.color,
-      padding: '3px 10px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 600,
-    }}>{s.label}</span>
+      background: s.bg, color: s.color, border: `1px solid ${s.border}`,
+      padding: '3px 10px', borderRadius: 4, fontSize: '0.73rem', fontWeight: 700, letterSpacing: '0.3px',
+    }}>{status}</span>
   );
 };
 
@@ -114,13 +114,13 @@ const DashboardHome = () => {
         {isAdmin ? (
           <>
             <StatCard label="Total Users" value={stats.totalUsers ?? '—'} icon={<Users size={22} />} color="#3b82f6" />
-            <StatCard label="Total Itineraries" value={stats.totalItineraries ?? '—'} icon={<Map size={22} />} color="#0ea5e9" sub={`${stats.publishedItineraries ?? 0} published`} />
+            <StatCard label="Total Itineraries" value={stats.totalItineraries ?? '—'} icon={<Map size={22} />} color="#12a6a6" sub={`${stats.publishedItineraries ?? 0} published`} />
             <StatCard label="Total Bookings" value={stats.totalBookings ?? '—'} icon={<BookOpen size={22} />} color="#22c55e" />
             <StatCard label="Total Reviews" value={stats.totalReviews ?? '—'} icon={<Star size={22} />} color="#f59e0b" />
           </>
         ) : (
           <>
-            <StatCard label="My Itineraries" value={stats.totalItineraries ?? 0} icon={<Map size={22} />} color="#0ea5e9" sub={`${stats.publishedItineraries ?? 0} published`} />
+            <StatCard label="My Itineraries" value={stats.totalItineraries ?? 0} icon={<Map size={22} />} color="#12a6a6" sub={`${stats.publishedItineraries ?? 0} published`} />
             <StatCard label="My Bookings" value={stats.totalBookings ?? 0} icon={<BookOpen size={22} />} color="#22c55e" sub={stats.pendingBookings ? `${stats.pendingBookings} pending` : null} />
           </>
         )}
@@ -200,7 +200,7 @@ const DashboardHome = () => {
         <h3 style={{ marginBottom: 20 }}>Quick Actions</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16 }}>
           {[
-            { label: 'New Itinerary', icon: <Plus size={22} />, color: '#0ea5e9', path: '/dashboard/itineraries' },
+            { label: 'New Itinerary', icon: <Plus size={22} />, color: '#12a6a6', path: '/dashboard/itineraries' },
             { label: 'My Bookings', icon: <BookOpen size={22} />, color: '#22c55e', path: '/dashboard/bookings' },
             ...(isAdmin
               ? [

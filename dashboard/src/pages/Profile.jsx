@@ -92,8 +92,8 @@ const Profile = () => {
   }
 
   const initials = `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase();
-  const roleColor = { ADMIN: '#7c3aed', PLANNER: '#0369a1', USER: '#475569' }[user.role] || '#475569';
-  const roleBg = { ADMIN: '#ede9fe', PLANNER: '#e0f2fe', USER: '#f1f5f9' }[user.role] || '#f1f5f9';
+  const roleColor = { ADMIN: '#7c3aed', PLANNER: '#12a6a6', USER: '#475569' }[user.role] || '#475569';
+  const roleBg = { ADMIN: '#ede9fe', PLANNER: '#e6f7f7', USER: '#f1f5f9' }[user.role] || '#f1f5f9';
 
   return (
     <div className="animate-in">
