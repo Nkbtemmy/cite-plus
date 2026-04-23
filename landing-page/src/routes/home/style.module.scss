@@ -60,21 +60,33 @@
 				font-weight: 900;
 				line-height: 1.1;
 				color: white;
+				@media (max-width: 900px) { width: 90%; }
+				@media (max-width: 600px) { width: 100%; font-size: clamp(1.8rem, 7vw, 2.4rem); }
 			}
 			.callToAction {
 				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				@media (max-width: 520px) {
+					gap: 8px;
+				}
 				.whyButton,
 				.joinButton,
 				.secondaryBtn {
 					height: 50px;
 					width: auto;
 					padding: 0px 20px 0px 20px;
-					margin-right: 10px;
+					margin-right: 0;
 					font-size: var(--cta-text-size);
 					font-family: inherit;
 					font-weight: 700;
 					border: none;
 					border-radius: 4px;
+					@media (max-width: 520px) {
+						height: 44px;
+						padding: 0 14px;
+						font-size: 0.88rem;
+					}
 				}
 				.whyButton:hover,
 				.joinButton:hover {
@@ -109,12 +121,13 @@
 	.patternHolderOne {
 		position: relative;
 		top: -52px;
-		// background-color: red;
 		margin: auto;
 		padding-right: 20px;
 		display: flex;
 		flex-direction: row;
 		justify-content: flex-end;
+		max-width: 100%;
+		@media (max-width: 600px) { display: none; }
 		img {
 			position: relative;
 			display: flex;
@@ -127,11 +140,12 @@
 	.patternHolderTwo {
 		position: relative;
 		bottom: -52px;
-		// background-color: red;
 		margin: auto;
 		display: flex;
 		flex-direction: row;
 		justify-content: flex-start;
+		max-width: 100%;
+		@media (max-width: 600px) { display: none; }
 		img {
 			position: relative;
 			display: flex;
@@ -152,6 +166,11 @@
 		min-height: contents;
 		align-items: center;
 		padding-left: 20px;
+		padding-right: 20px;
+		@media (max-width: 480px) {
+			padding-left: 14px;
+			padding-right: 14px;
+		}
 		div {
 			position: relative;
 			width: inherit;
@@ -161,24 +180,28 @@
 				align-self: flex-start;
 			}
 			.exploreCards {
-				display: flex;
-				flex-direction: row;
-				align-items: center;
-				justify-content: space-between;
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+				align-items: stretch;
+				gap: 16px;
 				height: auto;
 				width: inherit;
 				margin-top: 40px;
+				@media (max-width: 480px) {
+					grid-template-columns: repeat(2, 1fr);
+					gap: 12px;
+				}
 				.exploreCard {
 					position: relative;
 					display: flex;
 					flex-direction: column;
-					max-height: 300px;
-					max-width: 320px;
-					min-width: 100px;
+					max-height: none;
+					max-width: 100%;
+					min-width: 0;
 					min-height: fit-content;
-					width: 300px;
-					margin-right: 10px;
-					margin-bottom: 20px;
+					width: 100%;
+					margin-right: 0;
+					margin-bottom: 0;
 					background-position: center;
 					background-size: cover;
 					background-repeat: no-repeat;
@@ -188,15 +211,16 @@
 						display: flex;
 						align-items: center;
 						justify-content: center;
-						width: fit-content;
-						height: inherit;
+						width: 100%;
+						height: 180px;
 						overflow: hidden;
 						border-radius: 4px;
-						// background-color: #1a252f;
+						@media (max-width: 480px) { height: 140px; }
 						img {
 							position: relative !important;
 							width: 100%;
-							height: auto;
+							height: 100%;
+							object-fit: cover;
 							border-radius: 4px;
 						}
 					}
@@ -237,9 +261,10 @@
 			height: 400px;
 			border-radius: 20px;
 			overflow: hidden;
+			@media (max-width: 700px) { height: 460px; border-radius: 14px; }
 			.pitchBack {
 				position: absolute;
-				height: 400px;
+				height: 100%;
 				width: 100%;
 				background-size: cover;
 				background-position: center;
@@ -253,7 +278,6 @@
 				justify-content: center;
 				position: relative;
 				height: inherit;
-				// background-color: aquamarine;
 				background: rgb(0, 0, 0);
 				background: linear-gradient(
 					90deg,
@@ -262,6 +286,21 @@
 					rgba(0, 0, 0, 0.0018382352941176405) 99%
 				);
 				padding-left: 60px;
+				@media (max-width: 900px) {
+					width: 100%;
+					padding-left: 40px;
+					padding-right: 20px;
+					background: linear-gradient(
+						90deg,
+						rgba(0, 0, 0, 0.88) 0%,
+						rgba(0, 0, 0, 0.72) 60%,
+						rgba(0, 0, 0, 0.4) 100%
+					);
+				}
+				@media (max-width: 520px) {
+					padding-left: 22px;
+					padding-right: 18px;
+				}
 				h1 {
 					position: relative;
 					font-size: 40px;
@@ -269,11 +308,15 @@
 					line-height: normal;
 					color: var(--primary-white-color);
 					margin-bottom: 10px;
+					@media (max-width: 900px) { width: 100%; font-size: 32px; }
+					@media (max-width: 520px) { font-size: 1.5rem; }
 				}
 				p {
 					position: relative;
 					width: 60%;
 					color: var(--secondary-lightgrey-color);
+					@media (max-width: 900px) { width: 100%; }
+					@media (max-width: 520px) { font-size: 0.9rem; }
 				}
 				button {
 					background-color: var(--primary-green-color);
@@ -306,6 +349,12 @@
 		align-items: center;
 		margin-top: 40px;
 		padding-left: 20px;
+		padding-right: 20px;
+		@media (max-width: 480px) {
+			padding-left: 14px;
+			padding-right: 14px;
+			min-height: auto;
+		}
 
 		div {
 			width: inherit;
@@ -317,11 +366,11 @@
 		}
 		.experienceCards {
 			position: relative;
-			display: flex;
-			flex-direction: row;
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 			max-width: 1280px;
-			align-items: center;
-			justify-content: space-between;
+			align-items: stretch;
+			gap: 16px;
 			margin-top: 20px;
 			padding: 0px;
 
@@ -329,14 +378,14 @@
 				position: relative;
 				display: flex;
 				flex-direction: column;
-				max-height: 500px;
-				max-width: 500px;
-				min-width: 100px;
+				max-height: none;
+				max-width: 100%;
+				min-width: 0;
 				min-height: fit-content;
-				height: 400px;
-				width: 500px;
-				margin-right: 10px;
-				margin-bottom: 20px;
+				height: auto;
+				width: 100%;
+				margin-right: 0;
+				margin-bottom: 0;
 				// background-color: red;
 				background-position: center;
 				background-size: cover;
@@ -347,23 +396,18 @@
 					position: relative;
 					display: flex;
 					align-items: center;
-					width: fit-content;
-					height: inherit;
+					width: 100%;
+					height: 280px;
 					overflow: hidden;
 					border-radius: 4px;
 					max-height: 500px;
-					max-width: 500px;
-					min-width: 100px;
+					max-width: 100%;
+					min-width: 0;
 					min-height: fit-content;
 					background-position: center;
 					background-size: cover;
 					background-repeat: no-repeat;
-					// height: ;
-					width: auto;
-
-					// background-color: #1a252f;
-					border-radius: 4px;
-					overflow: hidden;
+					@media (max-width: 480px) { height: 220px; }
 					img {
 						position: relative !important;
 						width: 100%;
@@ -389,8 +433,8 @@
 								rgba(0, 0, 0, 0.446) 100%
 							);
 							width: 100%;
-							min-width: 300px;
-							min-height: 300px;
+							min-width: 0; inset: 0; height: 100%;
+							min-height: 0;
 						}
 					}
 				}
@@ -432,11 +476,15 @@
 		font-size: 1.05rem;
 		line-height: 1.6;
 		margin: 12px 0 24px;
+		@media (max-width: 900px) { width: 90%; }
+		@media (max-width: 600px) { width: 100%; font-size: 0.95rem; }
 	}
 	.heroStats {
 		display: flex;
 		gap: 32px;
 		margin-top: 24px;
+		flex-wrap: wrap;
+		@media (max-width: 520px) { gap: 18px; margin-top: 18px; }
 	}
 	.heroStat {
 		display: flex;
@@ -466,7 +514,9 @@
 		position: relative;
 		width: 100%;
 		max-width: 900px;
-		height: 506px;
+		aspect-ratio: 16 / 9;
+		height: auto;
+		max-height: 80vh;
 		border-radius: 12px;
 		overflow: hidden;
 	}
@@ -689,6 +739,7 @@
 		display: flex;
 		gap: 12px;
 		margin-top: 20px;
+		flex-wrap: wrap;
 	}
 	.primaryBtn {
 		background: var(--primary-green-color);
@@ -719,6 +770,8 @@
 		display: flex;
 		gap: 32px;
 		margin-top: 28px;
+		flex-wrap: wrap;
+		@media (max-width: 520px) { gap: 18px; }
 	}
 	.pitchStat {
 		display: flex;
@@ -737,11 +790,15 @@
 		flex-direction: column;
 		position: relative;
 		width: 100%;
-		min-height: 300px;
+		min-height: 0;
 		align-items: center;
 		margin-top: 40px;
 		padding-left: 20px;
 		padding-right: 20px;
+		@media (max-width: 480px) {
+			padding-left: 14px;
+			padding-right: 14px;
+		}
 		.questionContainer {
 			width: inherit;
 			max-width: 1280px;

@@ -1,62 +1,92 @@
-;
 import { Link } from 'preact-router/match';
-import { useEffect } from 'preact/hooks';
+import { route } from 'preact-router';
+import { useAuth } from '../../../context/AuthContext';
+import {
+  Calendar, User, Bookmark, Bell, LogOut, Compass, Briefcase,
+} from 'lucide-react';
 import style from './style.module.scss';
-// Note: `user` comes from the URL, courtesy of our router
-const DashHeader = (props) => {
 
-    useEffect(() => {
-        console.log(props.user?.metadata?.lastSignInTime);
-        return () => {
-            return;
-        };
-    }, [props]);
-    return (
-        <div class={style.dashboardHeader}>
-            <div class={style.userInfo}>
-                <div class={style.userInfoLeftSection}>
-                    <div class={style.userWelcomeText}>
-                        <h1>Hello, <span>{props?.user?.displayName}</span></h1>
-                    </div>
-                    <div class={style.userAccountInfo}>
-                        <div class={style.userEmailHolder}>
-                            <div class={style.emailInfo}>
-                                <h3>Account Email</h3>
-                                <p>{props?.user?.email}</p>
-                            </div>
-                        </div>
-                        <div class={style.userAddressHolder}>
-                            <div class={style.addressInfo}>
-                                <h3>Address</h3>
-                                <p>+25078890101</p>
-                            </div>
-                        </div>
+const NAV = [
+  { href: '/bookings',     label: 'My Bookings',  icon: Calendar },
+  { href: '/account',      label: 'Account',      icon: User },
+  { href: '/saved',        label: 'Saved',        icon: Bookmark },
+  { href: '/notification', label: 'Notifications', icon: Bell },
+];
 
-                    </div>
+const initialsOf = (u) => {
+  if (!u) return '👤';
+  const a = u.firstName?.[0] || '';
+  const b = u.lastName?.[0]  || '';
+  return (a + b).toUpperCase() || u.email?.[0]?.toUpperCase() || '👤';
+};
 
-                </div>
-                <div class={style.userInfoRightSection}>
-                    <div class={style.userInfoProfileImg} >
-                        <img src={`${props?.user?.photoURL}`} alt="" />
-                    </div>
-                    <div class={style.editPictureHolder}>
-                        <button>
-                            <img src="../../../../assets/images/pencil.png" alt="" />
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div class={style.dashNavBar}>
-                <nav>
-                    <Link activeClassName={style.active} href="/dashboard">Dashboard</Link>
-                    <Link activeClassName={style.active} href="/account">Account Management</Link>
-                    <Link activeClassName={style.active} href="/saved"> Saved</Link>
-                    <Link activeClassName={style.active} href="/notification"> Notification</Link>
-                </nav>
+const DashHeader = ({ user, currentPath }) => {
+  const { logout, isPlanner, isAdmin } = useAuth();
 
-            </div>
+  const handleLogout = async () => {
+    try { await logout(); } catch (_) { route('/'); }
+  };
+
+  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Traveler';
+  const roleLabel = isAdmin ? 'Admin' : isPlanner ? 'Planner' : 'Traveler';
+
+  return (
+    <aside class={style.sidebar}>
+      <div class={style.profileCard}>
+        <div class={style.avatar}>
+          {user?.profileImage ? (
+            <img src={user.profileImage} alt={fullName} />
+          ) : (
+            <span class={style.avatarInitial}>{initialsOf(user)}</span>
+          )}
+          <span class={`${style.roleBadge} ${isAdmin ? style.roleAdmin : isPlanner ? style.rolePlanner : style.roleTraveler}`}>
+            {roleLabel}
+          </span>
         </div>
-    );
-}
+        <div class={style.profileMeta}>
+          <h2>{fullName}</h2>
+          <p>{user?.email || 'No email on file'}</p>
+        </div>
+      </div>
+
+      <nav class={style.nav} aria-label="Account navigation">
+        {NAV.map(({ href, label, icon: Icon }) => {
+          const active = currentPath === href;
+          return (
+            <Link key={href} href={href} class={`${style.navItem} ${active ? style.active : ''}`}>
+              <Icon size={18} />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {!isPlanner && (
+        <Link href="/become-planner" class={style.upsellCard}>
+          <div class={style.upsellIcon}><Briefcase size={20} /></div>
+          <div>
+            <strong>Become a Planner</strong>
+            <p>Design itineraries, host travelers, and earn.</p>
+          </div>
+        </Link>
+      )}
+
+      {(isPlanner || isAdmin) && (
+        <a href="/dashboard/" class={style.upsellCard}>
+          <div class={style.upsellIcon}><Compass size={20} /></div>
+          <div>
+            <strong>Open {isAdmin ? 'Admin' : 'Planner'} Dashboard</strong>
+            <p>Manage itineraries, bookings, and analytics.</p>
+          </div>
+        </a>
+      )}
+
+      <button type="button" onClick={handleLogout} class={style.logoutBtn}>
+        <LogOut size={16} />
+        <span>Sign out</span>
+      </button>
+    </aside>
+  );
+};
 
 export default DashHeader;

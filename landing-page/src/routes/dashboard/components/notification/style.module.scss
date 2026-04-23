@@ -1,74 +1,232 @@
 .notificationPage {
-	position: relative;
-	width: inherit;
-	display: flex;
-	flex-direction: column;
-	align-self: center;
-	justify-content: left;
-	h1 {
-		font-weight: bold;
-		font-size: 40px;
-		// line-height: 60px;
-		text-align: left;
-		color: #000;
-		letter-spacing: -0.06em;
-	}
-	.accountDetails {
-		position: relative;
-		h2 {
-			margin-bottom: 30px;
-		}
-		.notificationHolder {
-			position: relative;
-			display: flex;
-			width: 100%;
-			max-width: 600px;
-			min-width: 300px;
-			flex-direction: row;
-			align-items: center;
-			justify-content: space-between;
-			border-bottom: 1px solid #dde4e9;
-			margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
 
-			.notificationInfo {
-				position: relative;
-				min-width: 340px;
-				.notificationTitle {
-					position: relative;
-					h3 {
-						margin: 0px;
-					}
-				}
-				p {
-					color: #8a8a8a;
-				}
-			}
-			.notificationBtnHolder {
-				position: relative;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				width: max-content;
-				height: auto;
-				padding: 10px;
-				.checkboxBtn {
-					position: relative;
-					width: 40px;
-					height: 40px;
-					cursor: pointer;
-					outline: auto;
-					color: rgb(230, 230, 230);
-					&:checked,
-					&:focus,
-					&:hover {
-						color: var(--primary-white-color);
-					}
-				}
-				.checkboxBtn:checked {
-					color: var(--primary-white-color);
-					background-color: red;
-				}
-			}
-		}
-	}
+.pageHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    color: #64748b;
+    font-size: 0.92rem;
+    margin: 0;
+    max-width: 560px;
+  }
+}
+
+.savedTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #ccfbf1;
+  color: #134e4a;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.savedVisible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.group {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.85rem;
+  }
+}
+
+.groupIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #f0fdfa;
+  color: #0f766e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.channelHeader {
+  display: flex;
+  gap: 14px;
+  justify-content: flex-end;
+  padding: 0 6px 8px;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 4px;
+}
+
+.channelHeaderItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: 50px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  justify-content: center;
+}
+
+.itemList {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 6px;
+  border-bottom: 1px solid #f1f5f9;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.itemBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.itemLabel {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.itemHint {
+  font-size: 0.82rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.itemControls {
+  display: flex;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+// =============== Toggle switch ===============
+.toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s;
+  flex-shrink: 0;
+  font-family: inherit;
+
+  &:focus-visible {
+    outline: 2px solid #14b8a6;
+    outline-offset: 2px;
+  }
+}
+
+.toggleKnob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.18);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toggleOn {
+  background: #14b8a6;
+
+  .toggleKnob {
+    transform: translateX(20px);
+  }
+}
+
+.toggleDisabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  color: #134e4a;
+  line-height: 1.5;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 600px) {
+  .pageHead h1 { font-size: 1.4rem; }
+  .group { padding: 18px; }
+  .channelHeaderItem { width: 44px; font-size: 0.65rem; }
+  .itemControls { gap: 8px; }
+  .toggle { width: 40px; height: 22px; }
+  .toggleKnob { width: 18px; height: 18px; }
+  .toggleOn .toggleKnob { transform: translateX(18px); }
 }

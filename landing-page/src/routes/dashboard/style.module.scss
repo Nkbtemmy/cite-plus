@@ -1,24 +1,35 @@
 .dashboard {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	width: 100%;
-	align-items: center;
-	// justify-content: center;
-	margin-top: 55px;
-	div {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		// align-items: center;
-		width: 100%;
-		.componentsHolder {
-			position: relative;
-			display: flex;
-			align-self: center;
-			width: 100%;
-			max-width: 1280px;
-			padding: 20px;
-		}
-	}
+  position: relative;
+  width: 100%;
+  margin-top: 70px;
+  background: #f8fafc;
+  min-height: calc(100vh - 70px);
+}
+
+.shell {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 24px 60px;
+
+  @media (max-width: 960px) {
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px 16px 40px;
+  }
+}
+
+.content {
+  flex: 1;
+  min-width: 0; // prevents flex children with long content from overflowing
+}
+
+.redirecting {
+  text-align: center;
+  padding: 80px 20px;
+  color: #6b7280;
+  font-size: 0.95rem;
 }

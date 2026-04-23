@@ -75,12 +75,12 @@ const BookingsManagement = () => {
       </div>
 
       {/* Status summary */}
-      <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12, marginBottom: 20 }}>
         {Object.entries(STATUS_MAP).map(([status, cfg]) => (
           <div
             key={status}
             className="card"
-            style={{ padding: '14px 20px', flex: 1, minWidth: 100, cursor: 'pointer', borderLeft: statusFilter === status ? `3px solid ${cfg.color}` : '3px solid transparent' }}
+            style={{ padding: '14px 18px', cursor: 'pointer', borderLeft: statusFilter === status ? `3px solid ${cfg.color}` : '3px solid transparent' }}
             onClick={() => setStatusFilter(statusFilter === status ? '' : status)}
           >
             <div style={{ fontWeight: 700, fontSize: '1.4rem', color: cfg.color }}>{statusCounts[status] || 0}</div>

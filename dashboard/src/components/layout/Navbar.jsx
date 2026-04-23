@@ -56,8 +56,8 @@ export default function Navbar({ onMobileMenuClick, onToggleCollapse }) {
         <button
           className={s.menuBtn}
           onClick={() => {
-            // Mobile: open/close slide-in drawer. Desktop: collapse/expand sidebar.
-            if (window.innerWidth <= 768) {
+            // Tablet/Mobile (≤1024): open/close slide-in drawer. Desktop: collapse/expand sidebar.
+            if (window.innerWidth <= 1024) {
               onMobileMenuClick();
             } else {
               onToggleCollapse();

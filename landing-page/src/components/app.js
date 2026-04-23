@@ -23,6 +23,12 @@ import Footer from './footer';
 // const store = createStore(model);
 function App() {
 
+	const handleRouteChange = () => {
+		// Scroll to top on every navigation so the destination page starts at the top
+		if (typeof window !== 'undefined') {
+			window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+		}
+	};
 
 	return (
 
@@ -30,7 +36,7 @@ function App() {
 			<ItineraryProvider>
 				<div id="app">
 					<Header />
-					<Router >
+					<Router onChange={handleRouteChange}>
 
 						{/* <AsyncRoute
 						path="/site"
@@ -53,12 +59,9 @@ function App() {
 					/> */}
 						<Register exact path="/register" />
 
-						{/* <AsyncRoute
-						path="/dashboard"
-						getComponent={() => import('../routes/dashboard').then(module => module.default)}
-						loading={() => <LoadingScreen />}
-					/> */}
-						<Dashboard exact path="/dashboard" />
+						{/* User-facing protected area lives at /bookings (not /dashboard,
+						   which nginx routes to the React admin dashboard app). */}
+						<Dashboard exact path="/bookings" />
 
 						{/* <AsyncRoute
 						path="/account"

@@ -1,8 +1,18 @@
 .active {
-	// background: rgba(0, 0, 0, 0.2);
-	border-bottom: 4px solid;
-	border-color: var(--secondary-orange-color);
+	color: var(--secondary-orange-color) !important;
+	position: relative;
+	&::after {
+		content: '';
+		position: absolute;
+		left: 15px;
+		right: 15px;
+		bottom: 10px;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--secondary-orange-color);
+	}
 }
+
 .header {
 	position: fixed;
 	display: flex;
@@ -11,7 +21,7 @@
 	left: 0;
 	top: 0;
 	width: 100%;
-	height: 56px;
+	height: 64px;
 	padding: 0;
 	background: transparent;
 	box-shadow: none;
@@ -20,204 +30,241 @@
 
 	&.scrolled {
 		background: var(--primary-white-color);
-		box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
-	}
-	.headerContainer {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		width: inherit;
-		max-width: 1280px;
-		.brand {
-			display: flex;
-			align-items: center;
-			gap: 10px;
-			padding: 0 15px;
-			height: 56px;
-			text-decoration: none;
-		}
-		.brandLogoWrap {
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			width: 42px;
-			height: 42px;
-			border-radius: 50%;
-			background: rgba(255, 255, 255, 0.92);
-			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-			transition: background 0.3s ease, box-shadow 0.3s ease;
-		}
-		.brandLogo {
-			width: 34px;
-			height: 34px;
-			display: block;
-			object-fit: contain;
-		}
-		.brandWord {
-			font-size: 1.25rem;
-			font-weight: 900;
-			letter-spacing: -0.3px;
-			color: #ffffff;
-			text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-			transition: color 0.3s ease, text-shadow 0.3s ease;
-		}
+		box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+		border-bottom: 1px solid rgba(0, 0, 0, 0.04);
 	}
 
-	&.scrolled .headerContainer .brandLogoWrap {
-		background: transparent;
-		box-shadow: none;
-	}
-	&.scrolled .headerContainer .brandWord {
-		color: var(--primary-green-color);
-		text-shadow: none;
-	}
-
-	&.scrolled .navLinks nav a {
-		color: var(--text-black-color);
-	}
-	.navLinks {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		justify-content: center;
-		nav {
-			a {
-				display: inline-block;
-				height: 56px;
-				line-height: 56px;
-				font-size: var(--link-text-size);
-				font-weight: 600;
-				padding: 0 15px;
-				min-width: 50px;
-				text-align: center;
-				background: rgba(255, 255, 255, 0);
-				text-decoration: none;
-				color: rgba(255,255,255,0.9);
-				will-change: background-color;
-				text-transform: none;
-				transition: color 0.3s ease;
-				&:hover {
-					border-bottom: 4px solid;
-					border-color: var(--secondary-orange-color);
-				}
-				span {
-					display: inline;
-					width: 32px;
-					height: 32px;
-					background-color: red;
-					svg {
-						color: black;
-					}
-				}
-			}
-		}
-		.signHolder {
-			position: relative;
-			width: fit-content;
-			height: fit-content;
-			margin-right: 20px;
-			padding: 8px 10px;
-			.signButton {
-				background-color: var(--primary-green-color);
-				color: var(--primary-white-color);
-				text-transform: uppercase;
-				font-weight: 500;
-				font-size: var(--link-text-size);
-				border: none;
-				border-radius: 4px;
-				padding: 10px 18px;
-				cursor: pointer;
-				margin-right: 20px;
-				text-decoration: none;
-				word-break: keep-all;
-				button {
-					position: relative;
-					width: inherit;
-					height: inherit;
-					background-color: inherit;
-					border: none;
-					color: white;
-					font-family: inherit;
-					cursor: pointer;
-				}
-
-				&:hover {
-					// background: rgba(0, 0, 0, 0.4);
-				}
-			}
-		}
-	}
+	@media (max-width: 480px) { height: 58px; }
 }
-.navHolder {
-	position: absolute;
-	width: fit-content;
-	height: fit-content;
-	right: auto;
+
+.headerContainer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 	width: 100%;
 	max-width: 1280px;
-	// background-color: red;
-	top: 60px;
-	display: flex;
-	justify-content: flex-end;
+	padding: 0 20px;
+	gap: 12px;
+	@media (max-width: 600px) { padding: 0 12px; }
 }
+
+/* ── Brand ── */
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 100%;
+	text-decoration: none;
+	flex-shrink: 0;
+	color: inherit;
+}
+
+.brandLogoWrap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.92);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+	transition: background 0.3s ease, box-shadow 0.3s ease;
+	flex-shrink: 0;
+
+	@media (max-width: 480px) {
+		width: 36px;
+		height: 36px;
+	}
+}
+
+.brandLogo {
+	width: 34px;
+	height: 34px;
+	display: block;
+	object-fit: contain;
+	@media (max-width: 480px) { width: 28px; height: 28px; }
+}
+
+.brandWord {
+	font-size: 1.25rem;
+	font-weight: 900;
+	letter-spacing: -0.3px;
+	color: #ffffff;
+	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+	transition: color 0.3s ease, text-shadow 0.3s ease;
+	@media (max-width: 480px) { font-size: 1.05rem; }
+	@media (max-width: 360px) { display: none; }
+}
+
+.header.scrolled .brandLogoWrap {
+	background: transparent;
+	box-shadow: none;
+}
+.header.scrolled .brandWord {
+	color: var(--primary-green-color);
+	text-shadow: none;
+}
+
+/* ── Primary Nav (desktop) ── */
+.primaryNav {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	flex: 1;
+	gap: 4px;
+	min-width: 0;
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		height: 100%;
+		font-size: var(--link-text-size);
+		font-weight: 600;
+		padding: 0 15px;
+		text-align: center;
+		text-decoration: none;
+		color: rgba(255, 255, 255, 0.92);
+		text-transform: none;
+		transition: color 0.2s ease;
+		white-space: nowrap;
+
+		&:hover { color: var(--secondary-orange-color); }
+	}
+
+	@media (max-width: 860px) { display: none; }
+}
+
+.header.scrolled .primaryNav a {
+	color: var(--text-black-color);
+
+	&:hover { color: var(--secondary-orange-color); }
+}
+
+/* ── Right actions ── */
+.actions {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-shrink: 0;
+}
+
+.loginLink {
+	font-size: var(--link-text-size);
+	font-weight: 600;
+	color: rgba(255, 255, 255, 0.95);
+	text-decoration: none;
+	padding: 8px 12px;
+	border-radius: 6px;
+	transition: color 0.2s ease, background 0.2s ease;
+
+	&:hover { color: var(--secondary-orange-color); }
+
+	@media (max-width: 600px) { display: none; }
+}
+
+.header.scrolled .loginLink { color: var(--text-black-color); }
+
+/* ── Menu / Avatar Button ── */
 .navButton {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	cursor: pointer;
-	width: auto;
-	height: auto;
-	max-height: 40px;
+	height: 42px;
 	border-radius: 240px;
 	background: #fff;
 	border: 1px solid #ddd;
-	padding: 10px 5px;
-	transition: background 0.2s ease;
+	padding: 4px 6px 4px 10px;
+	gap: 4px;
+	transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+	font-family: inherit;
+
 	&:hover {
-		background-color: rgb(243, 243, 243);
+		background: #fafafa;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 	}
-	.avatarHolder {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: auto;
-		height: 100%;
-		// background-color: aqua;
-		border-radius: 50%;
-		overflow: hidden;
-		img {
-			position: relative;
-			height: 35px;
-			width: 35px;
-		}
+
+	&[aria-expanded='true'] {
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+		border-color: #ccc;
 	}
-	.menuHolder {
-		// margin-right: 10px;
-		// margin-left: 10px;
-		padding: 10px;
-		img {
-			width: 20px;
-			height: 15px;
-		}
-	}
-	// padding: 10px 20px;
 }
 
+.hamburger {
+	display: inline-flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 3px;
+	width: 18px;
+
+	span {
+		display: block;
+		width: 100%;
+		height: 2px;
+		background: #6f6f6f;
+		border-radius: 2px;
+		transition: background 0.2s;
+	}
+}
+
+.menuHolder {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 6px 4px 6px 6px;
+}
+
+.avatarHolder {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	overflow: hidden;
+	background: #12a6a6;
+	color: #fff;
+	flex-shrink: 0;
+
+	img {
+		position: relative;
+		height: 100%;
+		width: 100%;
+		object-fit: cover;
+	}
+}
+
+.avatarInitial {
+	font-size: 0.9rem;
+	font-weight: 700;
+	color: #fff;
+	text-transform: uppercase;
+}
+
+/* ── Dropdown menu ── */
 .navBar {
 	position: absolute;
 	z-index: 90000;
-	margin-right: 20px;
+	right: 0;
+	top: calc(100% + 10px);
 	width: 260px;
+	max-width: calc(100vw - 24px);
 	height: fit-content;
-	border-radius: 10px;
+	border-radius: 12px;
 	background: #fff;
-	box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.16);
+	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+	border: 1px solid rgba(0, 0, 0, 0.06);
+	overflow: hidden;
+	animation: dropIn 0.15s ease-out;
+
 	nav {
 		display: flex;
 		flex-direction: column;
-		padding-top: 20px;
-		padding-bottom: 20px;
+		padding: 8px;
+
 		a {
 			display: flex;
 			align-items: center;
@@ -225,16 +272,59 @@
 			font-weight: 500;
 			font-size: 14px;
 			text-decoration: none;
-			line-height: 90px;
 			text-align: left;
 			color: #4a4a4a;
 
-			width: 260px;
-			height: 50px;
-			padding: 10px 20px;
+			width: 100%;
+			height: 44px;
+			padding: 0 14px;
+			border-radius: 8px;
+			cursor: pointer;
+			transition: background 0.15s, color 0.15s;
+
 			&:hover {
-				background: #f7f7f7;
+				background: #f6f8fa;
+				color: #12a6a6;
 			}
 		}
 	}
+}
+
+.mobileOnly {
+	display: none;
+	@media (max-width: 860px) {
+		display: contents;
+	}
+}
+
+.divider {
+	height: 1px;
+	background: rgba(0, 0, 0, 0.06);
+	margin: 6px 8px;
+}
+
+.primary {
+	background: var(--primary-green-color);
+	color: #fff !important;
+	margin-top: 4px;
+	font-weight: 700 !important;
+	justify-content: center !important;
+	&:hover {
+		background: #0e8e8e !important;
+		color: #fff !important;
+	}
+}
+
+.danger {
+	color: #dc2626 !important;
+	font-weight: 600;
+	&:hover {
+		background: #fef2f2 !important;
+		color: #dc2626 !important;
+	}
+}
+
+@keyframes dropIn {
+	from { opacity: 0; transform: translateY(-6px); }
+	to { opacity: 1; transform: translateY(0); }
 }

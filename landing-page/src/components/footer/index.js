@@ -59,7 +59,7 @@ const Footer = () => (
               <li><Link href="/register">Create Account</Link></li>
               <li><Link href="/login">Sign In</Link></li>
               <li><Link href="/create">Create Itinerary</Link></li>
-              <li><Link href="/dashboard">My Bookings</Link></li>
+              <li><Link href="/bookings">My Bookings</Link></li>
             </ul>
           </div>
 

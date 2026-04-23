@@ -19,10 +19,25 @@ const Login = () => {
     setLoading(true);
 
     try {
-      await login(email, password);
-      // Redirect to the page the user was trying to access, or home
-      const redirectTo = localStorage.getItem('citeplus_redirect') || '/';
+      const user = await login(email, password);
+      const stored = localStorage.getItem('citeplus_redirect');
       localStorage.removeItem('citeplus_redirect');
+
+      // /dashboard belongs to the React admin app served by nginx — never route
+      // a logged-in landing-page user back into that path via the SPA router.
+      let redirectTo = stored && stored !== '/dashboard' && !stored.startsWith('/dashboard/')
+        ? stored
+        : null;
+
+      if (!redirectTo) {
+        // Admins and planners get the back-office app; everyone else lands on bookings.
+        if (user?.role === 'ADMIN' || user?.role === 'PLANNER') {
+          window.location.href = '/dashboard/';
+          return;
+        }
+        redirectTo = '/bookings';
+      }
+
       route(redirectTo);
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to log in. Please check your credentials.');

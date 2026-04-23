@@ -1,96 +1,154 @@
 import { Link } from 'preact-router/match';
-import { useState, useEffect } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import { useAuth } from '../../routes/context/AuthContext';
 import style from './style.module.scss';
 
 function Header() {
 	const { currentUser, isPlanner, isAdmin, logout } = useAuth();
-	const [showNav, setShowNav] = useState(false);
+	const [menuOpen, setMenuOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
+	const [currentPath, setCurrentPath] = useState(
+		typeof window !== 'undefined' ? window.location.pathname : '/'
+	);
+	const menuRef = useRef(null);
 
-	const isHome = typeof window !== 'undefined' && window.location.pathname === '/';
+	const isHome = currentPath === '/';
 
 	useEffect(() => {
 		const onScroll = () => setScrolled(window.scrollY > 40);
 		window.addEventListener('scroll', onScroll, { passive: true });
-		// Reset on mount in case page doesn't start at top
 		onScroll();
 		return () => window.removeEventListener('scroll', onScroll);
 	}, []);
 
-	const handleNavState = () => setShowNav(!showNav);
+	// Keep path in sync with preact-router pushstate / popstate
+	useEffect(() => {
+		const syncPath = () => setCurrentPath(window.location.pathname);
+		window.addEventListener('popstate', syncPath);
+		window.addEventListener('pushstate', syncPath);
+		window.addEventListener('replacestate', syncPath);
+		return () => {
+			window.removeEventListener('popstate', syncPath);
+			window.removeEventListener('pushstate', syncPath);
+			window.removeEventListener('replacestate', syncPath);
+		};
+	}, []);
+
+	// Close menu when clicking outside
+	useEffect(() => {
+		if (!menuOpen) return;
+		const onDocClick = (e) => {
+			if (menuRef.current && !menuRef.current.contains(e.target)) {
+				setMenuOpen(false);
+			}
+		};
+		const onEsc = (e) => {
+			if (e.key === 'Escape') setMenuOpen(false);
+		};
+		document.addEventListener('mousedown', onDocClick);
+		document.addEventListener('keydown', onEsc);
+		return () => {
+			document.removeEventListener('mousedown', onDocClick);
+			document.removeEventListener('keydown', onEsc);
+		};
+	}, [menuOpen]);
+
+	// Close menu when path changes
+	useEffect(() => {
+		setMenuOpen(false);
+	}, [currentPath]);
 
 	// Transparent only on home page before scrolling
 	const transparent = isHome && !scrolled;
 
+	const handleLogout = () => {
+		logout();
+		setMenuOpen(false);
+	};
+
 	return (
 		<header class={[style.header, !transparent ? style.scrolled : ''].join(' ')}>
 			<div class={style.headerContainer}>
-				<Link href="/" class={style.brand}>
+				<Link href="/" class={style.brand} aria-label="CitePlus home">
 					<span class={style.brandLogoWrap}>
 						<img src="/assets/citeplus.png" alt="" class={style.brandLogo} />
 					</span>
 					<span class={style.brandWord}>CitePlus</span>
 				</Link>
 
-				<div class={style.navLinks}>
-					<nav>
-						<Link activeClassName={style.active} href="/itinerary">Itineraries</Link>
-						<Link activeClassName={style.active} href="/site">Sites</Link>
-						{isPlanner && <Link activeClassName={style.active} href="/create">Create</Link>}
-						<Link activeClassName={style.active} href="/become-planner">Become Planner</Link>
-					</nav>
-					<div class={style.signHolder}>
-						<div class={style.navButton} onClick={handleNavState}>
-							<div class={style.menuHolder}>
-								<img src="../../../../assets/icons/menu.png" alt="menu" />
-							</div>
-							<div class={style.avatarHolder}>
-								<img src={currentUser?.profileImage || '../../../../assets/icons/person.png'} alt="avatar" />
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
+				<nav class={style.primaryNav} aria-label="Primary">
+					<Link activeClassName={style.active} href="/itinerary">Itineraries</Link>
+					<Link activeClassName={style.active} href="/site">Sites</Link>
+					{isPlanner && <Link activeClassName={style.active} href="/create">Create</Link>}
+					<Link activeClassName={style.active} href="/become-planner">Become Planner</Link>
+				</nav>
 
-			<div class={style.navHolder}>
-				{showNav && (
-					<Navigation
-						parentCallBack={handleNavState}
-						isAdmin={isAdmin}
-						currentUser={currentUser}
-						logout={logout}
-					/>
-				)}
+				<div class={style.actions} ref={menuRef}>
+					{!currentUser && (
+						<Link href="/login" class={style.loginLink}>Sign in</Link>
+					)}
+
+					<button
+						type="button"
+						class={style.navButton}
+						onClick={() => setMenuOpen(o => !o)}
+						aria-expanded={menuOpen}
+						aria-label="Open menu"
+					>
+						<span class={style.menuHolder}>
+							<span class={style.hamburger} aria-hidden="true">
+								<span /><span /><span />
+							</span>
+						</span>
+						<span class={style.avatarHolder}>
+							{currentUser?.profileImage ? (
+								<img src={currentUser.profileImage} alt="" />
+							) : (
+								<span class={style.avatarInitial}>
+									{currentUser?.firstName?.[0]?.toUpperCase() || '👤'}
+								</span>
+							)}
+						</span>
+					</button>
+
+					{menuOpen && (
+						<div class={style.navBar} role="menu">
+							<nav>
+								{/* Mobile-only primary links */}
+								<div class={style.mobileOnly}>
+									<Link href="/itinerary" role="menuitem">Itineraries</Link>
+									<Link href="/site" role="menuitem">Sites</Link>
+									{isPlanner && <Link href="/create" role="menuitem">Create Itinerary</Link>}
+									<Link href="/become-planner" role="menuitem">Become Planner</Link>
+									<div class={style.divider} />
+								</div>
+
+								{currentUser && <Link href="/bookings" role="menuitem">My Bookings</Link>}
+								{currentUser && <Link href="/saved" role="menuitem">Saved</Link>}
+								{currentUser && <Link href="/account" role="menuitem">Account</Link>}
+								{currentUser && <Link href="/notification" role="menuitem">Notifications</Link>}
+								{isAdmin && <Link href="/admin" role="menuitem">Admin Panel</Link>}
+								{currentUser && <div class={style.divider} />}
+								<Link href="/" role="menuitem">Help</Link>
+								{!currentUser ? (
+									<>
+										<Link href="/login" role="menuitem">Login</Link>
+										<Link href="/register" role="menuitem" class={style.primary}>
+											Sign up
+										</Link>
+									</>
+								) : (
+									<a onClick={handleLogout} role="menuitem" class={style.danger}>
+										Logout
+									</a>
+								)}
+							</nav>
+						</div>
+					)}
+				</div>
 			</div>
 		</header>
 	);
 }
-
-const Navigation = ({ parentCallBack, isAdmin, currentUser, logout }) => {
-	const close = () => parentCallBack();
-
-	const handleLogout = () => {
-		logout();
-		close();
-	};
-
-	return (
-		<div class={style.navBar}>
-			<nav>
-				{currentUser && <Link onClick={close} href="/saved">Saved</Link>}
-				{currentUser && <Link onClick={close} href="/account">Account</Link>}
-				{currentUser && <Link onClick={close} href="/dashboard">My Bookings</Link>}
-				{currentUser && <Link onClick={close} href="/notification">Notifications</Link>}
-				{isAdmin && <Link onClick={close} href="/admin">Admin Panel</Link>}
-				<Link onClick={close} href="/">Help</Link>
-				{!currentUser
-					? <Link onClick={close} href="/login">Login</Link>
-					: <a onClick={handleLogout} href="/login" style={{ cursor: 'pointer' }}>Logout</a>
-				}
-			</nav>
-		</div>
-	);
-};
 
 export default Header;

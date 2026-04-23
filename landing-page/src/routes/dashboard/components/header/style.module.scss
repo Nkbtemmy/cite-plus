@@ -1,140 +1,215 @@
-.dashboardHeader {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	max-width: 100%;
-	width: 100%;
-	height: 392px;
-	min-height: 392px;
-	background: #0b4e4e;
-	color: white;
-	// align-items: baseline;
-	justify-content: space-between;
+.sidebar {
+  position: sticky;
+  top: 80px;
+  align-self: flex-start;
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0;
 
-	.userInfo {
-		position: relative;
-		max-width: 1280px;
-		width: 100%;
-		display: flex;
-		flex-direction: row;
-		justify-content: space-between;
-		padding: 10px;
-		align-items: flex-start;
-		.userInfoLeftSection {
-			position: relative;
-			width: 50%;
-			.userWelcomeText {
-				h1 {
-					font-family: inherit;
-					font-weight: 500;
-					font-size: 44px;
-					line-height: 50px;
-					color: #fff;
-				}
-			}
-			.userAccountInfo {
-				display: flex;
-				flex-direction: row;
-				h3 {
-					color: #098888;
-					font-weight: bold;
-					font-size: 20px;
-					letter-spacing: -0.02em;
-					color: #098888;
-					padding: 0px;
-					margin: 0px;
-				}
-				p {
-					font-family: Montserrat;
-					font-weight: bold;
-					font-size: 16px;
-					letter-spacing: -0.01em;
-					color: #ededed;
-				}
-				.userAddressHolder {
-					margin-left: 80px;
-				}
-			}
-		}
-		.userInfoRightSection {
-			position: relative;
-			display: flex;
-			align-items: flex-end;
-			width: 50%;
-			height: 250px;
+  @media (max-width: 960px) {
+    position: static;
+    width: 100%;
+  }
+}
 
-			.userInfoProfileImg {
-				position: absolute;
-				width: 200px;
-				height: 200px;
-				overflow: hidden;
-				border-radius: 100%;
-				img {
-					position: relative;
-					width: inherit;
-					height: inherit;
-				}
-			}
-			.editPictureHolder {
-				display: flex;
-				position: relative;
-				margin-top: 150px;
-				align-items: flex-end;
-				button {
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					border: none;
-					width: 50px;
-					height: 50px;
-					border-radius: 100%;
-					overflow: hidden;
-					img {
-						position: relative;
-						width: inherit;
-						height: auto;
-						padding: 12px;
-					}
-				}
-			}
-		}
-	}
-	.dashNavBar {
-		width: inherit;
-		max-width: 1280px;
-		height: 50px;
-		display: flex;
-		flex-direction: row;
-		// margin-bottom: -80px;
-		nav {
-			display: flex;
-			align-items: center;
-			position: relative;
-			height: inherit;
-			a {
-				text-decoration: none;
-				position: relative;
-				display: flex;
-				align-items: center;
-				margin-right: 40px;
-				height: inherit;
-				padding: 10px 12px;
-				font-weight: bold;
-				font-size: 16px;
-				letter-spacing: -0.01em;
-				color: #397e7e;
-				border-bottom: 8px solid rgba(255, 255, 255, 0);
-				white-space: nowrap;
-				&:active {
-					border-bottom: 4x solid white;
-				}
-			}
-			.active {
-				border-bottom: 8px solid white;
-				color: #ffffff;
-			}
-		}
-	}
+.profileCard {
+  background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
+  color: white;
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -30%;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+}
+
+.avatar {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  overflow: visible;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid rgba(255, 255, 255, 0.32);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+}
+
+.avatarInitial {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: white;
+  text-transform: uppercase;
+}
+
+.roleBadge {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 12px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: white;
+  white-space: nowrap;
+  border: 2px solid #134e4a;
+}
+
+.roleTraveler { background: #0ea5e9; }
+.rolePlanner  { background: #f59e0b; }
+.roleAdmin    { background: #dc2626; }
+
+.profileMeta {
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: white;
+    word-break: break-word;
+  }
+
+  p {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.78);
+    margin: 0;
+    word-break: break-all;
+  }
+}
+
+.nav {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  color: #475569;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: background 0.15s, color 0.15s;
+
+  svg {
+    flex-shrink: 0;
+    color: #94a3b8;
+    transition: color 0.15s;
+  }
+
+  &:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+
+    svg { color: #0f766e; }
+  }
+
+  &.active {
+    background: #ccfbf1;
+    color: #134e4a;
+
+    svg { color: #0f766e; }
+  }
+}
+
+.upsellCard {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 1px solid #fcd34d;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #78350f;
+  transition: transform 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(217, 119, 6, 0.18);
+  }
+
+  strong {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #78350f;
+    margin-bottom: 2px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: #92400e;
+  }
+}
+
+.upsellIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b45309;
+  flex-shrink: 0;
+}
+
+.logoutBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  color: #dc2626;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s;
+
+  &:hover {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
 }

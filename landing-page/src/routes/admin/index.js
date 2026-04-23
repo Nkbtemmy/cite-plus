@@ -13,7 +13,8 @@ const Admin = () => {
         } else if (!isAdmin) {
             route('/')
         } else {
-            window.location.href = '/dashboard'
+            // Hard redirect — nginx serves the React admin app at /dashboard/.
+            window.location.href = '/dashboard/'
         }
     }, [currentUser, isAdmin])
 

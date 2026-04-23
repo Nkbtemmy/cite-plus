@@ -6,12 +6,21 @@
 	width: 100%;
 	max-width: 1280px;
 	justify-content: flex-start;
-	margin-bottom: 90px;
-	padding-top: 60px;
+	margin: 0 auto 90px;
+	padding-top: 80px;
 	padding-left: 40px;
 	padding-right: 40px;
 	min-height: 100vh;
 	font-family: inherit !important;
+
+	@media (max-width: 768px) {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+	@media (max-width: 480px) {
+		padding-left: 14px;
+		padding-right: 14px;
+	}
 
 	input,
 	textarea,
@@ -38,6 +47,8 @@
 	.adminHeader {
 		display: flex;
 		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 8px;
 		.activityDashboard,
 		.categoryDashboard,
 		.sitesDashboard {
@@ -50,6 +61,11 @@
 			border: 2px solid rgb(211, 211, 211);
 			border-radius: 8px;
 			margin: 10px 10px;
+			@media (max-width: 480px) {
+				width: 86px;
+				height: 86px;
+				margin: 4px;
+			}
 			h2 {
 				line-height: 10px;
 				font-size: 18px;
@@ -65,8 +81,13 @@
 		display: flex;
 		flex: 3;
 		flex-direction: row;
-		width: inherit;
+		flex-wrap: wrap;
+		width: 100%;
+		gap: 16px;
 		justify-content: space-evenly;
+		@media (max-width: 900px) {
+			flex-direction: column;
+		}
 
 		.container {
 			position: relative;
@@ -139,13 +160,15 @@
 	.formContainer {
 		display: flex;
 		flex-direction: row;
+		flex-wrap: wrap;
 	}
 	form {
 		display: flex;
 		flex-direction: column;
-		min-width: 200px;
-		width: 300px;
+		min-width: 0;
+		width: 100%;
 		max-width: 400px;
 		padding: 20px;
+		@media (max-width: 480px) { padding: 14px; }
 	}
 }

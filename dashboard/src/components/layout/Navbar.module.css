@@ -19,8 +19,18 @@
   transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+@media (max-width: 1024px) {
+  .navbar { left: 0 !important; padding: 0 18px; }
+}
+
 @media (max-width: 768px) {
-  .navbar { left: 0 !important; padding: 0 16px; }
+  .navbar { padding: 0 14px; }
+  .pageSub { display: none; }
+}
+
+@media (max-width: 480px) {
+  .navbar { height: 58px; padding: 0 10px; }
+  .pageTitle { font-size: 0.9rem; }
 }
 
 /* ── Left ── */
@@ -95,7 +105,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 600px) { .datePill { display: none; } }
+@media (max-width: 768px) { .datePill { display: none; } .sep { display: none; } }
 
 .iconBtn {
   position: relative;

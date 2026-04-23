@@ -84,10 +84,10 @@ const UsersManagement = () => {
       </div>
 
       {/* Role summary */}
-      <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 20 }}>
         {Object.entries(ROLE_CONFIG).map(([role, cfg]) => (
-          <div key={role} className="card" style={{ padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 10, flex: '1', minWidth: 120 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 8, background: `${cfg.color}20`, color: cfg.color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div key={role} className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 8, background: `${cfg.color}20`, color: cfg.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               {cfg.icon}
             </div>
             <div>
@@ -124,8 +124,8 @@ const UsersManagement = () => {
       {loading ? (
         <div style={{ textAlign: 'center', padding: 60, color: 'var(--text-muted)' }}>Loading users...</div>
       ) : (
-        <div className="card" style={{ overflow: 'hidden' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <div className="card" style={{ overflowX: 'auto', padding: 0 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 700 }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border-light)', background: 'var(--bg-main)' }}>
                 {['User', 'Email', 'Role', 'Bookings', 'Itineraries', 'Actions'].map(h => (

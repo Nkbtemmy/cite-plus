@@ -54,8 +54,10 @@ app.use('/api/v1/user/signup', authLimiter);
 
 // Body parsing & compression
 app.use(compression());
-app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+// Allow larger bodies so itineraries can carry base64-encoded gallery images
+// (cover + up to ~10 gallery photos, each ≤5 MB → ~66 MB after base64 overhead).
+app.use(express.json({ limit: '80mb' }));
+app.use(express.urlencoded({ extended: true, limit: '80mb' }));
 
 // Logging
 if (process.env.NODE_ENV !== 'test') {

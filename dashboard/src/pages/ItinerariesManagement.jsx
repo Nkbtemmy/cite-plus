@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Plus, Edit2, Trash2, CheckCircle, Archive, Search, Upload, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, CheckCircle, Archive, Search, Upload, X, Image as ImageIcon, Star } from 'lucide-react';
 import { adminService, authService, itineraryService } from '../services/api';
 import toast from 'react-hot-toast';
 
@@ -241,6 +241,289 @@ const ImageUpload = ({ value, onChange }) => {
 };
 
 /* ═══════════════════════════════════════
+   MULTI-IMAGE UPLOAD — gallery for showcase
+═══════════════════════════════════════ */
+const MAX_GALLERY_IMAGES = 10;
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
+
+const MultiImageUpload = ({ values = [], onChange, coverUrl, onSetCover }) => {
+  const [dragging, setDragging] = useState(false);
+  const fileRef = useRef(null);
+
+  const readAsDataUrl = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve(e.target.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+  const addFiles = useCallback(async (fileList) => {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    const room = MAX_GALLERY_IMAGES - values.length;
+    if (room <= 0) {
+      toast.error(`Max ${MAX_GALLERY_IMAGES} gallery images.`);
+      return;
+    }
+
+    const accepted = [];
+    for (const file of files.slice(0, room)) {
+      if (!file.type.startsWith('image/')) {
+        toast.error(`"${file.name}" is not an image.`);
+        continue;
+      }
+      if (file.size > MAX_IMAGE_SIZE) {
+        toast.error(`"${file.name}" exceeds 5 MB.`);
+        continue;
+      }
+      try {
+        accepted.push(await readAsDataUrl(file));
+      } catch {
+        toast.error(`Failed to read "${file.name}".`);
+      }
+    }
+    if (accepted.length) onChange([...values, ...accepted]);
+    if (files.length > room) {
+      toast.error(`Only ${room} more image${room === 1 ? '' : 's'} could be added (limit ${MAX_GALLERY_IMAGES}).`);
+    }
+  }, [values, onChange]);
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragging(false);
+    addFiles(e.dataTransfer.files);
+  };
+
+  const removeAt = (index) => {
+    onChange(values.filter((_, i) => i !== index));
+  };
+
+  const moveImage = (from, to) => {
+    if (to < 0 || to >= values.length) return;
+    const next = [...values];
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    onChange(next);
+  };
+
+  const canAddMore = values.length < MAX_GALLERY_IMAGES;
+
+  return (
+    <div>
+      {values.length > 0 && (
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
+          gap: 10,
+          marginBottom: 12,
+        }}>
+          {values.map((url, i) => {
+            const isCover = onSetCover && coverUrl === url;
+            return (
+              <div
+                key={`${i}-${url.slice(0, 32)}`}
+                style={{
+                  position: 'relative',
+                  borderRadius: 10,
+                  overflow: 'hidden',
+                  background: '#f1f5f9',
+                  aspectRatio: '4 / 3',
+                  border: isCover ? '2px solid #12a6a6' : '2px solid transparent',
+                  transition: 'border-color 0.15s',
+                }}
+              >
+                <img
+                  src={url}
+                  alt={`Gallery ${i + 1}`}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+
+                {/* Position indicator */}
+                <span style={{
+                  position: 'absolute',
+                  top: 6, left: 6,
+                  background: 'rgba(0,0,0,0.65)',
+                  color: 'white',
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  padding: '2px 7px',
+                  borderRadius: 10,
+                }}>
+                  {i + 1}
+                </span>
+
+                {/* Cover badge */}
+                {isCover && (
+                  <span style={{
+                    position: 'absolute',
+                    top: 6, left: 34,
+                    background: '#12a6a6',
+                    color: 'white',
+                    fontSize: '0.65rem',
+                    fontWeight: 700,
+                    padding: '2px 7px',
+                    borderRadius: 10,
+                    letterSpacing: '0.4px',
+                  }}>
+                    COVER
+                  </span>
+                )}
+
+                {/* Delete button */}
+                <button
+                  type="button"
+                  onClick={() => removeAt(i)}
+                  title="Remove"
+                  style={{
+                    position: 'absolute',
+                    top: 6, right: 6,
+                    background: 'rgba(0,0,0,0.65)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '50%',
+                    width: 24, height: 24,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <X size={13} />
+                </button>
+
+                {/* Reorder + Set cover actions */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: 6, left: 6, right: 6,
+                  display: 'flex',
+                  gap: 4,
+                  justifyContent: 'space-between',
+                }}>
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    <button
+                      type="button"
+                      onClick={() => moveImage(i, i - 1)}
+                      disabled={i === 0}
+                      title="Move left"
+                      style={{
+                        background: 'rgba(0,0,0,0.65)',
+                        color: i === 0 ? '#64748b' : 'white',
+                        border: 'none',
+                        borderRadius: 6,
+                        width: 22, height: 22,
+                        cursor: i === 0 ? 'not-allowed' : 'pointer',
+                        fontWeight: 700,
+                        fontSize: '0.8rem',
+                        lineHeight: 1,
+                      }}
+                    >‹</button>
+                    <button
+                      type="button"
+                      onClick={() => moveImage(i, i + 1)}
+                      disabled={i === values.length - 1}
+                      title="Move right"
+                      style={{
+                        background: 'rgba(0,0,0,0.65)',
+                        color: i === values.length - 1 ? '#64748b' : 'white',
+                        border: 'none',
+                        borderRadius: 6,
+                        width: 22, height: 22,
+                        cursor: i === values.length - 1 ? 'not-allowed' : 'pointer',
+                        fontWeight: 700,
+                        fontSize: '0.8rem',
+                        lineHeight: 1,
+                      }}
+                    >›</button>
+                  </div>
+                  {onSetCover && !isCover && (
+                    <button
+                      type="button"
+                      onClick={() => onSetCover(url)}
+                      title="Use as cover"
+                      style={{
+                        background: 'rgba(18,166,166,0.95)',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: 6,
+                        padding: '2px 8px',
+                        cursor: 'pointer',
+                        fontWeight: 700,
+                        fontSize: '0.7rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 3,
+                      }}
+                    >
+                      <Star size={10} /> Cover
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {canAddMore && (
+        <div
+          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}
+          onClick={() => fileRef.current?.click()}
+          style={{
+            border: `2px dashed ${dragging ? '#12a6a6' : '#e2e8f0'}`,
+            borderRadius: 12,
+            padding: values.length === 0 ? '32px 20px' : '20px',
+            textAlign: 'center',
+            cursor: 'pointer',
+            background: dragging ? '#f0f9ff' : '#fafbfc',
+            transition: 'all 0.2s',
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+            <div style={{
+              width: 40, height: 40,
+              borderRadius: 10,
+              background: '#e6f7f7',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <ImageIcon size={18} color="#12a6a6" />
+            </div>
+            <p style={{ margin: 0, fontWeight: 600, fontSize: '0.85rem', color: '#0f172a' }}>
+              Drop images here or <span style={{ color: '#12a6a6' }}>browse</span>
+            </p>
+            <p style={{ margin: 0, fontSize: '0.76rem', color: '#94a3b8' }}>
+              PNG, JPG up to 5 MB · {values.length}/{MAX_GALLERY_IMAGES} added
+            </p>
+          </div>
+        </div>
+      )}
+
+      {!canAddMore && (
+        <p style={{ margin: '8px 0 0', fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center' }}>
+          Gallery is full ({MAX_GALLERY_IMAGES} images).
+        </p>
+      )}
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        multiple
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          addFiles(e.target.files);
+          if (fileRef.current) fileRef.current.value = '';
+        }}
+      />
+    </div>
+  );
+};
+
+/* ═══════════════════════════════════════
    ITINERARY FORM
 ═══════════════════════════════════════ */
 const today = new Date().toISOString().split('T')[0];
@@ -260,7 +543,7 @@ const ItineraryForm = ({ initial, onSave, onCancel }) => {
     requirements: [], thingsToBring: [],
     dailyItinerary: '',
     mealsIncluded: [], transportationMode: [],
-    imageUrl: '', season: '',
+    imageUrl: '', imageUrls: [], season: '',
   });
 
   const duration = calcDuration(form.startDate, form.endDate);
@@ -277,6 +560,30 @@ const ItineraryForm = ({ initial, onSave, onCancel }) => {
     });
   };
 
+  // When gallery changes: if cover was removed, fall back to first gallery image.
+  // When no cover is set but gallery has images, use the first as cover.
+  const handleGalleryChange = (urls) => {
+    setForm(f => {
+      let nextCover = f.imageUrl;
+      if (nextCover && !urls.includes(nextCover)) nextCover = urls[0] || '';
+      if (!nextCover && urls.length) nextCover = urls[0];
+      return { ...f, imageUrls: urls, imageUrl: nextCover };
+    });
+  };
+
+  const handleSetCover = (url) => {
+    setForm(f => ({ ...f, imageUrl: url }));
+  };
+
+  const handleCoverUpload = (url) => {
+    setForm(f => {
+      const urls = Array.isArray(f.imageUrls) ? f.imageUrls : [];
+      // If this URL isn't already in gallery, add it so it's part of the carousel
+      const nextUrls = url && !urls.includes(url) ? [url, ...urls].slice(0, MAX_GALLERY_IMAGES) : urls;
+      return { ...f, imageUrl: url, imageUrls: nextUrls };
+    });
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     onSave({ ...form, duration });
@@ -286,13 +593,34 @@ const ItineraryForm = ({ initial, onSave, onCancel }) => {
   const labelStyle = { display: 'block', fontWeight: 600, fontSize: '0.85rem', color: '#374151', marginBottom: 4 };
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }} className="itin-form">
+      <div className="itin-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
 
         {/* Cover image upload */}
         <div style={{ gridColumn: '1/-1' }}>
-          <label style={labelStyle}>Cover Image</label>
-          <ImageUpload value={form.imageUrl} onChange={(url) => setForm(f => ({ ...f, imageUrl: url }))} />
+          <label style={labelStyle}>
+            Cover Image
+            <span style={{ fontWeight: 400, fontSize: '0.75rem', color: '#94a3b8', marginLeft: 6 }}>
+              Main image shown in cards & as the first slide
+            </span>
+          </label>
+          <ImageUpload value={form.imageUrl} onChange={handleCoverUpload} />
+        </div>
+
+        {/* Gallery — multi-image carousel */}
+        <div style={{ gridColumn: '1/-1' }}>
+          <label style={labelStyle}>
+            Gallery
+            <span style={{ fontWeight: 400, fontSize: '0.75rem', color: '#94a3b8', marginLeft: 6 }}>
+              Add up to {MAX_GALLERY_IMAGES} photos — travelers swipe through them on the detail page
+            </span>
+          </label>
+          <MultiImageUpload
+            values={Array.isArray(form.imageUrls) ? form.imageUrls : []}
+            onChange={handleGalleryChange}
+            coverUrl={form.imageUrl}
+            onSetCover={handleSetCover}
+          />
         </div>
 
         <div style={{ gridColumn: '1/-1' }}>
@@ -418,7 +746,7 @@ const ItineraryForm = ({ initial, onSave, onCancel }) => {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', paddingTop: 8 }}>
+      <div className="itin-form-actions" style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', paddingTop: 8, flexWrap: 'wrap' }}>
         <button type="button" onClick={onCancel} style={{ padding: '10px 24px', borderRadius: 8, border: '1.5px solid #e2e8f0', background: 'white', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}>
           Cancel
         </button>
@@ -426,6 +754,12 @@ const ItineraryForm = ({ initial, onSave, onCancel }) => {
           {initial ? 'Update Itinerary' : 'Create Itinerary'}
         </button>
       </div>
+      <style>{`
+        @media (max-width: 640px) {
+          .itin-form-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
+          .itin-form-actions button { flex: 1 1 auto; }
+        }
+      `}</style>
     </form>
   );
 };
@@ -537,6 +871,7 @@ const ItinerariesManagement = () => {
       thingsToBring: Array.isArray(editing.thingsToBring) ? editing.thingsToBring : [],
       mealsIncluded: Array.isArray(editing.mealsIncluded) ? editing.mealsIncluded : [],
       transportationMode: Array.isArray(editing.transportationMode) ? editing.transportationMode : [],
+      imageUrls: Array.isArray(editing.imageUrls) ? editing.imageUrls : [],
     } : undefined;
 
     return (
@@ -547,13 +882,14 @@ const ItinerariesManagement = () => {
           </button>
           <h2 style={{ margin: 0 }}>{isEdit ? 'Edit Itinerary' : 'Create New Itinerary'}</h2>
         </div>
-        <div className="card" style={{ padding: 32 }}>
+        <div className="card itin-form-card" style={{ padding: 32 }}>
           <ItineraryForm
             initial={initial}
             onSave={isEdit ? handleUpdate : handleCreate}
             onCancel={closeForm}
           />
         </div>
+        <style>{`@media (max-width: 640px) { .itin-form-card { padding: 18px !important; } }`}</style>
       </div>
     );
   }
@@ -606,7 +942,7 @@ const ItinerariesManagement = () => {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {filtered.map((it) => (
-            <div key={it.id} className="card" style={{ padding: 20, display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+            <div key={it.id} className="card itin-row" style={{ padding: 20, display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
               <div style={{ width: 64, height: 64, borderRadius: 10, overflow: 'hidden', flexShrink: 0, background: '#e5e7eb' }}>
                 <img src={it.imageUrl || 'https://images.unsplash.com/photo-1516426122078-c23e76319801?w=200'} alt={it.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </div>
@@ -625,7 +961,7 @@ const ItinerariesManagement = () => {
                   <span style={{ background: '#fdf6e8', color: '#8a7344', padding: '3px 11px', borderRadius: 4, fontSize: '0.73rem', fontWeight: 700, border: '1px solid #f0dfb4', letterSpacing: '0.3px' }}>EXPIRED</span>
                 )}
               </div>
-              <div style={{ display: 'flex', gap: 6 }}>
+              <div className="itin-row-actions" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <ActionBtn onClick={() => openEdit(it)} label="Edit" icon={<Edit2 size={14} />} />
                 {isAdmin && it.status !== 'PUBLISHED' && (
                   <ActionBtn onClick={() => handlePublish(it.id)} label="Publish" icon={<CheckCircle size={14} />} variant="primary" />
@@ -639,6 +975,13 @@ const ItinerariesManagement = () => {
           ))}
         </div>
       )}
+      <style>{`
+        @media (max-width: 640px) {
+          .itin-row { padding: 14px !important; gap: 12px !important; }
+          .itin-row > div:nth-child(2) { flex: 1 1 100% !important; min-width: 0 !important; }
+          .itin-row-actions { flex: 1 1 100%; justify-content: flex-start; }
+        }
+      `}</style>
     </div>
   );
 };

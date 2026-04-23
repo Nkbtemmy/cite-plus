@@ -101,13 +101,19 @@ const Profile = () => {
 
       <div className="profile-grid" style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: 24, alignItems: 'start' }}>
         <style>{`
-          @media (max-width: 768px) {
+          @media (max-width: 960px) {
             .profile-grid { grid-template-columns: 1fr !important; }
+          }
+          @media (max-width: 560px) {
+            .profile-fields { grid-template-columns: 1fr !important; gap: 14px !important; }
+          }
+          @media (max-width: 640px) {
+            .profile-card-left, .profile-card-right { padding: 22px !important; }
           }
         `}</style>
 
         {/* Left — Avatar card */}
-        <div className="card" style={{ padding: 32, textAlign: 'center' }}>
+        <div className="card profile-card-left" style={{ padding: 32, textAlign: 'center' }}>
           <div style={{ position: 'relative', display: 'inline-block', marginBottom: 16 }}>
             {form.profileImage ? (
               <img
@@ -177,7 +183,7 @@ const Profile = () => {
         </div>
 
         {/* Right — Details / Edit form */}
-        <div className="card" style={{ padding: 32 }}>
+        <div className="card profile-card-right" style={{ padding: 32 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
             <h3 style={{ margin: 0, fontSize: '1.05rem' }}>
               {editing ? 'Edit Profile' : 'Profile Details'}
@@ -210,7 +216,7 @@ const Profile = () => {
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+          <div className="profile-fields" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
             <div className="form-field">
               <label><User size={13} style={{ display: 'inline', verticalAlign: -2, marginRight: 4 }} /> First Name</label>
               {editing ? (

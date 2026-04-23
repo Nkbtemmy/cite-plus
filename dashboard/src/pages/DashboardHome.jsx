@@ -1,7 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, Map, BookOpen, Star, TrendingUp, ArrowRight, Plus, FileText } from 'lucide-react';
+import {
+  Users, Map, BookOpen, Star, TrendingUp, ArrowRight, Plus, FileText,
+  DollarSign, Activity, Calendar, Award, BarChart3,
+} from 'lucide-react';
 import { adminService, authService, itineraryService, bookingService } from '../services/api';
+import { AreaChart, Donut, BarRows, KPI, bucketByDay } from '../components/charts/Charts';
 
 const StatCard = ({ label, value, icon, color, sub }) => (
   <div className="card stat-card">
@@ -35,45 +39,188 @@ const StatusBadge = ({ status }) => {
   );
 };
 
+const STATUS_PALETTE = {
+  PENDING:   '#f59e0b',
+  CONFIRMED: '#12a6a6',
+  COMPLETED: '#3b82f6',
+  CANCELLED: '#dc2626',
+};
+
+const formatMoney = (n) => {
+  if (n == null || isNaN(n)) return '$0';
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `$${(n / 1_000).toFixed(1)}k`;
+  return `$${Math.round(n).toLocaleString()}`;
+};
+
 const DashboardHome = () => {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
+  const [bookings, setBookings] = useState([]);
+  const [itineraries, setItineraries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [range, setRange] = useState(30);
   const user = authService.getCurrentUser();
   const isAdmin = authService.isAdmin();
 
   useEffect(() => {
-    if (isAdmin) {
-      // Admin — full platform stats
-      adminService.getStats()
-        .then(res => setData(res.data.data))
-        .catch(() => setError('Could not load stats.'))
-        .finally(() => setLoading(false));
-    } else {
-      // Planner — own itineraries + bookings
-      Promise.all([
-        itineraryService.getAll({ limit: 50 }),
-        bookingService.getMyBookings(),
-      ])
-        .then(([itRes, bkRes]) => {
-          const itineraries = itRes.data.data || [];
-          const bookings = bkRes.data.data || [];
+    const load = async () => {
+      try {
+        if (isAdmin) {
+          const [statsRes, bookingsRes, itinerariesRes] = await Promise.all([
+            adminService.getStats(),
+            adminService.getAllBookings({ limit: 200 }).catch(() => ({ data: { data: [] } })),
+            adminService.getAllItineraries({ limit: 200 }).catch(() => ({ data: { data: [] } })),
+          ]);
+          setData(statsRes.data.data);
+          setBookings(bookingsRes.data.data || []);
+          setItineraries(itinerariesRes.data.data || []);
+        } else {
+          const [itRes, bkRes] = await Promise.all([
+            itineraryService.getAll({ limit: 200 }),
+            bookingService.getMyBookings(),
+          ]);
+          const its = itRes.data.data || [];
+          const bks = bkRes.data.data || [];
+          setItineraries(its);
+          setBookings(bks);
           setData({
             stats: {
-              totalItineraries: itineraries.length,
-              publishedItineraries: itineraries.filter(i => i.status === 'PUBLISHED').length,
-              totalBookings: bookings.length,
-              pendingBookings: bookings.filter(b => b.status === 'PENDING').length,
+              totalItineraries: its.length,
+              publishedItineraries: its.filter(i => i.status === 'PUBLISHED').length,
+              totalBookings: bks.length,
+              pendingBookings: bks.filter(b => b.status === 'PENDING').length,
             },
-            recentItineraries: itineraries.slice(0, 5),
-            recentBookings: bookings.slice(0, 5),
+            recentItineraries: its.slice(0, 5),
+            recentBookings: bks.slice(0, 5),
           });
-        })
-        .catch(() => setError('Could not load data.'))
-        .finally(() => setLoading(false));
-    }
-  }, []);
+        }
+      } catch (_) {
+        setError('Could not load dashboard data.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, [isAdmin]);
+
+  // Derived analytics — recompute when bookings/itineraries/range change.
+  const analytics = useMemo(() => {
+    const series = bucketByDay(bookings, range);
+
+    const statusCounts = bookings.reduce((acc, b) => {
+      acc[b.status] = (acc[b.status] || 0) + 1;
+      return acc;
+    }, {});
+    const statusSegments = ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED']
+      .filter(s => statusCounts[s])
+      .map(s => ({ label: s.charAt(0) + s.slice(1).toLowerCase(), value: statusCounts[s], color: STATUS_PALETTE[s] }));
+
+    const revenueAll = bookings
+      .filter(b => b.status === 'CONFIRMED' || b.status === 'COMPLETED')
+      .reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+
+    const today = new Date();
+    const inLastDays = (date, days) => {
+      if (!date) return false;
+      const d = new Date(date);
+      const diff = (today - d) / (1000 * 60 * 60 * 24);
+      return diff >= 0 && diff <= days;
+    };
+    const recentRevenue = bookings
+      .filter(b => (b.status === 'CONFIRMED' || b.status === 'COMPLETED') && inLastDays(b.createdAt, range))
+      .reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+    const priorRevenue = bookings
+      .filter(b => {
+        if (b.status !== 'CONFIRMED' && b.status !== 'COMPLETED') return false;
+        if (!b.createdAt) return false;
+        const d = new Date(b.createdAt);
+        const diff = (today - d) / (1000 * 60 * 60 * 24);
+        return diff > range && diff <= range * 2;
+      })
+      .reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+    const revenueDelta = priorRevenue > 0
+      ? Math.round(((recentRevenue - priorRevenue) / priorRevenue) * 100)
+      : null;
+
+    const recentBookingsCount = bookings.filter(b => inLastDays(b.createdAt, range)).length;
+    const priorBookingsCount = bookings.filter(b => {
+      if (!b.createdAt) return false;
+      const d = new Date(b.createdAt);
+      const diff = (today - d) / (1000 * 60 * 60 * 24);
+      return diff > range && diff <= range * 2;
+    }).length;
+    const bookingsDelta = priorBookingsCount > 0
+      ? Math.round(((recentBookingsCount - priorBookingsCount) / priorBookingsCount) * 100)
+      : null;
+
+    const confirmed = (statusCounts.CONFIRMED || 0) + (statusCounts.COMPLETED || 0);
+    const conversionRate = bookings.length
+      ? Math.round((confirmed / bookings.length) * 100)
+      : 0;
+
+    const avgBookingValue = confirmed
+      ? Math.round(revenueAll / confirmed)
+      : 0;
+
+    // Top itineraries by booking count.
+    const itineraryBookings = bookings.reduce((acc, b) => {
+      const id = b.itinerary?.id;
+      const title = b.itinerary?.title;
+      if (!id || !title) return acc;
+      if (!acc[id]) acc[id] = { id, label: title, value: 0 };
+      acc[id].value += 1;
+      return acc;
+    }, {});
+    const topItineraries = Object.values(itineraryBookings)
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5);
+
+    // Top destinations (location).
+    const destinationCounts = bookings.reduce((acc, b) => {
+      const loc = b.itinerary?.location;
+      if (!loc) return acc;
+      acc[loc] = (acc[loc] || 0) + 1;
+      return acc;
+    }, {});
+    const topDestinations = Object.entries(destinationCounts)
+      .map(([label, value]) => ({ label, value }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5);
+
+    // Itinerary status (admin only — for planners we show their own).
+    const itineraryStatusCounts = itineraries.reduce((acc, it) => {
+      acc[it.status] = (acc[it.status] || 0) + 1;
+      return acc;
+    }, {});
+    const itineraryStatusSegments = [
+      { key: 'PUBLISHED', color: '#12a6a6' },
+      { key: 'DRAFT',     color: '#f59e0b' },
+      { key: 'ARCHIVED',  color: '#94a3b8' },
+    ]
+      .filter(s => itineraryStatusCounts[s.key])
+      .map(s => ({
+        label: s.key.charAt(0) + s.key.slice(1).toLowerCase(),
+        value: itineraryStatusCounts[s.key],
+        color: s.color,
+      }));
+
+    return {
+      series,
+      statusSegments,
+      revenueAll,
+      recentRevenue,
+      revenueDelta,
+      recentBookingsCount,
+      bookingsDelta,
+      conversionRate,
+      avgBookingValue,
+      topItineraries,
+      topDestinations,
+      itineraryStatusSegments,
+    };
+  }, [bookings, itineraries, range]);
 
   if (loading) {
     return (
@@ -124,6 +271,105 @@ const DashboardHome = () => {
             <StatCard label="My Bookings" value={stats.totalBookings ?? 0} icon={<BookOpen size={22} />} color="#22c55e" sub={stats.pendingBookings ? `${stats.pendingBookings} pending` : null} />
           </>
         )}
+      </section>
+
+      {/* Analytics Section */}
+      <section className="card analytics-card">
+        <div className="card-header analytics-header">
+          <div>
+            <h3><BarChart3 size={18} style={{ verticalAlign: -3, marginRight: 6 }} />Performance Analytics</h3>
+            <p className="analytics-sub">
+              {isAdmin ? 'Platform-wide booking activity and revenue.' : 'Your booking activity over time.'}
+            </p>
+          </div>
+          <div className="range-toggle">
+            {[7, 30, 90].map(r => (
+              <button key={r}
+                onClick={() => setRange(r)}
+                className={range === r ? 'active' : ''}>
+                {r}d
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="kpi-grid">
+          <KPI
+            label={`Revenue · ${range}d`}
+            value={formatMoney(analytics.recentRevenue)}
+            delta={analytics.revenueDelta}
+            accent="#12a6a6"
+            icon={<DollarSign size={16} />}
+          />
+          <KPI
+            label={`Bookings · ${range}d`}
+            value={analytics.recentBookingsCount}
+            delta={analytics.bookingsDelta}
+            accent="#f08700"
+            icon={<Activity size={16} />}
+          />
+          <KPI
+            label="Conversion"
+            value={`${analytics.conversionRate}%`}
+            deltaLabel="confirmed"
+            accent="#3b82f6"
+            icon={<TrendingUp size={16} />}
+          />
+          <KPI
+            label="Avg booking value"
+            value={formatMoney(analytics.avgBookingValue)}
+            accent="#8b5cf6"
+            icon={<Award size={16} />}
+          />
+        </div>
+
+        <div className="chart-block">
+          <div className="chart-block-header">
+            <span className="chart-title">Bookings — last {range} days</span>
+            <span className="chart-legend">
+              <span className="legend-dot" style={{ background: '#12a6a6' }} /> Bookings created
+            </span>
+          </div>
+          <AreaChart
+            data={analytics.series}
+            height={180}
+            color="#12a6a6"
+            accent="#f08700"
+            formatTooltip={(p) => `${p.label} · ${p.value} booking${p.value === 1 ? '' : 's'}`}
+          />
+        </div>
+
+        <div className="split-grid">
+          <div className="split-card">
+            <h4 className="split-title">Booking Status</h4>
+            {analytics.statusSegments.length === 0 ? (
+              <p className="empty-msg">No bookings to break down yet.</p>
+            ) : (
+              <Donut segments={analytics.statusSegments} centerLabel="Bookings" size={150} thickness={20} />
+            )}
+          </div>
+
+          {isAdmin && (
+            <div className="split-card">
+              <h4 className="split-title">Itinerary Pipeline</h4>
+              {analytics.itineraryStatusSegments.length === 0 ? (
+                <p className="empty-msg">No itineraries yet.</p>
+              ) : (
+                <Donut segments={analytics.itineraryStatusSegments} centerLabel="Itineraries" size={150} thickness={20} />
+              )}
+            </div>
+          )}
+
+          <div className="split-card">
+            <h4 className="split-title">Top Itineraries</h4>
+            <BarRows items={analytics.topItineraries} color="#12a6a6" valueLabel="bookings" />
+          </div>
+
+          <div className="split-card">
+            <h4 className="split-title">Top Destinations</h4>
+            <BarRows items={analytics.topDestinations} color="#f08700" valueLabel="bookings" />
+          </div>
+        </div>
       </section>
 
       <section className="main-grid">
@@ -245,7 +491,51 @@ const DashboardHome = () => {
         .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
         .card-header h3 { font-size: 1rem; font-weight: 700; margin: 0; }
         .btn-text { display: flex; align-items: center; gap: 4px; background: transparent; color: var(--primary); font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; }
+
+        .analytics-card { padding: 24px; }
+        .analytics-header { align-items: flex-start; margin-bottom: 20px; }
+        .analytics-sub { font-size: 0.82rem; color: var(--text-muted); margin: 4px 0 0; }
+        .range-toggle { display: inline-flex; background: var(--bg-main); border: 1px solid var(--border-light); border-radius: 8px; padding: 3px; gap: 2px; }
+        .range-toggle button {
+          background: transparent; border: none; padding: 6px 12px; border-radius: 6px;
+          font-size: 0.78rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
+          transition: all 0.15s; font-family: inherit;
+        }
+        .range-toggle button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .range-toggle button:hover:not(.active) { color: var(--text-main); }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+
+        .chart-block { margin-bottom: 24px; }
+        .chart-block-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .chart-title { font-size: 0.88rem; font-weight: 700; color: var(--text-main); }
+        .chart-legend { font-size: 0.78rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+        .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+        .split-card { background: var(--bg-main); border: 1px solid var(--border-light); border-radius: 12px; padding: 18px; }
+        .split-title { font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin: 0 0 14px; }
+        .empty-msg { color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 20px 0; margin: 0; }
+
         @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 640px) {
+          .dashboard-home { gap: 20px; }
+          .stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+          .stat-card { padding: 16px; }
+          .stat-value { font-size: 1.4rem; }
+          .stat-icon { width: 42px; height: 42px; }
+          .grid-content { padding: 18px; }
+          .analytics-card { padding: 18px; }
+          .page-header h1 { font-size: 1.3rem; }
+          .page-header p { font-size: 0.82rem; }
+          .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+        }
+        @media (max-width: 420px) {
+          .stats-grid { grid-template-columns: 1fr 1fr; }
+          .kpi-grid { grid-template-columns: 1fr 1fr; }
+          .page-header { gap: 10px; }
+          .page-header > div { flex: 1 1 100%; }
+        }
       `}</style>
     </div>
   );

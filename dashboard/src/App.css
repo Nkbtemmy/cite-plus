@@ -61,6 +61,11 @@ tbody td {
 tbody tr:last-child td { border-bottom: none; }
 tbody tr:hover         { background: var(--bg-main); }
 
+@media (max-width: 640px) {
+  thead th,
+  tbody td { padding: 10px 12px; font-size: 0.82rem; }
+}
+
 /* ══════════════════════════════════════
    MODAL
 ══════════════════════════════════════ */
@@ -74,6 +79,7 @@ tbody tr:hover         { background: var(--bg-main); }
   justify-content: center;
   z-index: 500;
   padding: 20px;
+  overflow-y: auto;
 }
 
 .modal-container {
@@ -86,6 +92,11 @@ tbody tr:hover         { background: var(--bg-main); }
   flex-direction: column;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
   overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .modal-overlay { padding: 10px; align-items: flex-start; }
+  .modal-container { max-height: calc(100vh - 20px); border-radius: 12px; }
 }
 
 /* ══════════════════════════════════════

@@ -36,7 +36,19 @@
       "Bash(docker-compose --env-file .env config)",
       "Bash(find *)",
       "Bash(npx vite *)",
-      "Bash(cat *)"
+      "Bash(cat *)",
+      "Bash(awk *)",
+      "Bash(yarn build *)",
+      "Bash(yarn dev *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:5173/)",
+      "Bash(curl -s -o /dev/null -w \"HTTP: %{http_code}\\\\nSize: %{size_download}\\\\n\" http://localhost:80/)",
+      "Bash(curl -s http://localhost:80/)",
+      "Bash(lsof -i :80 -sTCP:LISTEN)",
+      "Bash(curl -s http://localhost:80/assets/index-CyxsYOor.css)",
+      "Bash(docker compose *)",
+      "Bash(curl -s -H \"Cache-Control: no-cache\" -H \"Pragma: no-cache\" \"http://localhost:80/?v=$\\(date +%s\\)\")",
+      "Bash(curl -s http://localhost:80/assets/index-DmffYH7D.css)",
+      "Bash(docker cp *)"
     ]
   }
 }
