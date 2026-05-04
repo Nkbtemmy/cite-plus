@@ -78,7 +78,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(18, 166, 166, 0.25);
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.25);
   overflow: hidden;
 }
 
@@ -112,7 +112,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.2px;
-  color: #12a6a6;
+  color: #16a34a;
   margin-top: 2px;
 }
 
@@ -198,7 +198,7 @@
 }
 
 .navItem.active {
-  background: rgba(18, 166, 166, 0.12);
+  background: rgba(22, 163, 74, 0.12);
   color: #5eead4;
   font-weight: 600;
 }
@@ -210,7 +210,7 @@
   bottom: 7px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #12a6a6;
+  background: #16a34a;
 }
 
 .navIcon {
@@ -289,7 +289,7 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #12a6a6 0%, #0e8e8e 100%);
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
   color: white;
   font-size: 0.72rem;
   font-weight: 700;

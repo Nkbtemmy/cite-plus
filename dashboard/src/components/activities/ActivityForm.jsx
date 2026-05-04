@@ -318,7 +318,7 @@ const ActivityForm = ({ onClose, onSaved, activity = null }) => {
 
         .input-with-icon:focus-within {
           border-color: var(--primary);
-          box-shadow: 0 0 0 4px rgba(18, 166, 166, 0.1);
+          box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.1);
         }
 
         .input-with-icon input, 

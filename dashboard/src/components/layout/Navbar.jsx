@@ -6,6 +6,8 @@ import {
   UserCircle,
   CalendarDays,
   Menu,
+  Home,
+  ExternalLink,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { authService } from '../../services/api';
@@ -76,6 +78,16 @@ export default function Navbar({ onMobileMenuClick, onToggleCollapse }) {
 
       {/* Right */}
       <div className={s.right}>
+        <a
+          href="/"
+          className={s.viewSiteBtn}
+          title="Open the public CitePlus site"
+        >
+          <Home size={14} strokeWidth={2} />
+          <span>View site</span>
+          <ExternalLink size={12} strokeWidth={2} className={s.viewSiteExt} />
+        </a>
+
         <div className={s.datePill}>
           <CalendarDays size={13} />
           <span>{today}</span>
@@ -125,6 +137,14 @@ export default function Navbar({ onMobileMenuClick, onToggleCollapse }) {
                   <UserCircle size={14} strokeWidth={1.8} />
                   My Profile
                 </button>
+                <a
+                  href="/"
+                  className={s.dropItem}
+                  onClick={() => setDropOpen(false)}
+                >
+                  <Home size={14} strokeWidth={1.8} />
+                  Public site
+                </a>
                 <button
                   className={`${s.dropItem} ${s.dropDanger}`}
                   onClick={() => authService.logout()}

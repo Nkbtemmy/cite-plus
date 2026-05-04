@@ -17,6 +17,12 @@ import Home from '../routes/home';
 import BecomePlanner from '../routes/becomePlanner';
 import { ItineraryProvider } from '../routes/itinerary/context/ItineraryContext';
 import Admin from '../routes/admin';
+import Legal from '../routes/legal';
+import About from '../routes/about';
+import Contact from '../routes/contact';
+import NotFound from '../routes/notFound';
+import VerifyEmail from '../routes/verifyEmail';
+import ResetPassword from '../routes/resetPassword';
 import Footer from './footer';
 
 
@@ -121,10 +127,24 @@ function App() {
 						<CreateItinerary exact path='/create' />
 						<BecomePlanner exact path='/become-planner' />
 
-						<Home default path="/" />
-						{/* <Search path="/search/:query/:advanced?" /> */}
-						{/* <Admin exact path="/admin" /> */}
+						<Home exact path="/" />
 						<Admin exact path="/admin" />
+
+						{/* Legal pages */}
+						<Legal exact path="/terms"   kind="terms"   />
+						<Legal exact path="/privacy" kind="privacy" />
+						<Legal exact path="/cookies" kind="cookies" />
+
+						{/* Marketing pages */}
+						<About   exact path="/about"   />
+						<Contact exact path="/contact" />
+
+						{/* Email-verification & password-reset (token in URL) */}
+						<VerifyEmail   path="/verify-email/:token"   />
+						<ResetPassword path="/reset-password/:token" />
+
+						{/* Catch-all 404 */}
+						<NotFound default />
 
 					</Router>
 					<Footer />

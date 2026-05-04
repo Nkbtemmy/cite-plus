@@ -8,7 +8,7 @@ const testimonials = [
     trip: 'Gorilla Trek · 5 days',
     country: 'United States',
     initials: 'RW',
-    color: '#12a6a6',
+    color: '#16a34a',
   },
   {
     quote: "Lake Kivu was more beautiful than anything I'd ever imagined. The sunset boat cruise, the kayaking, the incredible food — CitePlus made every moment perfect.",
@@ -16,7 +16,7 @@ const testimonials = [
     trip: 'Lake Kivu Escape · 3 days',
     country: 'Spain',
     initials: 'MG',
-    color: '#f08700',
+    color: '#22c55e',
   },
   {
     quote: "As a photographer, Rwanda is a dream destination. CitePlus connected me with local planners who knew exactly where to find the most stunning views and wildlife encounters.",
@@ -24,7 +24,7 @@ const testimonials = [
     trip: 'Photo Safari · 7 days',
     country: 'Japan',
     initials: 'JN',
-    color: '#6b4c8e',
+    color: '#15803d',
   },
 ];
 

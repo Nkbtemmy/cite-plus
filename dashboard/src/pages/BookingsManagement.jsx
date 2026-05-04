@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 
 const STATUS_MAP = {
   PENDING:   { color: '#8a7344', bg: '#fdf6e8', border: '#f0dfb4', label: 'Pending' },
-  CONFIRMED: { color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb', label: 'Confirmed' },
+  CONFIRMED: { color: '#15803d', bg: '#dcfce7', border: '#86efac', label: 'Confirmed' },
   CANCELLED: { color: '#9a3c3c', bg: '#fdf0f0', border: '#f0c4c4', label: 'Cancelled' },
   COMPLETED: { color: '#4a6078', bg: '#eef2f7', border: '#cdd7e1', label: 'Completed' },
 };

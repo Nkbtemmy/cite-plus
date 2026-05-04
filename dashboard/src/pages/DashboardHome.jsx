@@ -22,11 +22,11 @@ const StatCard = ({ label, value, icon, color, sub }) => (
 
 const StatusBadge = ({ status }) => {
   const map = {
-    PUBLISHED: { color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb' },
+    PUBLISHED: { color: '#15803d', bg: '#dcfce7', border: '#86efac' },
     DRAFT:     { color: '#8a7344', bg: '#fdf6e8', border: '#f0dfb4' },
     ARCHIVED:  { color: '#6f6f6f', bg: '#f4f4f4', border: '#ddd' },
     PENDING:   { color: '#8a7344', bg: '#fdf6e8', border: '#f0dfb4' },
-    CONFIRMED: { color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb' },
+    CONFIRMED: { color: '#15803d', bg: '#dcfce7', border: '#86efac' },
     CANCELLED: { color: '#9a3c3c', bg: '#fdf0f0', border: '#f0c4c4' },
     COMPLETED: { color: '#4a6078', bg: '#eef2f7', border: '#cdd7e1' },
   };
@@ -41,7 +41,7 @@ const StatusBadge = ({ status }) => {
 
 const STATUS_PALETTE = {
   PENDING:   '#f59e0b',
-  CONFIRMED: '#12a6a6',
+  CONFIRMED: '#16a34a',
   COMPLETED: '#3b82f6',
   CANCELLED: '#dc2626',
 };
@@ -195,7 +195,7 @@ const DashboardHome = () => {
       return acc;
     }, {});
     const itineraryStatusSegments = [
-      { key: 'PUBLISHED', color: '#12a6a6' },
+      { key: 'PUBLISHED', color: '#16a34a' },
       { key: 'DRAFT',     color: '#f59e0b' },
       { key: 'ARCHIVED',  color: '#94a3b8' },
     ]
@@ -261,13 +261,13 @@ const DashboardHome = () => {
         {isAdmin ? (
           <>
             <StatCard label="Total Users" value={stats.totalUsers ?? '—'} icon={<Users size={22} />} color="#3b82f6" />
-            <StatCard label="Total Itineraries" value={stats.totalItineraries ?? '—'} icon={<Map size={22} />} color="#12a6a6" sub={`${stats.publishedItineraries ?? 0} published`} />
+            <StatCard label="Total Itineraries" value={stats.totalItineraries ?? '—'} icon={<Map size={22} />} color="#16a34a" sub={`${stats.publishedItineraries ?? 0} published`} />
             <StatCard label="Total Bookings" value={stats.totalBookings ?? '—'} icon={<BookOpen size={22} />} color="#22c55e" />
             <StatCard label="Total Reviews" value={stats.totalReviews ?? '—'} icon={<Star size={22} />} color="#f59e0b" />
           </>
         ) : (
           <>
-            <StatCard label="My Itineraries" value={stats.totalItineraries ?? 0} icon={<Map size={22} />} color="#12a6a6" sub={`${stats.publishedItineraries ?? 0} published`} />
+            <StatCard label="My Itineraries" value={stats.totalItineraries ?? 0} icon={<Map size={22} />} color="#16a34a" sub={`${stats.publishedItineraries ?? 0} published`} />
             <StatCard label="My Bookings" value={stats.totalBookings ?? 0} icon={<BookOpen size={22} />} color="#22c55e" sub={stats.pendingBookings ? `${stats.pendingBookings} pending` : null} />
           </>
         )}
@@ -298,7 +298,7 @@ const DashboardHome = () => {
             label={`Revenue · ${range}d`}
             value={formatMoney(analytics.recentRevenue)}
             delta={analytics.revenueDelta}
-            accent="#12a6a6"
+            accent="#16a34a"
             icon={<DollarSign size={16} />}
           />
           <KPI
@@ -327,13 +327,13 @@ const DashboardHome = () => {
           <div className="chart-block-header">
             <span className="chart-title">Bookings — last {range} days</span>
             <span className="chart-legend">
-              <span className="legend-dot" style={{ background: '#12a6a6' }} /> Bookings created
+              <span className="legend-dot" style={{ background: '#16a34a' }} /> Bookings created
             </span>
           </div>
           <AreaChart
             data={analytics.series}
             height={180}
-            color="#12a6a6"
+            color="#16a34a"
             accent="#f08700"
             formatTooltip={(p) => `${p.label} · ${p.value} booking${p.value === 1 ? '' : 's'}`}
           />
@@ -362,7 +362,7 @@ const DashboardHome = () => {
 
           <div className="split-card">
             <h4 className="split-title">Top Itineraries</h4>
-            <BarRows items={analytics.topItineraries} color="#12a6a6" valueLabel="bookings" />
+            <BarRows items={analytics.topItineraries} color="#16a34a" valueLabel="bookings" />
           </div>
 
           <div className="split-card">
@@ -446,7 +446,7 @@ const DashboardHome = () => {
         <h3 style={{ marginBottom: 20 }}>Quick Actions</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16 }}>
           {[
-            { label: 'New Itinerary', icon: <Plus size={22} />, color: '#12a6a6', path: '/dashboard/itineraries' },
+            { label: 'New Itinerary', icon: <Plus size={22} />, color: '#16a34a', path: '/dashboard/itineraries' },
             { label: 'My Bookings', icon: <BookOpen size={22} />, color: '#22c55e', path: '/dashboard/bookings' },
             ...(isAdmin
               ? [

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 // Small, dependency-free SVG charts tuned to the dashboard palette.
 
-export const AreaChart = ({ data = [], height = 140, color = '#12a6a6', accent = '#f08700', formatX, formatTooltip }) => {
+export const AreaChart = ({ data = [], height = 140, color = '#16a34a', accent = '#f08700', formatX, formatTooltip }) => {
   const [hover, setHover] = useState(null);
   const padding = { top: 16, right: 8, bottom: 22, left: 8 };
   const width = 600; // viewBox width — scales via preserveAspectRatio
@@ -140,7 +140,7 @@ export const Donut = ({ segments = [], size = 160, thickness = 22, centerLabel, 
   );
 };
 
-export const BarRows = ({ items = [], color = '#12a6a6', valueLabel = 'value' }) => {
+export const BarRows = ({ items = [], color = '#16a34a', valueLabel = 'value' }) => {
   const max = Math.max(1, ...items.map(i => i.value));
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -177,7 +177,7 @@ export const BarRows = ({ items = [], color = '#12a6a6', valueLabel = 'value' })
   );
 };
 
-export const KPI = ({ label, value, delta, deltaLabel, accent = '#12a6a6', icon }) => {
+export const KPI = ({ label, value, delta, deltaLabel, accent = '#16a34a', icon }) => {
   const positive = delta != null && delta >= 0;
   return (
     <div style={{

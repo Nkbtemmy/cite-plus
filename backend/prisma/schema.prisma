@@ -21,8 +21,11 @@ model User {
   role                 UserRole     @default(USER)
 
   // Status
-  isVerified           Boolean      @default(false)
-  verificationToken    String?      @unique
+  isVerified                  Boolean      @default(false)
+  verificationToken           String?      @unique
+  verificationTokenExpiresAt  DateTime?
+  passwordResetToken          String?      @unique
+  passwordResetTokenExpiresAt DateTime?
 
   // Relations
   createdItineraries   Itinerary[]         @relation("PlannerItineraries")

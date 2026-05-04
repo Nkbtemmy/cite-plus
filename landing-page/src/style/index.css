@@ -1,5 +1,5 @@
 :root {
-	--primary-green-color: #12a6a6;
+	--primary-green-color: #16a34a;
 	--primary-white-color: #ffffff;
 	--primary-black-color: #433f3f;
 	/* ******************** */
@@ -35,7 +35,7 @@ body {
 	background: #fafafa;
 	font-family: "Montserrat", "poppins", sans-serif !important;
 	font-weight: 400;
-	color: #444;
+	color: #333;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	overflow-x: hidden;

@@ -13,6 +13,10 @@ function Header() {
 	const menuRef = useRef(null);
 
 	const isHome = currentPath === '/';
+	const isAuthRoute =
+		['/login', '/register', '/forgetpassword'].includes(currentPath) ||
+		currentPath.startsWith('/verify-email/') ||
+		currentPath.startsWith('/reset-password/');
 
 	useEffect(() => {
 		const onScroll = () => setScrolled(window.scrollY > 40);
@@ -65,6 +69,8 @@ function Header() {
 		logout();
 		setMenuOpen(false);
 	};
+
+	if (isAuthRoute) return null;
 
 	return (
 		<header class={[style.header, !transparent ? style.scrolled : ''].join(' ')}>

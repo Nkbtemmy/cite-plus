@@ -12,15 +12,15 @@
   letter-spacing: 0.3px;
 }
 
-.badge-published  { background: #e6f7f7; color: #0e8e8e; border: 1px solid #b2dfdb; }
+.badge-published  { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
 .badge-draft      { background: #fdf6e8; color: #8a7344; border: 1px solid #f0dfb4; }
 .badge-archived   { background: #f4f4f4; color: #6f6f6f; border: 1px solid #ddd; }
 .badge-pending    { background: #fdf6e8; color: #8a7344; border: 1px solid #f0dfb4; }
-.badge-confirmed  { background: #e6f7f7; color: #0e8e8e; border: 1px solid #b2dfdb; }
+.badge-confirmed  { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
 .badge-cancelled  { background: #fdf0f0; color: #9a3c3c; border: 1px solid #f0c4c4; }
 .badge-completed  { background: #eef2f7; color: #4a6078; border: 1px solid #cdd7e1; }
 .badge-admin      { background: #f3eef8; color: #6b4c8e; border: 1px solid #d8cce8; }
-.badge-planner    { background: #e6f7f7; color: #0e8e8e; border: 1px solid #b2dfdb; }
+.badge-planner    { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
 .badge-user       { background: #f4f4f4; color: #6f6f6f; border: 1px solid #ddd; }
 
 /* ══════════════════════════════════════

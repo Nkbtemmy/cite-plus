@@ -10,7 +10,7 @@ import { adminService } from '../services/api';
 /* ── Helpers ── */
 const STATUS_CFG = {
   PENDING:  { label: 'Pending',  color: '#8a7344', bg: '#fdf6e8', border: '#f0dfb4', Icon: Clock },
-  APPROVED: { label: 'Approved', color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb', Icon: CheckCircle },
+  APPROVED: { label: 'Approved', color: '#15803d', bg: '#dcfce7', border: '#86efac', Icon: CheckCircle },
   REJECTED: { label: 'Rejected', color: '#9a3c3c', bg: '#fdf0f0', border: '#f0c4c4', Icon: XCircle },
 };
 
@@ -31,7 +31,7 @@ const StatusBadge = ({ status }) => {
 const InfoBlock = ({ icon, label, children }) => (
   <div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 5 }}>
-      {icon && <span style={{ color: '#12a6a6' }}>{icon}</span>}
+      {icon && <span style={{ color: '#16a34a' }}>{icon}</span>}
       <span style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: '#94a3b8' }}>
         {label}
       </span>
@@ -90,7 +90,7 @@ const AppRow = ({ app, onApprove, onReject }) => {
       >
         <div style={{
           width: 40, height: 40, borderRadius: 10, flexShrink: 0,
-          background: 'linear-gradient(135deg,#12a6a6,#0e8e8e)',
+          background: 'linear-gradient(135deg,#16a34a,#15803d)',
           color: 'white', fontWeight: 700, fontSize: '0.85rem',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
@@ -130,9 +130,9 @@ const AppRow = ({ app, onApprove, onReject }) => {
             {(app.portfolioUrl || app.websiteUrl || app.linkedinUrl) && (
               <InfoBlock icon={<Globe size={14} />} label="Online Presence">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {app.portfolioUrl && <a href={app.portfolioUrl} target="_blank" rel="noreferrer" style={{ color: '#12a6a6', fontSize: '0.83rem' }}>Portfolio ↗</a>}
-                  {app.websiteUrl   && <a href={app.websiteUrl}   target="_blank" rel="noreferrer" style={{ color: '#12a6a6', fontSize: '0.83rem' }}>Website ↗</a>}
-                  {app.linkedinUrl  && <a href={app.linkedinUrl}  target="_blank" rel="noreferrer" style={{ color: '#12a6a6', fontSize: '0.83rem' }}>LinkedIn ↗</a>}
+                  {app.portfolioUrl && <a href={app.portfolioUrl} target="_blank" rel="noreferrer" style={{ color: '#16a34a', fontSize: '0.83rem' }}>Portfolio ↗</a>}
+                  {app.websiteUrl   && <a href={app.websiteUrl}   target="_blank" rel="noreferrer" style={{ color: '#16a34a', fontSize: '0.83rem' }}>Website ↗</a>}
+                  {app.linkedinUrl  && <a href={app.linkedinUrl}  target="_blank" rel="noreferrer" style={{ color: '#16a34a', fontSize: '0.83rem' }}>LinkedIn ↗</a>}
                 </div>
               </InfoBlock>
             )}
@@ -266,9 +266,9 @@ export default function PlannerApplicationsManagement() {
       {/* Status tabs */}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         {[
-          { key: '',         label: 'All',      count: total,           color: '#12a6a6' },
+          { key: '',         label: 'All',      count: total,           color: '#16a34a' },
           { key: 'PENDING',  label: 'Pending',  count: counts.pending,  color: '#8a7344' },
-          { key: 'APPROVED', label: 'Approved', count: counts.approved, color: '#0e8e8e' },
+          { key: 'APPROVED', label: 'Approved', count: counts.approved, color: '#15803d' },
           { key: 'REJECTED', label: 'Rejected', count: counts.rejected, color: '#9a3c3c' },
         ].map(({ key, label, count, color }) => (
           <button

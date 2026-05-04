@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 
 const ROLE_CONFIG = {
   ADMIN: { color: '#6b4c8e', bg: '#f3eef8', border: '#d8cce8', label: 'Admin', icon: <Shield size={14} /> },
-  PLANNER: { color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb', label: 'Planner', icon: <Briefcase size={14} /> },
+  PLANNER: { color: '#15803d', bg: '#dcfce7', border: '#86efac', label: 'Planner', icon: <Briefcase size={14} /> },
   USER: { color: '#6f6f6f', bg: '#f4f4f4', border: '#ddd', label: 'User', icon: <User size={14} /> },
 };
 

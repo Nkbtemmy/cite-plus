@@ -6,9 +6,9 @@
 
 :root {
   /* Brand — matches landing page */
-  --primary:       #12a6a6;
-  --primary-hover: #0e8e8e;
-  --primary-light: #e6f7f7;
+  --primary:       #16a34a;
+  --primary-hover: #15803d;
+  --primary-light: #dcfce7;
   --accent:        #f08700;
   --accent-light:  #fff4e6;
   --danger:        #ef4444;
@@ -31,7 +31,7 @@
 
   /* Borders */
   --border-light: #e9eef1;
-  --border-focus: #12a6a6;
+  --border-focus: #16a34a;
 
   /* Layout */
   --sidebar-w:    260px;

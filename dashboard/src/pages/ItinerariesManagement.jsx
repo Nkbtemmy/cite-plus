@@ -4,7 +4,7 @@ import { adminService, authService, itineraryService } from '../services/api';
 import toast from 'react-hot-toast';
 
 const STATUS_STYLE = {
-  PUBLISHED: { color: '#0e8e8e', bg: '#e6f7f7', border: '#b2dfdb' },
+  PUBLISHED: { color: '#15803d', bg: '#dcfce7', border: '#86efac' },
   DRAFT:     { color: '#8a7344', bg: '#fdf6e8', border: '#f0dfb4' },
   ARCHIVED:  { color: '#6f6f6f', bg: '#f4f4f4', border: '#ddd' },
   CANCELLED: { color: '#9a3c3c', bg: '#fdf0f0', border: '#f0c4c4' },
@@ -24,7 +24,7 @@ const Badge = ({ status }) => {
 const ActionBtn = ({ onClick, label, icon, variant = 'default', title }) => {
   const variants = {
     default:  { color: '#433f3f', bg: 'transparent', border: '#ddd', hoverBg: '#f4f4f4' },
-    primary:  { color: '#0e8e8e', bg: 'transparent', border: '#b2dfdb', hoverBg: '#e6f7f7' },
+    primary:  { color: '#15803d', bg: 'transparent', border: '#86efac', hoverBg: '#dcfce7' },
     danger:   { color: '#9a3c3c', bg: 'transparent', border: '#f0c4c4', hoverBg: '#fdf0f0' },
   };
   const v = variants[variant] || variants.default;
@@ -109,7 +109,7 @@ const TagInput = ({ tags, onChange, placeholder, categorize }) => {
     onClick={(e) => e.currentTarget.querySelector('input')?.focus()}
     >
       {tags.map((tag, i) => {
-        const cat = categorize ? categorizeActivity(tag) : { color: '#12a6a6', bg: '#e6f7f7' };
+        const cat = categorize ? categorizeActivity(tag) : { color: '#16a34a', bg: '#dcfce7' };
         return (
           <span key={i} style={{
             background: cat.bg, color: cat.color, padding: '3px 8px 3px 10px',
@@ -208,19 +208,19 @@ const ImageUpload = ({ value, onChange }) => {
           onDrop={handleDrop}
           onClick={() => fileRef.current?.click()}
           style={{
-            border: `2px dashed ${dragging ? '#12a6a6' : '#e2e8f0'}`,
+            border: `2px dashed ${dragging ? '#16a34a' : '#e2e8f0'}`,
             borderRadius: 12, padding: '32px 20px', textAlign: 'center',
             cursor: 'pointer', background: dragging ? '#f0f9ff' : '#fafbfc',
             transition: 'all 0.2s',
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 48, height: 48, borderRadius: 12, background: '#e6f7f7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Upload size={22} color="#12a6a6" />
+            <div style={{ width: 48, height: 48, borderRadius: 12, background: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Upload size={22} color="#16a34a" />
             </div>
             <div>
               <p style={{ margin: 0, fontWeight: 600, fontSize: '0.9rem', color: '#0f172a' }}>
-                Drop an image here or <span style={{ color: '#12a6a6' }}>browse</span>
+                Drop an image here or <span style={{ color: '#16a34a' }}>browse</span>
               </p>
               <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#94a3b8' }}>
                 PNG, JPG up to 5 MB
@@ -329,7 +329,7 @@ const MultiImageUpload = ({ values = [], onChange, coverUrl, onSetCover }) => {
                   overflow: 'hidden',
                   background: '#f1f5f9',
                   aspectRatio: '4 / 3',
-                  border: isCover ? '2px solid #12a6a6' : '2px solid transparent',
+                  border: isCover ? '2px solid #16a34a' : '2px solid transparent',
                   transition: 'border-color 0.15s',
                 }}
               >
@@ -358,7 +358,7 @@ const MultiImageUpload = ({ values = [], onChange, coverUrl, onSetCover }) => {
                   <span style={{
                     position: 'absolute',
                     top: 6, left: 34,
-                    background: '#12a6a6',
+                    background: '#16a34a',
                     color: 'white',
                     fontSize: '0.65rem',
                     fontWeight: 700,
@@ -442,7 +442,7 @@ const MultiImageUpload = ({ values = [], onChange, coverUrl, onSetCover }) => {
                       onClick={() => onSetCover(url)}
                       title="Use as cover"
                       style={{
-                        background: 'rgba(18,166,166,0.95)',
+                        background: 'rgba(22,163,74,0.95)',
                         color: 'white',
                         border: 'none',
                         borderRadius: 6,
@@ -472,7 +472,7 @@ const MultiImageUpload = ({ values = [], onChange, coverUrl, onSetCover }) => {
           onDrop={handleDrop}
           onClick={() => fileRef.current?.click()}
           style={{
-            border: `2px dashed ${dragging ? '#12a6a6' : '#e2e8f0'}`,
+            border: `2px dashed ${dragging ? '#16a34a' : '#e2e8f0'}`,
             borderRadius: 12,
             padding: values.length === 0 ? '32px 20px' : '20px',
             textAlign: 'center',
@@ -485,15 +485,15 @@ const MultiImageUpload = ({ values = [], onChange, coverUrl, onSetCover }) => {
             <div style={{
               width: 40, height: 40,
               borderRadius: 10,
-              background: '#e6f7f7',
+              background: '#dcfce7',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <ImageIcon size={18} color="#12a6a6" />
+              <ImageIcon size={18} color="#16a34a" />
             </div>
             <p style={{ margin: 0, fontWeight: 600, fontSize: '0.85rem', color: '#0f172a' }}>
-              Drop images here or <span style={{ color: '#12a6a6' }}>browse</span>
+              Drop images here or <span style={{ color: '#16a34a' }}>browse</span>
             </p>
             <p style={{ margin: 0, fontSize: '0.76rem', color: '#94a3b8' }}>
               PNG, JPG up to 5 MB · {values.length}/{MAX_GALLERY_IMAGES} added
@@ -665,7 +665,7 @@ const ItineraryForm = ({ initial, onSave, onCancel }) => {
             <div style={{
               background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 10,
               padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 8,
-              fontSize: '0.88rem', color: '#0e8e8e',
+              fontSize: '0.88rem', color: '#15803d',
             }}>
               <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>{duration}</span>
               <span>{duration === 1 ? 'day' : 'days'} — {new Date(form.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} to {new Date(form.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>

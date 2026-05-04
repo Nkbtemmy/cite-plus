@@ -34,6 +34,10 @@ export const authAPI = {
   getProfile: () => api.get('/user/profile'),
   updateProfile: (data) => api.patch('/user/profile', data),
   forgotPassword: (email) => api.post('/user/forgot-password', { email }),
+  resendVerification: (email) => api.post('/user/resend-verification', { email }),
+  verifyEmail: (token) => api.get(`/user/verify-email/${encodeURIComponent(token)}`),
+  resetPassword: (token, password, confirmPassword) =>
+    api.put(`/user/reset-password/${encodeURIComponent(token)}`, { password, confirmPassword }),
 };
 
 export const itineraryAPI = {

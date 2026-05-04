@@ -1,7 +1,33 @@
 import { Link } from 'preact-router/match';
+import { useState, useEffect } from 'preact/hooks';
 import style from './style.module.scss';
 
-const Footer = () => (
+const Footer = () => {
+  const [path, setPath] = useState(
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', sync);
+    window.addEventListener('pushstate', sync);
+    window.addEventListener('replacestate', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('pushstate', sync);
+      window.removeEventListener('replacestate', sync);
+    };
+  }, []);
+
+  if (
+    ['/login', '/register', '/forgetpassword'].includes(path) ||
+    path.startsWith('/verify-email/') ||
+    path.startsWith('/reset-password/')
+  ) {
+    return null;
+  }
+
+  return (
   <footer class={style.footer}>
     <div class={style.inner}>
 
@@ -66,19 +92,19 @@ const Footer = () => (
           <div class={style.col}>
             <h4>Company</h4>
             <ul>
-              <li><a href="#">About Us</a></li>
-              <li><a href="#">Image Rwanda</a></li>
-              <li><a href="#">Visit Rwanda</a></li>
-              <li><a href="#">Contact</a></li>
+              <li><Link href="/about">About Us</Link></li>
+              <li><a href="https://imagerwanda.com" target="_blank" rel="noreferrer">Image Rwanda</a></li>
+              <li><a href="https://www.visitrwanda.com" target="_blank" rel="noreferrer">Visit Rwanda</a></li>
+              <li><Link href="/contact">Contact</Link></li>
             </ul>
           </div>
 
           <div class={style.col}>
             <h4>Legal</h4>
             <ul>
-              <li><a href="#">Terms of Service</a></li>
-              <li><a href="#">Privacy Policy</a></li>
-              <li><a href="#">Cookie Policy</a></li>
+              <li><Link href="/terms">Terms of Service</Link></li>
+              <li><Link href="/privacy">Privacy Policy</Link></li>
+              <li><Link href="/cookies">Cookie Policy</Link></li>
             </ul>
           </div>
         </div>
@@ -101,6 +127,7 @@ const Footer = () => (
 
     </div>
   </footer>
-);
+  );
+};
 
 export default Footer;

@@ -41,6 +41,12 @@ export const resetPasswordSchema = validate(
   })
 );
 
+export const resendVerificationSchema = validate(
+  Joi.object({
+    email: Joi.string().email().required(),
+  })
+);
+
 export const plannerApplicationSchema = validate(
   Joi.object({
     bio: Joi.string().min(50).required(),

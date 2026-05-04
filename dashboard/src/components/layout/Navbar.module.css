@@ -107,6 +107,36 @@
 
 @media (max-width: 768px) { .datePill { display: none; } .sep { display: none; } }
 
+.viewSiteBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #15803d;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.viewSiteBtn:hover {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.viewSiteBtn .viewSiteExt {
+  opacity: 0.7;
+}
+
+@media (max-width: 768px) {
+  .viewSiteBtn span { display: none; }
+  .viewSiteBtn { padding: 7px 9px; }
+}
+
 .iconBtn {
   position: relative;
   width: 36px;
@@ -124,8 +154,8 @@
 }
 .iconBtn:hover {
   background: var(--primary-light);
-  border-color: #12a6a6;
-  color: #12a6a6;
+  border-color: #16a34a;
+  color: #16a34a;
 }
 
 .notifDot {
@@ -134,7 +164,7 @@
   right: 7px;
   width: 7px;
   height: 7px;
-  background: #f08700;
+  background: #16a34a;
   border-radius: 50%;
   border: 2px solid white;
 }
@@ -163,7 +193,7 @@
   color: var(--text-dark);
 }
 .userBtn:hover {
-  border-color: #12a6a6;
+  border-color: #16a34a;
   background: var(--primary-light);
 }
 
@@ -171,7 +201,7 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #12a6a6, #0e8e8e);
+  background: linear-gradient(135deg, #16a34a, #15803d);
   color: white;
   font-size: 0.74rem;
   font-weight: 700;
@@ -198,7 +228,7 @@
 
 .userRole {
   font-size: 0.67rem;
-  color: #12a6a6;
+  color: #16a34a;
   font-weight: 600;
   text-transform: capitalize;
 }
@@ -242,7 +272,7 @@
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: linear-gradient(135deg, #12a6a6, #0e8e8e);
+  background: linear-gradient(135deg, #16a34a, #15803d);
   color: white;
   font-size: 0.8rem;
   font-weight: 700;
@@ -277,7 +307,7 @@
   margin-top: 5px;
   padding: 2px 8px;
   background: var(--primary-light);
-  color: #12a6a6;
+  color: #16a34a;
   border-radius: 20px;
   font-size: 0.65rem;
   font-weight: 700;

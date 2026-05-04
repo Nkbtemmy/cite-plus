@@ -1,0 +1,334 @@
+.about {
+  width: 100%;
+  background: #fafafa;
+  padding-top: 64px;
+}
+
+.sectionInner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: #16a34a;
+  text-transform: uppercase;
+}
+
+.sectionTitle {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  color: #052e16;
+  margin: 8px 0 32px;
+  letter-spacing: -0.5px;
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #fff;
+  border: none;
+  padding: 14px 26px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 10px 24px rgba(22, 163, 74, 0.28);
+  transition: transform 0.15s, box-shadow 0.18s;
+  text-decoration: none;
+
+  &:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(22, 163, 74, 0.36); }
+}
+
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: #052e16;
+  border: 1.5px solid #e2e8f0;
+  padding: 14px 26px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  text-decoration: none;
+  transition: border-color 0.18s, color 0.18s;
+
+  &:hover { border-color: #16a34a; color: #16a34a; }
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  min-height: 460px;
+  background: url('https://www.visitrwanda.com/wp-content/uploads/fly-images/1544/Visit-Rwanda-Kwita-Izina-Baby-Gorilla-3-1920x1280.jpg?auto=compress&cs=tinysrgb&w=1600') center/cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  color: #fff;
+  isolation: isolate;
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(5, 46, 22, 0.85) 0%, rgba(21, 128, 61, 0.78) 100%);
+  z-index: -1;
+}
+
+.heroInner {
+  max-width: 760px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.heroEyebrow {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #bbf7d0;
+}
+
+.hero h1 {
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  margin: 0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+
+  em {
+    font-style: normal;
+    color: #bbf7d0;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.heroLede {
+  max-width: 600px;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.92);
+  margin: 0;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Mission */
+.mission { padding: 80px 0; }
+
+.missionGrid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 60px;
+  align-items: center;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; gap: 36px; }
+}
+
+.missionCopy {
+  h2 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    color: #052e16;
+    margin: 8px 0 18px;
+    letter-spacing: -0.5px;
+  }
+  p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #475569;
+    margin: 0 0 14px;
+  }
+  button { margin-top: 18px; }
+}
+
+.missionStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+
+  div {
+    background: #fff;
+    border: 1px solid #e9eef1;
+    border-radius: 16px;
+    padding: 28px 22px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+
+    strong {
+      display: block;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #15803d;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    span {
+      display: block;
+      margin-top: 6px;
+      color: #64748b;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+  }
+}
+
+/* Values */
+.values {
+  padding: 60px 0 80px;
+  background: #fff;
+}
+
+.valuesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+
+  @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 600px) { grid-template-columns: 1fr; }
+}
+
+.valueCard {
+  background: #f8fafc;
+  border: 1px solid #e9eef1;
+  border-radius: 16px;
+  padding: 24px;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+    border-color: #86efac;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #052e16;
+    margin: 14px 0 8px;
+  }
+  p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #475569;
+    margin: 0;
+  }
+}
+
+.valueIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.14), rgba(34, 197, 94, 0.14));
+  border: 1px solid rgba(22, 163, 74, 0.22);
+  color: #16a34a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Story */
+.story { padding: 80px 0; }
+
+.storyGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 50px;
+  align-items: center;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; gap: 30px; }
+}
+
+.storyImage {
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
+  aspect-ratio: 4/5;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+
+  @media (max-width: 900px) { aspect-ratio: 16/10; }
+}
+
+.storyCopy {
+  h2 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    color: #052e16;
+    margin: 8px 0 18px;
+    letter-spacing: -0.5px;
+  }
+  p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #475569;
+    margin: 0 0 14px;
+  }
+}
+
+.storyTags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid #86efac;
+  }
+}
+
+/* CTA */
+.cta {
+  padding: 60px 20px 80px;
+  background: linear-gradient(135deg, #052e16 0%, #15803d 100%);
+  color: #fff;
+}
+
+.ctaInner {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+
+  h2 {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    margin: 0 0 12px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  p {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 1rem;
+    margin: 0 0 24px;
+  }
+}
+
+.ctaActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}

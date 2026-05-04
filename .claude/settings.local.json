@@ -48,7 +48,12 @@
       "Bash(docker compose *)",
       "Bash(curl -s -H \"Cache-Control: no-cache\" -H \"Pragma: no-cache\" \"http://localhost:80/?v=$\\(date +%s\\)\")",
       "Bash(curl -s http://localhost:80/assets/index-DmffYH7D.css)",
-      "Bash(docker cp *)"
+      "Bash(docker cp *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost/)",
+      "Bash(node --check src/utility/mailer.js)",
+      "Bash(node --check src/controllers/user.js)",
+      "Bash(node --check src/routes/userRoutes.js)",
+      "Bash(node --check src/validators/user.js)"
     ]
   }
 }

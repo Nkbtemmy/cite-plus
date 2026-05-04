@@ -273,7 +273,7 @@ const ActivitiesList = () => {
           align-items: center;
           justify-content: center;
           color: var(--text-muted);
-          background: linear-gradient(135deg, rgba(18,166,166,0.1) 0%, rgba(22,23,29,0.1) 100%);
+          background: linear-gradient(135deg, rgba(22,163,74,0.1) 0%, rgba(22,23,29,0.1) 100%);
         }
 
         .status-badge {
