@@ -71,7 +71,9 @@
 .hero {
   position: relative;
   min-height: 460px;
-  background: url('https://www.visitrwanda.com/wp-content/uploads/fly-images/1544/Visit-Rwanda-Kwita-Izina-Baby-Gorilla-3-1920x1280.jpg?auto=compress&cs=tinysrgb&w=1600') center/cover no-repeat;
+  // Reference imagery sourced from visitrwanda.com — Lake Kivu drone shot
+  // reads better than a tight gorilla portrait at this wide hero scale.
+  background: url('https://visitrwanda.com/wp-content/uploads/fly-images/1181/Visit-Rwanda_-Lake-Kivu-Drone-of-Islands-1920x1439.jpg') center/cover no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -117,6 +117,8 @@ const Footer = () => {
       <div class={style.bottom}>
         <p class={style.copy}>
           &copy; {new Date().getFullYear()} CitePlus Rwanda. All rights reserved. Powered by <strong>IMAGE Rwanda</strong>.
+          <br />
+          <small>Reference imagery sourced from <a href="https://www.visitrwanda.com" target="_blank" rel="noreferrer">visitrwanda.com</a>.</small>
         </p>
         <div class={style.visitRwanda}>
           <span>Promoting</span>

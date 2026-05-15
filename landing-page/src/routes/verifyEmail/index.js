@@ -6,6 +6,7 @@ import {
   ArrowLeft, MailCheck, AlertTriangle, RefreshCw, ShieldCheck, Mountain, Compass,
 } from 'lucide-react';
 import style from './style.module.scss';
+import { visitRwandaImages } from '../../data/visitRwandaImages';
 
 const VerifyEmail = ({ token }) => {
   const { verifyEmail, resendVerification } = useAuth();
@@ -59,8 +60,8 @@ const VerifyEmail = ({ token }) => {
       <aside class={style.brandPanel}>
         <div class={style.brandPanelImage}>
           <img
-            src="https://www.visitrwanda.com/wp-content/uploads/fly-images/1544/Visit-Rwanda-Kwita-Izina-Baby-Gorilla-3-1920x1280.jpg?auto=compress&cs=tinysrgb&w=1200"
-            alt="Rwanda landscape"
+            src={visitRwandaImages.parks.gallery[4]}
+            alt="Canopy walkway in Nyungwe National Park"
           />
           <div class={style.brandPanelGradient} />
         </div>

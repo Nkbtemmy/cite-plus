@@ -14,6 +14,11 @@ dotenv.config();
 
 const app = express();
 
+// Trust the first hop (nginx in docker-compose) so X-Forwarded-For yields the
+// real client IP and express-rate-limit can key off it without throwing
+// ERR_ERL_UNEXPECTED_X_FORWARDED_FOR. "1" = one proxy in front (nginx).
+app.set('trust proxy', 1);
+
 // Security middleware
 app.use(helmet());
 

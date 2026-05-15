@@ -1,5 +1,6 @@
 import { route } from 'preact-router';
 import style from './style.module.scss';
+import { visitRwandaImages } from '../../data/visitRwandaImages';
 
 const Pitching = () => {
   return (
@@ -7,7 +8,7 @@ const Pitching = () => {
       <div class={style.pitchContainer}>
         <div
           class={style.pitchBack}
-          style={{ backgroundImage: 'url("https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&w=1200")' }}
+          style={{ backgroundImage: `url("${visitRwandaImages.lakeKivu.hero}")` }}
         />
         <div class={style.pitchInfo}>
           <span class={style.pitchTag}>Visit Rwanda</span>

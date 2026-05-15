@@ -6,6 +6,7 @@ import Testimonials from './testimonials';
 import Pitching from './pitching';
 import Experience from './experience';
 import QuestionAndAns from './question';
+import { visitRwandaHero } from '../../data/visitRwandaImages';
 
 const Home = () => {
   const [isVideoOpen, setVideoOpen] = useState(false);
@@ -15,8 +16,8 @@ const Home = () => {
       <section class={style.heroSection}>
         <div class={style.artwork}>
           <img
-            alt="Rwanda Mountain Gorillas"
-            src="https://www.visitrwanda.com/wp-content/uploads/fly-images/1544/Visit-Rwanda-Kwita-Izina-Baby-Gorilla-3-1920x1280.jpg?auto=compress&cs=tinysrgb&w=1200"
+            alt="Silverback gorilla in the bamboo of Volcanoes National Park"
+            src={visitRwandaHero}
           />
           <div class={style.heroGradient} />
         </div>

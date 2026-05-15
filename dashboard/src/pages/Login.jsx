@@ -4,6 +4,7 @@ import {
   Eye, EyeOff, ArrowLeft, Mail, Lock, ShieldCheck, BarChart3, Users,
 } from 'lucide-react';
 import { authService } from '../services/api';
+import { dashboardBrandHero } from '../data/visitRwandaImages';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -45,10 +46,7 @@ const Login = () => {
       {/* ── Brand panel ── */}
       <aside className="brand-panel">
         <div className="brand-bg">
-          <img
-            src="https://www.visitrwanda.com/wp-content/uploads/fly-images/1544/Visit-Rwanda-Kwita-Izina-Baby-Gorilla-3-1920x1280.jpg?auto=compress&cs=tinysrgb&w=1200"
-            alt=""
-          />
+          <img src={dashboardBrandHero} alt="Kigali skyline" />
           <div className="brand-grad" />
         </div>
 

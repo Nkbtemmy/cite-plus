@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { route } from 'preact-router';
 import { useState } from 'preact/hooks';
 import { Eye, EyeOff, ArrowLeft, Mail, Lock, Mountain, Compass, Heart } from 'lucide-react';
+import { visitRwandaImages } from '../../data/visitRwandaImages';
 
 const Login = () => {
   const { login } = useAuth();
@@ -49,8 +50,8 @@ const Login = () => {
       <aside class={style.brandPanel}>
         <div class={style.brandPanelImage}>
           <img
-            src="https://www.visitrwanda.com/wp-content/uploads/fly-images/1544/Visit-Rwanda-Kwita-Izina-Baby-Gorilla-3-1920x1280.jpg?auto=compress&cs=tinysrgb&w=1200"
-            alt="Rwanda landscape"
+            src={visitRwandaImages.lakeKivu.hero}
+            alt="Lake Kivu islands seen from the air"
           />
           <div class={style.brandPanelGradient} />
         </div>

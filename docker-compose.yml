@@ -79,6 +79,15 @@ services:
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
       - FRONTEND_URL=${FRONTEND_URL}
       - DASHBOARD_URL=${DASHBOARD_URL}
+
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_SECURE=${SMTP_SECURE:-false}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SENDER_NAME=${SENDER_NAME:-CITE Plus}
+      - SENDER_EMAIL=${SENDER_EMAIL:-noreply@citeplus.rw}
+      - SMTP_FROM=${SMTP_FROM:-CITE Plus <noreply@citeplus.rw>}
     depends_on:
       postgres:
         condition: service_healthy
