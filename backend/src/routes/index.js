@@ -6,6 +6,9 @@ import itineraryRoutes from './itinerary.js';
 import bookingRoutes from './booking.js';
 import adminRoutes from './admin.js';
 import plannerApplicationRoutes from './plannerApplication.js';
+import safetyRoutes from './safety.js';
+import vehicleRoutes from './vehicle.js';
+import marketplaceRoutes from './marketplace.js';
 
 const router = express.Router();
 
@@ -33,5 +36,8 @@ router.use('/api/v1', itineraryRoutes);
 router.use('/api/v1', bookingRoutes);
 router.use('/api/v1', adminRoutes);
 router.use('/api/v1', plannerApplicationRoutes);
+router.use('/api/v1', safetyRoutes);
+router.use('/api/v1', vehicleRoutes);
+router.use('/api/v1', marketplaceRoutes);
 
 export default router;

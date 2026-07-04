@@ -1,5 +1,6 @@
 import prisma from '../database/prisma.js';
 import logger from '../utils/logger.js';
+import { vehicleExpiryIssues } from './vehicle.js';
 
 class AdminController {
   static async getStats(req, res) {
@@ -165,17 +166,41 @@ class AdminController {
         return res.status(400).json({ error: 'Invalid status.' });
       }
 
+      const existing = await prisma.booking.findUnique({ where: { id: bookingId } });
+      if (!existing) {
+        return res.status(404).json({ error: 'Booking not found.' });
+      }
+
+      // participantCount tracks confirmed seats only. Adjust on transitions
+      // crossing the CONFIRMED boundary in either direction.
+      const seats = existing.seatCount || existing.numberOfParticipants;
+      let participantDelta = 0;
+      if (existing.status !== 'CONFIRMED' && status === 'CONFIRMED') {
+        participantDelta = +seats;
+      } else if (existing.status === 'CONFIRMED' && status !== 'CONFIRMED') {
+        participantDelta = -seats;
+      }
+
       const data = { status };
       if (status === 'CONFIRMED') data.confirmedAt = new Date();
       if (status === 'CANCELLED') data.cancelledAt = new Date();
 
-      const booking = await prisma.booking.update({
-        where: { id: bookingId },
-        data,
-        include: {
-          user: { select: { firstName: true, lastName: true, email: true } },
-          itinerary: { select: { title: true } },
-        },
+      const booking = await prisma.$transaction(async (tx) => {
+        const b = await tx.booking.update({
+          where: { id: bookingId },
+          data,
+          include: {
+            user: { select: { firstName: true, lastName: true, email: true } },
+            itinerary: { select: { title: true } },
+          },
+        });
+        if (participantDelta !== 0) {
+          await tx.itinerary.update({
+            where: { id: existing.itineraryId },
+            data: { participantCount: { increment: participantDelta } },
+          });
+        }
+        return b;
       });
 
       return res.status(200).json({ message: 'Booking status updated.', data: booking });
@@ -183,6 +208,7 @@ class AdminController {
       if (error.code === 'P2025') {
         return res.status(404).json({ error: 'Booking not found.' });
       }
+      logger.error('Update booking status error', { message: error.message });
       return res.status(500).json({ error: 'Internal server error.' });
     }
   }
@@ -300,9 +326,56 @@ class AdminController {
     try {
       const { itineraryId } = req.params;
 
+      // Admin force-publish is allowed, but must follow the review approval.
+      const existing = await prisma.itinerary.findUnique({
+        where: { id: itineraryId },
+        select: {
+          reviewStatus: true, requiresVehicle: true, vehicleId: true,
+          vehicle: true,
+        },
+      });
+      if (!existing) {
+        return res.status(404).json({ error: 'Itinerary not found.' });
+      }
+      if (existing.reviewStatus !== 'APPROVED') {
+        return res.status(400).json({
+          error: 'Cannot publish — itinerary has not been review-approved yet.',
+          reviewStatus: existing.reviewStatus,
+        });
+      }
+      if (existing.requiresVehicle) {
+        const issues = vehicleExpiryIssues(existing.vehicle);
+        if (issues.length) {
+          return res.status(400).json({
+            error: `Cannot publish — vehicle issue(s): ${issues.join('; ')}.`,
+          });
+        }
+      }
+
+      const unconfirmedSponsorships = await prisma.sponsorship.count({
+        where: { itineraryId, status: { in: ['PENDING', 'DECLINED', 'WITHDRAWN'] } },
+      });
+      if (unconfirmedSponsorships > 0) {
+        return res.status(400).json({
+          error: `Cannot publish — ${unconfirmedSponsorships} sponsorship(s) are not CONFIRMED.`,
+        });
+      }
+
       const itinerary = await prisma.itinerary.update({
         where: { id: itineraryId },
         data: { status: 'PUBLISHED', publishedAt: new Date() },
+      });
+
+      await prisma.legalAuditLog.create({
+        data: {
+          actorUserId: req.userId,
+          action: 'ITINERARY_PUBLISHED',
+          subjectType: 'Itinerary',
+          subjectId: itineraryId,
+          payload: {},
+          ipAddress: req.ip,
+          userAgent: req.get('user-agent') || null,
+        },
       });
 
       return res.status(200).json({ message: 'Itinerary published.', data: itinerary });

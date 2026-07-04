@@ -1,6 +1,16 @@
 import prisma from '../database/prisma.js';
 import logger from '../utils/logger.js';
 
+const ID_TYPES   = ['NATIONAL_ID', 'PASSPORT', 'DRIVERS_LICENSE'];
+const KYC_REVIEW_DECISIONS = ['VERIFY', 'REJECT'];
+const KYC_VERIFICATION_TTL_DAYS = 365;
+
+function isFutureDate(v) {
+  if (!v) return false;
+  const d = new Date(v);
+  return !Number.isNaN(d.getTime()) && d > new Date();
+}
+
 class PlannerApplicationController {
 
   // POST /api/v1/planner/apply — authenticated USER submits application
@@ -201,6 +211,209 @@ class PlannerApplicationController {
 
       return res.status(200).json({ message: 'Application rejected.' });
     } catch (error) {
+      return res.status(500).json({ error: 'Internal server error.' });
+    }
+  }
+
+  // ── Phase 1 — KYC ────────────────────────────────────────────────
+
+  // PUT /api/v1/planner/my-application/kyc
+  // Planner uploads or updates their KYC documents. Submitting any new doc
+  // moves kycStatus to PENDING (regardless of prior state) so admins re-review.
+  static async submitKyc(req, res) {
+    try {
+      const {
+        governmentIdType,
+        governmentIdNumber,
+        governmentIdUrl,
+        selfieVerificationUrl,
+        criminalRecordUrl,
+        tourismLicenseNumber,
+        tourismLicenseUrl,
+        tourismLicenseExpiresAt,
+        insurancePolicyUrl,
+        insurancePolicyExpiresAt,
+      } = req.body;
+
+      const application = await prisma.plannerApplication.findUnique({
+        where: { userId: req.userId },
+      });
+      if (!application) {
+        return res.status(404).json({
+          error: 'You must submit a planner application before uploading KYC docs.',
+        });
+      }
+
+      if (governmentIdType && !ID_TYPES.includes(governmentIdType)) {
+        return res.status(400).json({ error: `governmentIdType must be one of ${ID_TYPES.join(', ')}` });
+      }
+      if (tourismLicenseExpiresAt && !isFutureDate(tourismLicenseExpiresAt)) {
+        return res.status(400).json({ error: 'tourismLicenseExpiresAt must be a future date.' });
+      }
+      if (insurancePolicyExpiresAt && !isFutureDate(insurancePolicyExpiresAt)) {
+        return res.status(400).json({ error: 'insurancePolicyExpiresAt must be a future date.' });
+      }
+
+      const patch = {};
+      const setIf = (key, value) => {
+        if (value !== undefined) patch[key] = value === '' ? null : value;
+      };
+      setIf('governmentIdType', governmentIdType);
+      setIf('governmentIdNumber', governmentIdNumber?.trim());
+      setIf('governmentIdUrl', governmentIdUrl?.trim());
+      setIf('selfieVerificationUrl', selfieVerificationUrl?.trim());
+      setIf('criminalRecordUrl', criminalRecordUrl?.trim());
+      setIf('tourismLicenseNumber', tourismLicenseNumber?.trim());
+      setIf('tourismLicenseUrl', tourismLicenseUrl?.trim());
+      setIf('tourismLicenseExpiresAt', tourismLicenseExpiresAt ? new Date(tourismLicenseExpiresAt) : undefined);
+      setIf('insurancePolicyUrl', insurancePolicyUrl?.trim());
+      setIf('insurancePolicyExpiresAt', insurancePolicyExpiresAt ? new Date(insurancePolicyExpiresAt) : undefined);
+
+      // Any KYC submission forces a fresh review cycle.
+      patch.kycStatus      = 'PENDING';
+      patch.kycReviewNotes = null;
+      patch.kycReviewedById = null;
+      patch.kycReviewedAt  = null;
+      patch.kycExpiresAt   = null;
+
+      const updated = await prisma.plannerApplication.update({
+        where: { userId: req.userId },
+        data: patch,
+      });
+
+      await prisma.legalAuditLog.create({
+        data: {
+          actorUserId: req.userId,
+          action: 'PLANNER_KYC_SUBMITTED',
+          subjectType: 'PlannerApplication',
+          subjectId: application.id,
+          payload: { fields: Object.keys(patch).filter(k => !k.startsWith('kyc')) },
+          ipAddress: req.ip,
+          userAgent: req.get('user-agent') || null,
+        },
+      });
+
+      return res.status(200).json({
+        message: 'KYC documents submitted. An admin will review them shortly.',
+        data: updated,
+      });
+    } catch (error) {
+      logger.error('Submit KYC error', { message: error.message });
+      return res.status(500).json({ error: 'Internal server error.' });
+    }
+  }
+
+  // GET /api/v1/admin/planner-applications/kyc-queue
+  static async listKycQueue(req, res) {
+    try {
+      const { page = 1, limit = 20, status } = req.query;
+      const skip = (parseInt(page) - 1) * parseInt(limit);
+
+      const where = status
+        ? { kycStatus: status.toUpperCase() }
+        : { kycStatus: 'PENDING' };
+
+      const [items, total, pending, verified, rejected, expired] = await Promise.all([
+        prisma.plannerApplication.findMany({
+          where,
+          skip,
+          take: parseInt(limit),
+          orderBy: { updatedAt: 'asc' },
+          include: {
+            user: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
+          },
+        }),
+        prisma.plannerApplication.count({ where }),
+        prisma.plannerApplication.count({ where: { kycStatus: 'PENDING'  } }),
+        prisma.plannerApplication.count({ where: { kycStatus: 'VERIFIED' } }),
+        prisma.plannerApplication.count({ where: { kycStatus: 'REJECTED' } }),
+        prisma.plannerApplication.count({ where: { kycStatus: 'EXPIRED'  } }),
+      ]);
+
+      return res.status(200).json({
+        data: items,
+        total,
+        page: parseInt(page),
+        counts: { pending, verified, rejected, expired },
+      });
+    } catch (error) {
+      logger.error('List KYC queue error', { message: error.message });
+      return res.status(500).json({ error: 'Internal server error.' });
+    }
+  }
+
+  // POST /api/v1/admin/planner-applications/:applicationId/kyc-review
+  // Body: { decision: 'VERIFY' | 'REJECT', notes? }
+  static async reviewKyc(req, res) {
+    try {
+      const { applicationId } = req.params;
+      const { decision, notes } = req.body;
+
+      if (!KYC_REVIEW_DECISIONS.includes(decision)) {
+        return res.status(400).json({ error: "decision must be 'VERIFY' or 'REJECT'." });
+      }
+      if (decision === 'REJECT' && !notes?.trim()) {
+        return res.status(400).json({ error: 'notes are required when rejecting KYC.' });
+      }
+
+      const application = await prisma.plannerApplication.findUnique({
+        where: { id: applicationId },
+        select: {
+          id: true,
+          kycStatus: true,
+          governmentIdUrl: true,
+          selfieVerificationUrl: true,
+        },
+      });
+      if (!application) {
+        return res.status(404).json({ error: 'Application not found.' });
+      }
+      if (decision === 'VERIFY') {
+        if (!application.governmentIdUrl || !application.selfieVerificationUrl) {
+          return res.status(400).json({
+            error: 'Cannot verify — governmentIdUrl and selfieVerificationUrl are required.',
+          });
+        }
+      }
+
+      const now = new Date();
+      const kycExpiresAt = decision === 'VERIFY'
+        ? new Date(now.getTime() + KYC_VERIFICATION_TTL_DAYS * 24 * 3600 * 1000)
+        : null;
+
+      const updated = await prisma.$transaction(async (tx) => {
+        const u = await tx.plannerApplication.update({
+          where: { id: applicationId },
+          data: {
+            kycStatus: decision === 'VERIFY' ? 'VERIFIED' : 'REJECTED',
+            kycReviewNotes: notes?.trim() || null,
+            kycReviewedById: req.userId,
+            kycReviewedAt: now,
+            kycExpiresAt,
+          },
+        });
+
+        await tx.legalAuditLog.create({
+          data: {
+            actorUserId: req.userId,
+            action: decision === 'VERIFY' ? 'PLANNER_KYC_VERIFIED' : 'PLANNER_KYC_REJECTED',
+            subjectType: 'PlannerApplication',
+            subjectId: applicationId,
+            payload: { previousStatus: application.kycStatus, kycExpiresAt, notes: notes?.trim() || null },
+            ipAddress: req.ip,
+            userAgent: req.get('user-agent') || null,
+          },
+        });
+
+        return u;
+      });
+
+      return res.status(200).json({
+        message: decision === 'VERIFY' ? 'KYC verified.' : 'KYC rejected.',
+        data: updated,
+      });
+    } catch (error) {
+      logger.error('Review KYC error', { message: error.message });
       return res.status(500).json({ error: 'Internal server error.' });
     }
   }

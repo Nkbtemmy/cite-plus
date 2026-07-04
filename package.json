@@ -1,0 +1,33 @@
+{
+  "name": "image-rwanda-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Image Rwanda — multi-brand creative platform (monorepo)",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "dev:landing": "pnpm --filter citeplus dev",
+    "dev:dashboard": "pnpm --filter dashboard dev",
+    "dev:api": "pnpm --filter citeplus-backend dev",
+    "build": "pnpm -r run build",
+    "lint": "pnpm -r run lint",
+    "start:api": "pnpm --filter citeplus-backend start",
+    "clean": "pnpm -r run clean && rm -rf node_modules",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "db:migrate": "pnpm --filter citeplus-backend db:migrate",
+    "db:push": "pnpm --filter citeplus-backend db:push",
+    "db:seed": "pnpm --filter citeplus-backend db:seed",
+    "db:studio": "pnpm --filter citeplus-backend db:studio",
+    "prisma:generate": "pnpm --filter citeplus-backend prisma:generate"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3"
+  }
+}

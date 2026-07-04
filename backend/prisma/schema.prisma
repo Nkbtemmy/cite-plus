@@ -8,34 +8,64 @@ datasource db {
 
 // USER MODEL with roles
 model User {
-  id                   String       @id @default(cuid())
-  email                String       @unique
-  password             String
-  firstName            String
-  lastName             String
-  phone                String?
-  profileImage         String?      @db.Text
-  bio                  String?      @db.Text
+  id           String  @id @default(cuid())
+  email        String  @unique
+  password     String
+  firstName    String
+  lastName     String
+  phone        String?
+  profileImage String? @db.Text
+  bio          String? @db.Text
 
   // User role determines permissions
-  role                 UserRole     @default(USER)
+  role UserRole @default(USER)
 
   // Status
-  isVerified                  Boolean      @default(false)
-  verificationToken           String?      @unique
+  isVerified                  Boolean   @default(false)
+  verificationToken           String?   @unique
   verificationTokenExpiresAt  DateTime?
-  passwordResetToken          String?      @unique
+  passwordResetToken          String?   @unique
   passwordResetTokenExpiresAt DateTime?
 
-  // Relations
-  createdItineraries   Itinerary[]         @relation("PlannerItineraries")
-  bookings             Booking[]           @relation("UserBookings")
-  reviews              Review[]            @relation("UserReviews")
-  plannerApplication   PlannerApplication? @relation("UserApplication")
-  reviewedApplications PlannerApplication[] @relation("ApplicationReviewer")
+  // ── Safety / KYC fields (Phase 0) ────────────────────────────────
+  // Phone verification gates the ability to join trips.
+  isPhoneVerified            Boolean   @default(false)
+  phoneVerificationCodeHash  String?
+  phoneVerificationExpiresAt DateTime?
+  phoneVerificationAttempts  Int       @default(0)
 
-  createdAt            DateTime     @default(now())
-  updatedAt            DateTime     @updatedAt
+  // Required before joining any trip — snapshotted onto each Booking
+  // so a later edit cannot silently change what the planner has on file.
+  emergencyContactName     String?
+  emergencyContactPhone    String?
+  emergencyContactRelation String?
+
+  // Required for age-gated trips (minAge on Itinerary).
+  dateOfBirth DateTime?
+
+  // Relations
+  createdItineraries      Itinerary[]            @relation("PlannerItineraries")
+  bookings                Booking[]              @relation("UserBookings")
+  reviews                 Review[]               @relation("UserReviews")
+  plannerApplication      PlannerApplication?    @relation("UserApplication")
+  reviewedApplications    PlannerApplication[]   @relation("ApplicationReviewer")
+  reportsFiled            SafetyReport[]         @relation("SafetyReportReporter")
+  reportsAbout            SafetyReport[]         @relation("SafetyReportTarget")
+  resolvedSafetyReports   SafetyReport[]         @relation("SafetyReportResolver")
+  publishedLegalDocuments LegalDocumentVersion[] @relation("LegalDocumentPublisher")
+  reviewedItineraries     Itinerary[]            @relation("ItineraryReviewer")
+  reviewedPlannerKyc      PlannerApplication[]   @relation("PlannerKycReviewer")
+  vehicles                Vehicle[]              @relation("PlannerVehicles")
+  reviewedSponsorships    Sponsorship[]          @relation("SponsorshipReviewer")
+  invitationsReceived     ItineraryInvitation[]  @relation("InvitationInvitee")
+  invitationsSent         ItineraryInvitation[]  @relation("InvitationInviter")
+  tripsCheckedIn          TripCheckIn[]          @relation("CheckInPlanner")
+  suspendedById           String?
+  suspendedAt             DateTime?
+  suspensionReason        String?                @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("users")
 }
@@ -48,72 +78,108 @@ enum UserRole {
 
 // ITINERARY MODEL - main tourism package
 model Itinerary {
-  id                   String       @id @default(cuid())
+  id String @id @default(cuid())
 
   // Basic info
-  title                String       @db.VarChar(255)
-  description          String       @db.Text
-  shortDescription     String?      @db.VarChar(500)
+  title            String  @db.VarChar(255)
+  description      String  @db.Text
+  shortDescription String? @db.VarChar(500)
 
   // Location & Duration
-  location             String       @db.VarChar(255)
-  latitude             Float?
-  longitude            Float?
-  duration             Int          // days
-  startDate            DateTime
-  endDate              DateTime
+  location  String   @db.VarChar(255)
+  latitude  Float?
+  longitude Float?
+  duration  Int // days
+  startDate DateTime
+  endDate   DateTime
 
   // Capacity & Pricing
-  maxParticipants      Int
-  price                Decimal      @db.Decimal(10, 2)
-  currency             String       @default("USD")
+  maxParticipants Int
+  price           Decimal @db.Decimal(10, 2)
+  currency        String  @default("USD")
 
   // Content
-  highlights           String[]
-  activities           String[]
-  inclusions           String[]
-  exclusions           String[]
-  requirements         String[]
-  thingsToBring        String[]
+  highlights    String[]
+  activities    String[]
+  inclusions    String[]
+  exclusions    String[]
+  requirements  String[]
+  thingsToBring String[]
 
   // Media
-  imageUrl             String?      @db.Text
-  imageUrls            String[]
-  videoUrl             String?      @db.Text
+  imageUrl  String?  @db.Text
+  imageUrls String[]
+  videoUrl  String?  @db.Text
 
   // Details
-  difficulty           DifficultyLevel @default(MODERATE)
-  season               String?
-  accessibility        String?
+  difficulty    DifficultyLevel @default(MODERATE)
+  season        String?
+  accessibility String?
 
   // Planning details
-  dailyItinerary       String?      @db.Text
-  mealsIncluded        String[]
-  transportationMode   String[]
+  dailyItinerary     String?  @db.Text
+  mealsIncluded      String[]
+  transportationMode String[]
 
   // Status & Planner
-  status               ItineraryStatus @default(DRAFT)
-  publishedAt          DateTime?
-  plannerId            String
-  planner              User         @relation("PlannerItineraries", fields: [plannerId], references: [id], onDelete: Cascade)
+  status      ItineraryStatus @default(DRAFT)
+  publishedAt DateTime?
+  plannerId   String
+  planner     User            @relation("PlannerItineraries", fields: [plannerId], references: [id], onDelete: Cascade)
+
+  // ── Phase 2 — Group dynamics ──────────────────────────────────
+  // Running total of confirmed seats. Used to resolve the active PricingTier
+  // and to evaluate group-size-conditional perks (Phase 3). We maintain it
+  // server-side on booking confirm / cancel so the read path is O(1).
+  participantCount Int @default(0)
+
+  // If the planner is providing a vehicle (carpool-style trip), they must
+  // register one before submitting for review. Insurance + inspection
+  // expiry on that vehicle blocks publish.
+  requiresVehicle Boolean  @default(false)
+  vehicleId       String?
+  vehicle         Vehicle? @relation("ItineraryVehicle", fields: [vehicleId], references: [id])
+
+  // ── Phase 4 — Privacy & invitations ─────────────────────────────
+  visibility ItineraryVisibility @default(PUBLIC)
+
+  // ── Phase 5 — Age gating ────────────────────────────────────────
+  // Minimum age (years) required to join. Null = no minimum.
+  minAge Int?
+
+  // ── Phase 1 — Admin review workflow ─────────────────────────────
+  // An itinerary may only transition to PUBLISHED when reviewStatus = APPROVED.
+  reviewStatus         ItineraryReviewStatus @default(NOT_SUBMITTED)
+  submittedForReviewAt DateTime?
+  reviewedAt           DateTime?
+  reviewNotes          String?               @db.Text
+  reviewedById         String?
+  reviewedBy           User?                 @relation("ItineraryReviewer", fields: [reviewedById], references: [id])
 
   // Relations
-  bookings             Booking[]    @relation("ItineraryBookings")
-  reviews              Review[]     @relation("ItineraryReviews")
+  bookings     Booking[]             @relation("ItineraryBookings")
+  reviews      Review[]              @relation("ItineraryReviews")
+  pricingTiers PricingTier[]         @relation("ItineraryPricingTiers")
+  sponsorships Sponsorship[]         @relation("ItinerarySponsorships")
+  perks        Perk[]                @relation("ItineraryPerks")
+  invitations  ItineraryInvitation[] @relation("ItineraryInvitations")
+  checkIns     TripCheckIn[]         @relation("ItineraryCheckIns")
 
   // Metadata
-  rating               Float?
-  reviewCount          Int          @default(0)
-  viewCount            Int          @default(0)
-  bookingCount         Int          @default(0)
+  rating       Float?
+  reviewCount  Int    @default(0)
+  viewCount    Int    @default(0)
+  bookingCount Int    @default(0)
 
-  createdAt            DateTime     @default(now())
-  updatedAt            DateTime     @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@map("itineraries")
   @@index([plannerId])
   @@index([status])
+  @@index([reviewStatus])
+  @@index([visibility])
   @@index([location])
+  @@map("itineraries")
 }
 
 enum DifficultyLevel {
@@ -130,35 +196,73 @@ enum ItineraryStatus {
   CANCELLED
 }
 
+enum ItineraryReviewStatus {
+  NOT_SUBMITTED
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum ItineraryVisibility {
+  PUBLIC
+  PRIVATE
+}
+
 // BOOKING MODEL - reservations for itineraries
 model Booking {
-  id                   String       @id @default(cuid())
+  id String @id @default(cuid())
 
-  userId               String
-  user                 User         @relation("UserBookings", fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation("UserBookings", fields: [userId], references: [id], onDelete: Cascade)
 
-  itineraryId          String
-  itinerary            Itinerary    @relation("ItineraryBookings", fields: [itineraryId], references: [id], onDelete: Cascade)
+  itineraryId String
+  itinerary   Itinerary @relation("ItineraryBookings", fields: [itineraryId], references: [id], onDelete: Cascade)
 
   numberOfParticipants Int
-  totalPrice           Decimal      @db.Decimal(10, 2)
-  specialRequests      String?      @db.Text
+  // Semantic alias used by group-trip UX. Kept in sync with numberOfParticipants
+  // by the booking service so existing reports/queries keep working.
+  seatCount            Int     @default(1)
+  totalPrice           Decimal @db.Decimal(10, 2)
+  specialRequests      String? @db.Text
 
-  status               BookingStatus @default(PENDING)
-  confirmedAt          DateTime?
-  cancelledAt          DateTime?
-  cancelledReason      String?
+  // ── Phase 2 — Tier snapshot ──────────────────────────────────
+  // Locked at booking confirmation. Retroactive tier upgrades or downgrades
+  // never silently re-price an existing booking.
+  appliedTierId    String?
+  appliedTier      PricingTier? @relation("BookingAppliedTier", fields: [appliedTierId], references: [id])
+  unitPriceApplied Decimal?     @db.Decimal(10, 2)
 
-  notes                String?      @db.Text
+  // ── Phase 3 — Perk snapshot ──────────────────────────────────
+  // JSON array of {type, description, sponsorshipId?} the joiner qualified
+  // for at booking time. Frozen on write so perk-rule edits don't surprise
+  // existing joiners.
+  appliedPerks Json? @db.JsonB
 
-  createdAt            DateTime     @default(now())
-  updatedAt            DateTime     @updatedAt
+  // ── Phase 0/5 — Compliance + safety snapshot at join time ────
+  acceptedLegalVersions Json?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  isPaymentHeldInEscrow Boolean   @default(true)
+  escrowReleasedAt      DateTime?
 
-  @@map("bookings")
+  status          BookingStatus @default(PENDING)
+  confirmedAt     DateTime?
+  cancelledAt     DateTime?
+  cancelledReason String?
+
+  // ── Phase 5 — Check-in ───────────────────────────────────────
+  checkIn TripCheckIn? @relation("BookingCheckIn")
+
+  notes String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, itineraryId])
   @@index([userId])
   @@index([itineraryId])
   @@index([status])
-  @@unique([userId, itineraryId])
+  @@map("bookings")
 }
 
 enum BookingStatus {
@@ -170,84 +274,528 @@ enum BookingStatus {
 
 // REVIEW MODEL - user feedback
 model Review {
-  id                   String       @id @default(cuid())
+  id String @id @default(cuid())
 
-  userId               String
-  user                 User         @relation("UserReviews", fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation("UserReviews", fields: [userId], references: [id], onDelete: Cascade)
 
-  itineraryId          String
-  itinerary            Itinerary    @relation("ItineraryReviews", fields: [itineraryId], references: [id], onDelete: Cascade)
+  itineraryId String
+  itinerary   Itinerary @relation("ItineraryReviews", fields: [itineraryId], references: [id], onDelete: Cascade)
 
-  rating               Int          @db.SmallInt
-  title                String?      @db.VarChar(255)
-  comment              String?      @db.Text
+  rating  Int     @db.SmallInt
+  title   String? @db.VarChar(255)
+  comment String? @db.Text
 
-  helpfulCount         Int          @default(0)
+  helpfulCount Int @default(0)
 
-  createdAt            DateTime     @default(now())
-  updatedAt            DateTime     @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@map("reviews")
+  @@unique([userId, itineraryId])
   @@index([userId])
   @@index([itineraryId])
-  @@unique([userId, itineraryId])
+  @@map("reviews")
 }
 
 // REFRESH TOKEN MODEL - for JWT token management
 model RefreshToken {
-  id                   String       @id @default(cuid())
-  userId               String
-  token                String       @unique
-  expiresAt            DateTime
-  createdAt            DateTime     @default(now())
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 
-  @@map("refresh_tokens")
   @@index([userId])
+  @@map("refresh_tokens")
 }
 
 // PLANNER APPLICATION MODEL
 model PlannerApplication {
-  id                  String            @id @default(cuid())
+  id String @id @default(cuid())
 
   // Linked user — one application per user
-  userId              String            @unique
-  user                User              @relation("UserApplication", fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique
+  user   User   @relation("UserApplication", fields: [userId], references: [id], onDelete: Cascade)
 
   // Professional info
-  bio                 String            @db.Text
-  yearsExperience     Int
-  specializations     String[]          // e.g. ["Wildlife", "Cultural Tours", "Adventure"]
-  languages           String[]          // e.g. ["English", "French", "Kinyarwanda"]
-  regionsOfOperation  String[]          // e.g. ["Kigali", "Musanze", "Nyungwe"]
+  bio                String   @db.Text
+  yearsExperience    Int
+  specializations    String[] // e.g. ["Wildlife", "Cultural Tours", "Adventure"]
+  languages          String[] // e.g. ["English", "French", "Kinyarwanda"]
+  regionsOfOperation String[] // e.g. ["Kigali", "Musanze", "Nyungwe"]
 
   // Contact & links
-  phone               String?
-  portfolioUrl        String?           @db.Text
-  websiteUrl          String?           @db.Text
-  linkedinUrl         String?           @db.Text
+  phone        String?
+  portfolioUrl String? @db.Text
+  websiteUrl   String? @db.Text
+  linkedinUrl  String? @db.Text
 
   // Company (optional)
-  companyName         String?
+  companyName String?
 
   // Motivation
-  motivationLetter    String            @db.Text
+  motivationLetter String @db.Text
 
   // Review
-  status              ApplicationStatus @default(PENDING)
-  reviewNotes         String?           @db.Text
-  reviewedById        String?
-  reviewedBy          User?             @relation("ApplicationReviewer", fields: [reviewedById], references: [id])
-  reviewedAt          DateTime?
+  status       ApplicationStatus @default(PENDING)
+  reviewNotes  String?           @db.Text
+  reviewedById String?
+  reviewedBy   User?             @relation("ApplicationReviewer", fields: [reviewedById], references: [id])
+  reviewedAt   DateTime?
 
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
+  // ── Phase 1 — KYC vetting ───────────────────────────────────────
+  // Captured at application time and reviewable independently of the
+  // application status. The planner cannot create itineraries until
+  // kycStatus = VERIFIED. Re-verification window: every 12 months —
+  // a scheduled job (Phase 5) flips VERIFIED → EXPIRED past expiresAt.
+  governmentIdType      GovernmentIdType?
+  governmentIdNumber    String? // last-4 visible; full value optionally encrypted at app layer
+  governmentIdUrl       String?           @db.Text
+  selfieVerificationUrl String?           @db.Text
+  criminalRecordUrl     String?           @db.Text
 
-  @@map("planner_applications")
+  tourismLicenseNumber    String?
+  tourismLicenseUrl       String?   @db.Text
+  tourismLicenseExpiresAt DateTime?
+
+  insurancePolicyUrl       String?   @db.Text
+  insurancePolicyExpiresAt DateTime?
+
+  kycStatus       KycStatus @default(NOT_STARTED)
+  kycReviewNotes  String?   @db.Text
+  kycReviewedById String?
+  kycReviewedBy   User?     @relation("PlannerKycReviewer", fields: [kycReviewedById], references: [id])
+  kycReviewedAt   DateTime?
+  kycExpiresAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([status])
+  @@index([kycStatus])
+  @@map("planner_applications")
 }
 
 enum ApplicationStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+enum GovernmentIdType {
+  NATIONAL_ID
+  PASSPORT
+  DRIVERS_LICENSE
+}
+
+enum KycStatus {
+  NOT_STARTED
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+// ─────────────────────────────────────────────────────────────────
+// PHASE 2 — PRICING TIERS & VEHICLE REGISTRY
+// ─────────────────────────────────────────────────────────────────
+
+// PRICING TIER — bulk-discount ladder for group trips. The "active" tier
+// at any moment is the one with the highest minParticipants ≤ the
+// itinerary's current participantCount. A booking snapshots its applied
+// tier at confirm time so subsequent group-size changes don't re-price it.
+model PricingTier {
+  id String @id @default(cuid())
+
+  itineraryId String
+  itinerary   Itinerary @relation("ItineraryPricingTiers", fields: [itineraryId], references: [id], onDelete: Cascade)
+
+  label           String? @db.VarChar(64)
+  minParticipants Int // inclusive lower bound on participantCount
+  pricePerPerson  Decimal @db.Decimal(10, 2)
+
+  appliedBookings Booking[] @relation("BookingAppliedTier")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([itineraryId, minParticipants])
+  @@index([itineraryId])
+  @@map("pricing_tiers")
+}
+
+// VEHICLE — registered transport asset owned by a planner. Linked to one
+// or more itineraries via Itinerary.vehicleId. Insurance & inspection
+// expiry on this row gates the publish flow for trips that require it.
+model Vehicle {
+  id String @id @default(cuid())
+
+  ownerId String
+  owner   User   @relation("PlannerVehicles", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  make        String  @db.VarChar(64)
+  model       String  @db.VarChar(64)
+  year        Int
+  plateNumber String  @db.VarChar(32)
+  seats       Int
+  color       String? @db.VarChar(32)
+
+  insuranceUrl        String?   @db.Text
+  insuranceExpiresAt  DateTime?
+  inspectionUrl       String?   @db.Text
+  inspectionExpiresAt DateTime?
+  driverLicenseUrl    String?   @db.Text
+
+  // Planner attests truthfully to driver-fitness — captured for audit.
+  attestsNoDuiPast5Y Boolean   @default(false)
+  attestedAt         DateTime?
+
+  isActive    Boolean     @default(true)
+  itineraries Itinerary[] @relation("ItineraryVehicle")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([ownerId, plateNumber])
+  @@index([ownerId])
+  @@map("vehicles")
+}
+
+// ─────────────────────────────────────────────────────────────────
+// PHASE 3 — SPONSORS & PERKS
+// ─────────────────────────────────────────────────────────────────
+
+// PARTNER — admin-curated catalogue of back-office sponsors (fuel
+// companies, hotels, restaurants, transport operators) that planners
+// can attach to itineraries via Sponsorship.
+model Partner {
+  id String @id @default(cuid())
+
+  name         String      @unique @db.VarChar(255)
+  type         PartnerType
+  description  String?     @db.Text
+  logoUrl      String?     @db.Text
+  websiteUrl   String?     @db.Text
+  contactEmail String?
+  contactPhone String?
+
+  status PartnerStatus @default(PENDING)
+
+  sponsorships Sponsorship[] @relation("PartnerSponsorships")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([type])
+  @@map("partners")
+}
+
+enum PartnerType {
+  FUEL
+  ACCOMMODATION
+  RESTAURANT
+  TRANSPORT
+  OTHER
+}
+
+enum PartnerStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+
+// SPONSORSHIP — join row between Itinerary and Partner with admin
+// confirmation. A sponsored itinerary cannot be published until every
+// linked Sponsorship is CONFIRMED. Withdrawing a CONFIRMED sponsorship
+// (planner DELETE or admin decline) bounces the itinerary back to
+// PENDING_REVIEW per the sponsor pull-out protection.
+model Sponsorship {
+  id String @id @default(cuid())
+
+  itineraryId String
+  itinerary   Itinerary @relation("ItinerarySponsorships", fields: [itineraryId], references: [id], onDelete: Cascade)
+
+  partnerId String
+  partner   Partner @relation("PartnerSponsorships", fields: [partnerId], references: [id])
+
+  contribution   PartnerType
+  estimatedValue Decimal?    @db.Decimal(10, 2)
+  currency       String      @default("USD")
+  notes          String?     @db.Text
+
+  status       SponsorshipStatus @default(PENDING)
+  reviewedById String?
+  reviewedBy   User?             @relation("SponsorshipReviewer", fields: [reviewedById], references: [id])
+  reviewedAt   DateTime?
+  reviewNotes  String?           @db.Text
+
+  perks Perk[] @relation("SponsorshipPerks")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([itineraryId, partnerId, contribution])
+  @@index([itineraryId])
+  @@index([partnerId])
+  @@index([status])
+  @@map("sponsorships")
+}
+
+enum SponsorshipStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+  WITHDRAWN
+}
+
+// PERK — a benefit (free meal, covered transport, full-trip coverage)
+// that the joiner qualifies for under a condition. ALWAYS perks always
+// apply; MIN_GROUP_SIZE perks unlock at participantCount ≥ conditionValue;
+// SPONSORED perks require a CONFIRMED Sponsorship to count.
+model Perk {
+  id String @id @default(cuid())
+
+  itineraryId String
+  itinerary   Itinerary @relation("ItineraryPerks", fields: [itineraryId], references: [id], onDelete: Cascade)
+
+  type        PerkType
+  description String   @db.VarChar(255)
+
+  conditionType  PerkConditionType @default(ALWAYS)
+  conditionValue Int?
+
+  sponsorshipId String?
+  sponsorship   Sponsorship? @relation("SponsorshipPerks", fields: [sponsorshipId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([itineraryId])
+  @@map("perks")
+}
+
+enum PerkType {
+  MEAL
+  TRANSPORT
+  ACCOMMODATION
+  FULL_TRIP
+  OTHER
+}
+
+enum PerkConditionType {
+  ALWAYS
+  MIN_GROUP_SIZE
+  SPONSORED
+}
+
+// ─────────────────────────────────────────────────────────────────
+// PHASE 4 — PRIVATE INVITATIONS
+// ─────────────────────────────────────────────────────────────────
+
+// ITINERARY INVITATION — non-transferable invite to a PRIVATE itinerary.
+// Bound to a specific User account; if the user's email/account isn't
+// the one that received the invite, they can't redeem.
+model ItineraryInvitation {
+  id String @id @default(cuid())
+
+  itineraryId String
+  itinerary   Itinerary @relation("ItineraryInvitations", fields: [itineraryId], references: [id], onDelete: Cascade)
+
+  invitedUserId String
+  invitedUser   User   @relation("InvitationInvitee", fields: [invitedUserId], references: [id], onDelete: Cascade)
+
+  invitedById String
+  invitedBy   User   @relation("InvitationInviter", fields: [invitedById], references: [id])
+
+  status      InvitationStatus @default(PENDING)
+  sentAt      DateTime         @default(now())
+  respondedAt DateTime?
+
+  @@unique([itineraryId, invitedUserId])
+  @@index([invitedUserId])
+  @@index([itineraryId])
+  @@map("itinerary_invitations")
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  REVOKED
+}
+
+// ─────────────────────────────────────────────────────────────────
+// PHASE 5 — TRIP CHECK-INS
+// ─────────────────────────────────────────────────────────────────
+
+// TRIP CHECK-IN — planner marks each joiner present at trip start.
+// A row here is required before that joiner can leave a Review (verified-
+// attendance reviews). Captures GPS coordinates for safety audit.
+model TripCheckIn {
+  id String @id @default(cuid())
+
+  itineraryId String
+  itinerary   Itinerary @relation("ItineraryCheckIns", fields: [itineraryId], references: [id], onDelete: Cascade)
+
+  bookingId String  @unique
+  booking   Booking @relation("BookingCheckIn", fields: [bookingId], references: [id], onDelete: Cascade)
+
+  checkedInById String
+  checkedInBy   User   @relation("CheckInPlanner", fields: [checkedInById], references: [id])
+
+  latitude  Float?
+  longitude Float?
+  note      String? @db.Text
+
+  checkedInAt DateTime @default(now())
+
+  @@index([itineraryId])
+  @@map("trip_check_ins")
+}
+
+// ─────────────────────────────────────────────────────────────────
+// PHASE 0 — TRAVELER SAFETY FOUNDATION
+// ─────────────────────────────────────────────────────────────────
+
+// LEGAL DOCUMENT — versioned waivers / Terms of Service / cancellation policies.
+// Joiners must accept the current published version of each required document
+// before a Booking can be created. We snapshot the version they accepted, so
+// later edits to legal copy never retroactively bind existing users.
+model LegalDocument {
+  id               String            @id @default(cuid())
+  slug             String            @unique // e.g. "terms-of-service", "traveler-waiver"
+  title            String            @db.VarChar(255)
+  description      String?           @db.Text
+  kind             LegalDocumentKind
+  isRequiredOnJoin Boolean           @default(true)
+
+  versions LegalDocumentVersion[] @relation("LegalDocumentVersions")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("legal_documents")
+}
+
+enum LegalDocumentKind {
+  TERMS_OF_SERVICE
+  PRIVACY_POLICY
+  TRAVELER_WAIVER
+  HEALTH_DECLARATION
+  CANCELLATION_POLICY
+  CODE_OF_CONDUCT
+  OTHER
+}
+
+// LEGAL DOCUMENT VERSION — append-only versions of a legal document.
+// Only ONE version per document may be `isCurrent = true` at a time
+// (enforced at the controller layer + a partial unique index).
+model LegalDocumentVersion {
+  id String @id @default(cuid())
+
+  documentId String
+  document   LegalDocument @relation("LegalDocumentVersions", fields: [documentId], references: [id], onDelete: Cascade)
+
+  version       String  @db.VarChar(32) // e.g. "1.0.0", "2026-05-16"
+  body          String  @db.Text // markdown
+  changeSummary String? @db.Text
+
+  isCurrent     Boolean   @default(false)
+  publishedAt   DateTime?
+  publishedById String?
+  publishedBy   User?     @relation("LegalDocumentPublisher", fields: [publishedById], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([documentId, version])
+  @@index([documentId, isCurrent])
+  @@map("legal_document_versions")
+}
+
+// SAFETY REPORT — incident reports filed by users or planners.
+// CRITICAL severity triggers admin push notification.
+model SafetyReport {
+  id String @id @default(cuid())
+
+  reportedById String
+  reportedBy   User   @relation("SafetyReportReporter", fields: [reportedById], references: [id], onDelete: Cascade)
+
+  // Optional — a report may not reference a specific trip or person
+  itineraryId  String?
+  bookingId    String?
+  targetUserId String?
+  targetUser   User?   @relation("SafetyReportTarget", fields: [targetUserId], references: [id])
+
+  category     SafetyReportCategory
+  severity     SafetyReportSeverity @default(MEDIUM)
+  description  String               @db.Text
+  evidenceUrls String[] // images / videos / docs
+
+  // Reporter context at time of filing
+  reporterPhoneAtReport String?
+  reporterLocation      String? // free-text or "lat,lng"
+
+  status       SafetyReportStatus @default(OPEN)
+  adminNotes   String?            @db.Text
+  resolvedById String?
+  resolvedBy   User?              @relation("SafetyReportResolver", fields: [resolvedById], references: [id])
+  resolvedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([severity])
+  @@index([itineraryId])
+  @@index([targetUserId])
+  @@index([reportedById])
+  @@map("safety_reports")
+}
+
+enum SafetyReportCategory {
+  HARASSMENT
+  UNSAFE_DRIVING
+  NO_SHOW
+  LOST
+  MEDICAL
+  THEFT
+  OTHER
+}
+
+enum SafetyReportSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum SafetyReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+// LEGAL AUDIT LOG — append-only record of every consequential decision
+// (KYC approval, sponsor confirmation, safety report resolution, legal
+// document publication). 7-year retention to satisfy regulator / insurer
+// asks. The application role should be granted INSERT-only on this table
+// at the database layer; never UPDATE or DELETE.
+model LegalAuditLog {
+  id          String  @id @default(cuid())
+  actorUserId String? // who performed the action; null = system
+  action      String  @db.VarChar(128) // e.g. "PLANNER_APPLICATION_APPROVED", "SAFETY_REPORT_RESOLVED"
+  subjectType String  @db.VarChar(64) // e.g. "PlannerApplication"
+  subjectId   String  @db.VarChar(64)
+  payload     Json // arbitrary structured detail
+  ipAddress   String? @db.VarChar(64)
+  userAgent   String? @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@index([action])
+  @@index([subjectType, subjectId])
+  @@index([actorUserId])
+  @@index([createdAt])
+  @@map("legal_audit_log")
 }

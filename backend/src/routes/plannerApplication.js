@@ -39,4 +39,25 @@ router.patch(
   PlannerApplicationController.rejectApplication,
 );
 
+// ── Phase 1 — KYC ─────────────────────────────────────────────────
+router.put(
+  '/planner/my-application/kyc',
+  AuthMiddleware.authenticate,
+  PlannerApplicationController.submitKyc,
+);
+
+router.get(
+  '/admin/planner-applications/kyc-queue',
+  AuthMiddleware.authenticate,
+  AuthMiddleware.isAdmin,
+  PlannerApplicationController.listKycQueue,
+);
+
+router.post(
+  '/admin/planner-applications/:applicationId/kyc-review',
+  AuthMiddleware.authenticate,
+  AuthMiddleware.isAdmin,
+  PlannerApplicationController.reviewKyc,
+);
+
 export default router;

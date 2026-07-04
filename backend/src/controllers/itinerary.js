@@ -103,7 +103,9 @@ class ItineraryController {
       const { page = 1, limit = 20, location, difficulty, includeExpired } = req.query;
       const skip = (parseInt(page) - 1) * parseInt(limit);
 
-      const where = { status: 'PUBLISHED' };
+      // PRIVATE itineraries are never shown in the public list — joiners
+      // reach them through their /me/invitations inbox.
+      const where = { status: 'PUBLISHED', visibility: 'PUBLIC' };
 
       // Hide expired itineraries by default (endDate in the past)
       if (includeExpired !== 'true') {
@@ -177,6 +179,26 @@ class ItineraryController {
     try {
       const { itineraryId } = req.params;
 
+      // PRIVATE itinerary access: 404 unless the requester is invited.
+      const baseItin = await prisma.itinerary.findFirst({
+        where: { id: itineraryId, status: 'PUBLISHED' },
+        select: { visibility: true },
+      });
+      if (!baseItin) {
+        return res.status(404).json({ error: 'Itinerary not found.' });
+      }
+      if (baseItin.visibility === 'PRIVATE') {
+        if (!req.userId) {
+          return res.status(404).json({ error: 'Itinerary not found.' });
+        }
+        const invite = await prisma.itineraryInvitation.findUnique({
+          where: { itineraryId_invitedUserId: { itineraryId, invitedUserId: req.userId } },
+        });
+        if (!invite || invite.status === 'REVOKED') {
+          return res.status(404).json({ error: 'Itinerary not found.' });
+        }
+      }
+
       const itinerary = await prisma.itinerary.findFirst({
         where: { id: itineraryId, status: 'PUBLISHED' },
         include: {
@@ -231,8 +253,44 @@ class ItineraryController {
       if (updates.startDate) updates.startDate = new Date(updates.startDate);
       if (updates.endDate) updates.endDate = new Date(updates.endDate);
       if (updates.price) updates.price = parseFloat(updates.price);
-      if (updates.status === 'PUBLISHED' && !req.body.publishedAt) {
-        updates.publishedAt = new Date();
+
+      // ── Phase 1 gate ────────────────────────────────────────────
+      // PUBLISHED is reachable only via the admin review flow. Non-admin
+      // planners can transition between DRAFT ↔ ARCHIVED / CANCELLED freely.
+      if (updates.status === 'PUBLISHED') {
+        if (req.user?.role !== 'ADMIN') {
+          const current = req.itinerary;
+          if (!current || current.reviewStatus !== 'APPROVED') {
+            return res.status(403).json({
+              error: 'Only admins can publish an itinerary, and only after review approval. Use POST /itineraries/:id/submit-for-review.',
+            });
+          }
+        }
+        if (!req.body.publishedAt) updates.publishedAt = new Date();
+      }
+
+      // Edits to a published or pending-review itinerary should kick it back
+      // for re-review when non-trivial fields change. Keep it simple: any
+      // content edit on a PENDING_REVIEW / APPROVED itinerary by the planner
+      // resets the review to NOT_SUBMITTED.
+      const reviewSensitive = [
+        'title', 'description', 'shortDescription', 'location', 'duration',
+        'startDate', 'endDate', 'maxParticipants', 'price', 'difficulty',
+        'highlights', 'activities', 'inclusions', 'exclusions',
+      ];
+      const editedSensitive = reviewSensitive.some((f) => updates[f] !== undefined);
+      if (editedSensitive && req.user?.role !== 'ADMIN') {
+        const current = req.itinerary;
+        if (current && (current.reviewStatus === 'PENDING_REVIEW' || current.reviewStatus === 'APPROVED')) {
+          updates.reviewStatus = 'NOT_SUBMITTED';
+          updates.submittedForReviewAt = null;
+          updates.reviewedAt = null;
+          updates.reviewedById = null;
+          updates.reviewNotes = null;
+          // If it was live, take it back to DRAFT — published copy can't
+          // silently mutate without admin re-approval.
+          if (current.status === 'PUBLISHED') updates.status = 'DRAFT';
+        }
       }
 
       const itinerary = await prisma.itinerary.update({
@@ -278,6 +336,25 @@ class ItineraryController {
       });
       if (existing) {
         return res.status(400).json({ error: 'You have already reviewed this itinerary.' });
+      }
+
+      // ── Phase 5 — Verified-attendance guard ─────────────────────
+      // The user must have a CONFIRMED booking on this itinerary AND a
+      // TripCheckIn for that booking. Without check-in, anyone could
+      // book + cancel + still leave a review.
+      const verified = await prisma.booking.findFirst({
+        where: {
+          userId: req.userId,
+          itineraryId,
+          status: { in: ['CONFIRMED', 'COMPLETED'] },
+          checkIn: { isNot: null },
+        },
+        select: { id: true },
+      });
+      if (!verified) {
+        return res.status(403).json({
+          error: 'Reviews are limited to joiners who actually attended this trip.',
+        });
       }
 
       const review = await prisma.review.create({
